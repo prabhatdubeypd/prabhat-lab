@@ -16,7 +16,7 @@ export default function Share({ project, files, onPublished }) {
   const [step, setStep] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(project.site || "");
-  const [secrets] = useState(() => secretsIn(files));
+  const [secrets] = useState(() => [...secretsIn(files), ...secretsIn({ "Private settings": Object.values(project.env || {}).join("\n") })]);
   useEffect(() => { let on = true; pack(project.name, files).then((p) => on && setLink(p.length > MAX_LINK ? "" : `${location.origin}${location.pathname}#/view/${p}`)); return () => { on = false; }; }, [project.name, files]);
   const copy = async (text) => { await navigator.clipboard.writeText(text); setCopied(text); };
 
@@ -25,7 +25,7 @@ export default function Share({ project, files, onPublished }) {
   const go = async (e) => {
     e.preventDefault(); setError(""); setStep("Starting…");
     try {
-      const r = await publish({ token: token.trim(), name: slug(name), known: project.repo, source: files, onStep: setStep });
+      const r = await publish({ token: token.trim(), name: slug(name), known: project.repo, source: files, env: project.env, onStep: setStep });
       await onPublished({ repo: r.id, site: r.url }); setDone(r.url); setToken("");
     } catch (x) { if (x.made) await onPublished({ repo: x.made }); setError(x.message === "Failed to fetch" ? "GitHub could not be reached. Check your connection." : x.message); }
     setStep("");
@@ -38,7 +38,7 @@ export default function Share({ project, files, onPublished }) {
     </section>
     <section>
       <h3>Publish a real website</h3>
-      <p>It goes to your own GitHub, free, and everyone can see the code. The address is yours, and the Lab keeps no copy.</p>
+      <p>It goes to your own GitHub, free, and everyone can see the code. The address is yours, and the Lab keeps no copy.{Object.values(project.env || {}).some(Boolean) && " Your private settings become part of the finished pages, so only publish values that are meant to be public."}</p>
       {done && <><p className="note">Your website is at <a href={done} target="_blank" rel="noopener noreferrer">{done}</a>. The first time takes a minute or two.</p><div className="row"><CopyButton copied={copied} copy={copy} text={done}>Copy the address</CopyButton>{project.repo && <CopyButton copied={copied} copy={copy} text={`${location.origin}${location.pathname}#/gh/${project.repo}`}>Copy a link to the code in the Lab</CopyButton>}</div></>}
       <form onSubmit={go} autoComplete="off">
         <label htmlFor="site-name">Name</label>

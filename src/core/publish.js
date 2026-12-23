@@ -6,22 +6,23 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+
 export { slug };
 
 /** Plain websites go up as they are. Anything that needs building becomes finished pages. */
-export async function site(files) {
+export async function site(files, env) {
   const pages = pagesOf(files);
   if (!pages.length) throw new Error("Add an index.html file first.");
   const builds = pages.some((p) => /type\s*=\s*["']?module/i.test(String(files[p])));
   if (!builds) return { ...files, ".nojekyll": "" };
   const out = { ".nojekyll": "" };
   for (const p of pages) {
-    const r = await bundle(files, { page: p, publish: true });
-    if (r.problems.length) throw new Error(`Fix this first: ${r.problems[0].file} ${r.problems[0].text}`);
+    const r = await bundle(files, { page: p, publish: true, env });
+    const bad = r.problems.find((x) => x.kind !== "virtual");
+    if (bad) throw new Error(`Fix this first: ${bad.file} ${bad.text}`);
     out[p.replace(/^public\//, "")] = r.html;
   }
   for (const [p, b] of Object.entries(files)) if (p.startsWith("public/") && !(p.slice(7) in out)) out[p.slice(7)] = b;
   return out;
 }
 
-export async function publish({ token, name, known, source, onStep }) {
+export async function publish({ token, name, known, source, env, onStep }) {
   const call = async (method, path, body) => {
     const r = await fetch(`https://api.github.com${path}`, { method, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }, body: body && JSON.stringify(body) });
     const data = r.status === 204 ? null : await r.json().catch(() => null);
@@ -31,7 +32,7 @@ export async function publish({ token, name, known, source, onStep }) {
   const must = async (what, ...a) => { const r = await call(...a); if (!r.ok) throw new Error(`${what} did not work (${r.status}${r.data?.message ? `: ${r.data.message}` : ""}).`); return r.data; };
 
   onStep("Building your pages…");
-  const pages = await site(source);
+  const pages = await site(source, env);
   onStep("Signing in to GitHub…");
   const { login } = await must("Signing in", "GET", "/user");
   const repo = `/repos/${login}/${name}`;

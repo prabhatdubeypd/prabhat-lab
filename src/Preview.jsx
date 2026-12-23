@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Smartphone, Tablet, Monitor, LayoutGrid, RotateCw, RefreshCw, Play, Trash2, ChevronRight } from "lucide-react";
-import { bundle, pagesOf, resolve } from "./core/bundle.js";
+import { Smartphone, Tablet, Monitor, LayoutGrid, RotateCw, RefreshCw, Play, Trash2, ChevronRight, CircleAlert, X } from "lucide-react";
+import { MIME, bundle, pagesOf, resolve } from "./core/bundle.js";
+import { explain } from "./core/explain.js";
+
+const NONE = {};
 
 const SCREENS = [
   { id: "desktop", name: "Desktop", w: 1440, h: 900, Icon: Monitor },
@@ -31,7 +34,7 @@ function Screen({ screen, html, run, turned, bind }) {
   );
 }
 
-export default function Preview({ id, files, policy = "open", onAllow, bare }) {
+export default function Preview({ id, files, policy = "open", onAllow, bare, env = NONE, onEnv, onOpen, onNewPage }) {
   const [view, setView] = useState("all");
   const [turned, setTurned] = useState(false);
   const [page, setPage] = useState(null);
@@ -40,6 +43,9 @@ export default function Preview({ id, files, policy = "open", onAllow, bare }) {
   const [logs, setLogs] = useState([]);
   const [shown, setShown] = useState(false);
   const [line, setLine] = useState("");
+  const [blank, setBlank] = useState(false);
+  const [waiting, setWaiting] = useState(true); // nothing drawn yet, but it is still early
+  const [hidden, setHidden] = useState("");
   // a page that froze the tab last time does not start again by itself
   const flag = `lab_run_${id}`;
   const [held, setHeld] = useState(() => !!sessionStorage.getItem(flag));
@@ -52,15 +58,15 @@ export default function Preview({ id, files, policy = "open", onAllow, bare }) {
     let on = true;
     const t = setTimeout(async () => {
       try {
-        const next = await bundle(files, { page, policy });
+        const next = await bundle(files, { page, policy, env });
         if (!on) return;
         sessionStorage.setItem(flag, "1");
-        setLogs([]); setOut(next);
+        setLogs([]); setBlank(!next.html); setWaiting(!!next.html); setOut(next);
         if (!next.html) sessionStorage.removeItem(flag);
       } catch (e) { if (on) setOut((o) => ({ ...o, problems: [{ file: "", text: `The preview could not be built: ${e.message}` }] })); }
     }, 350);
     return () => { on = false; clearTimeout(t); };
-  }, [files, page, policy, held, flag, run]);
+  }, [files, page, policy, held, flag, run, env]);
 
   useEffect(() => {
     const leave = () => sessionStorage.removeItem(flag);
@@ -74,6 +80,13 @@ export default function Preview({ id, files, policy = "open", onAllow, bare }) {
       if (!from || !e.data || typeof e.data.lab !== "string") return;
       const { lab, data } = e.data;
       if (lab === "ready") sessionStorage.removeItem(flag);
+      else if (lab === "look") { if (from === main) { setBlank(data?.blank === true && data.late === true); setWaiting(data?.blank === true && data.late !== true); } }
+      else if (lab === "file") {
+        const path = String(data), body = Object.hasOwn(files, path) ? files[path] : "";
+        e.source.postMessage({ lab: "file", path, body, type: MIME[path.split(".").pop().toLowerCase()] || "application/octet-stream" }, "*");
+      }
+      else if (lab === "reload") setLogs((l) => [...l.slice(-199), { level: "info", text: "The page tried to reload itself. Press Run again to do that." }]);
+      else if (lab === "route") { const hit = resolve(files, "", String(data)); if (hit && /\.html?$/i.test(hit)) setPage(hit); }
       else if (lab === "scroll" && Number.isFinite(data)) { for (const [k, f] of Object.entries(frames.current)) if (k !== from) f?.contentWindow?.postMessage({ lab: "scroll", data }, "*"); }
       else if (lab === "log" && from === main) setLogs((l) => [...l.slice(-199), { level: /^(warn|error|result|info)$/.test(data?.level) ? data.level : "log", text: String(data?.text).slice(0, 8000) }]);
       else if (lab === "clear" && from === main) setLogs([]);
@@ -90,6 +103,10 @@ export default function Preview({ id, files, policy = "open", onAllow, bare }) {
   useEffect(() => { end.current?.scrollTo(0, 1e6); }, [logs, shown]);
 
   const errors = out.problems.length + logs.filter((l) => l.level === "error").length;
+  const causes = useMemo(() => explain({ files, problems: out.problems, logs, blank, policy }), [files, out.problems, logs, blank, policy]);
+  const mark = causes.map((c) => c.title).join("|");
+  const loading = waiting && !held && !!out.html && !logs.some((l) => l.level === "error");
+  const told = causes.length > 0 && !held && hidden !== mark && (blank || causes.some((c) => c.stops));
   const list = SCREENS.filter((s) => view === "all" || s.id === view);
   return (
     <section className="preview" aria-label="Preview">
@@ -108,15 +125,31 @@ export default function Preview({ id, files, policy = "open", onAllow, bare }) {
         <div className="held"><p>The preview is paused, because this project did not finish loading last time. Fix the code first if it has an endless loop.</p><button className="btn go" onClick={() => { sessionStorage.removeItem(flag); setHeld(false); }}><Play size={16} />Run it</button></div>
       ) : out.html ? (
         <div className={`stage v-${view} ${turned ? "is-turned" : ""}`}>{list.map((s) => <Screen key={s.id} screen={s} html={out.html} run={run} turned={turned} bind={(k, n) => { frames.current[k] = n; }} />)}</div>
-      ) : <div className="held"><p>{out.problems[0]?.text || "Starting…"}</p></div>}
+      ) : !causes.length && <div className="held"><p>Starting…</p></div>}
+      {loading && !told && <p className="starting" role="status">Starting the project. Big ones can take 20 seconds the first time.</p>}
+      {told && (
+        <div className="why" role="alert">
+          <div className="bar"><CircleAlert size={18} /><h2>{blank ? "Why the preview is empty" : "Something needs fixing"}</h2><span className="grow" /><button className="icon" aria-label="Hide this" onClick={() => setHidden(mark)}><X size={15} /></button></div>
+          <ol>{causes.slice(0, 6).map((c) => (
+            <li key={c.title}><h3>{c.title}</h3><p>{c.why}</p><p><b>How to fix it:</b> {c.fix}</p>
+              <div className="row">
+                {c.action === "env" && onEnv && <button className="btn go" onClick={() => onEnv(out.uses || [])}>Add the values</button>}
+                {c.action === "newpage" && onNewPage && <button className="btn go" onClick={onNewPage}>Make index.html</button>}
+                {c.file && onOpen && files[c.file] !== undefined && <button className="btn" onClick={() => onOpen(c.file, c.line)}>Open {c.file.split("/").pop()}</button>}
+              </div></li>
+          ))}</ol>
+        </div>
+      )}
       {!bare && <div className={`console ${shown ? "is-open" : ""}`}>
         <div className="bar">
           <button className="plain" aria-expanded={shown} onClick={() => setShown(!shown)}><ChevronRight size={15} className="chev" />Console {errors > 0 && <b className="count">{errors}</b>}</button>
+          {causes.length > 0 && !told && <button className="link" onClick={() => { setHidden(""); if (!blank && !causes.some((c) => c.stops)) setShown(true); }}>What is wrong?</button>}
           <span className="grow" />
           {shown && <button className="icon" aria-label="Clear the console" onClick={() => setLogs([])}><Trash2 size={14} /></button>}
         </div>
         {shown && <>
           <div className="lines" ref={end} role="log">
+            {causes.map((c) => <pre key={c.title} className="info">{`${c.title}. ${c.fix}`}</pre>)}
             {out.problems.map((p, i) => <pre key={`p${i}`} className="error">{p.file ? `${p.file}: ` : ""}{p.text}</pre>)}
             {logs.map((l, i) => <pre key={i} className={l.level}>{l.text}</pre>)}
             {!out.problems.length && !logs.length && <p className="quiet">Messages from your code show here.</p>}

@@ -1,7 +1,7 @@
 // Bringing files in and out. Everything here treats the input as hostile.
 import { unzip, zip, strToU8 } from "fflate";
 
-export const LIMITS = { files: 1500, one: 10 * 1024 * 1024, all: 60 * 1024 * 1024 };
+export const LIMITS = { files: 4000, one: 25 * 1024 * 1024, all: 150 * 1024 * 1024 };
 const SKIP = /(^|\/)(node_modules|\.git|__MACOSX|\.DS_Store|Thumbs\.db)(\/|$)/;
 // secrets people drop by accident: never bring them in, so they can never be published
 const SECRET = /(^|\/)(\.env(\.(?!example$|sample$)[^/]*)?|id_rsa|id_ed25519|[^/]+\.(pem|p12|pfx|keystore|jks))$/i;
@@ -24,43 +24,60 @@ const decode = (path, bytes) => {
   try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return bytes; }
 };
 
-/** Takes [path, bytes] pairs; returns the files plus what was left out and why. */
-export function gather(pairs) {
-  const files = {};
-  const left = { secret: [], big: [], bad: [] };
-  let all = 0, count = 0;
-  for (const [raw, bytes] of pairs) {
+const BUILT = /^(dist|build|out|coverage|\.next|\.nuxt|\.output|\.svelte-kit|\.vercel|\.netlify|\.cache)\//;
+const PICTURE = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|svg)$/i;
+const rank = (p) => (isText(p) ? 0 : PICTURE.test(p) ? 1 : 2);
+
+/** Decides from names and sizes alone, before anything is read. Code comes first, so a folder of videos can never push it out. */
+export function choose(list) {
+  const left = { secret: [], big: [], bad: [], built: 0 };
+  let items = [];
+  for (const { raw, size } of list) {
     if (SKIP.test(raw)) continue;
     const path = cleanPath(raw);
-    if (!path) { left.bad.push(String(raw).slice(0, 80)); continue; }
-    if (SECRET.test(path)) { left.secret.push(path); continue; }
-    if (bytes.byteLength > LIMITS.one || all + bytes.byteLength > LIMITS.all || count >= LIMITS.files) { left.big.push(path); continue; }
-    all += bytes.byteLength; count++;
-    files[path] = decode(path, bytes);
+    if (path) items.push({ raw, path, size }); else left.bad.push(String(raw).slice(0, 80));
   }
   // a dropped folder or a GitHub zip wraps everything in one folder: take it off
-  const names = Object.keys(files);
-  const top = names[0]?.split("/")[0];
-  const wrapped = names.length > 0 && names.every((n) => n.startsWith(top + "/"));
-  return { files: wrapped ? Object.fromEntries(names.map((n) => [n.slice(top.length + 1), files[n]])) : files, left, name: wrapped ? top : "" };
+  const top = items[0]?.path.split("/")[0];
+  const wrapped = items.length > 0 && items.every((f) => f.path.startsWith(`${top}/`));
+  if (wrapped) items = items.map((f) => ({ ...f, path: f.path.slice(top.length + 1) }));
+  if (items.some((f) => f.path === "package.json") && items.some((f) => f.path.startsWith("src/"))) {
+    const n = items.length;
+    items = items.filter((f) => !BUILT.test(f.path));
+    left.built = n - items.length;
+  }
+  const take = new Map();
+  let all = 0;
+  for (const f of items.sort((a, b) => rank(a.path) - rank(b.path) || a.size - b.size)) {
+    if (SECRET.test(f.path)) left.secret.push(f.path);
+    else if (f.size > LIMITS.one || all + f.size > LIMITS.all || take.size >= LIMITS.files) left.big.push(f.path);
+    else { all += f.size; take.set(f.raw, f.path); }
+  }
+  return { take, left, name: wrapped ? top : "" };
 }
 
-export function readZip(bytes) {
-  let all = 0, count = 0;
-  return new Promise((done, fail) => unzip(bytes, {
-    // sizes are checked before anything is unpacked, so a zip bomb never opens
-    filter: (f) => {
-      if (f.name.endsWith("/") || SKIP.test(f.name)) return false;
-      all += f.originalSize; count++;
-      return f.originalSize <= LIMITS.one && all <= LIMITS.all && count <= LIMITS.files;
-    },
-  }, (e, out) => (e ? fail(new Error("This zip could not be opened.")) : done(gather(Object.entries(out))))));
+/** Takes [path, bytes] pairs; returns the files plus what was left out and why. */
+export function gather(pairs) {
+  const { take, left, name } = choose(pairs.map(([raw, b]) => ({ raw, size: b.byteLength })));
+  const files = {};
+  for (const [raw, bytes] of pairs) if (take.has(raw)) files[take.get(raw)] = decode(take.get(raw), bytes);
+  return { files, left, name };
+}
+
+const unpackZip = (bytes, filter) => new Promise((done, fail) => unzip(bytes, { filter }, (e, out) => (e ? fail(new Error("This zip could not be opened.")) : done(out))));
+export async function readZip(bytes) {
+  // the first pass only reads the list, so a zip bomb never opens
+  const list = [];
+  await unpackZip(bytes, (f) => { if (!f.name.endsWith("/") && list.length < 60000) list.push({ raw: f.name, size: f.originalSize }); return false; });
+  const { take, left, name } = choose(list);
+  const out = await unpackZip(bytes, (f) => take.has(f.name));
+  return { files: Object.fromEntries(Object.entries(out).map(([raw, b]) => [take.get(raw), decode(take.get(raw), b)])), left, name };
 }
 
 export async function readDrop(items) {
   const out = [];
   const walk = async (entry, base) => {
-    if (out.length > LIMITS.files || SKIP.test(entry.name)) return;
+    if (out.length > 30000 || SKIP.test(entry.name)) return;
     if (entry.isFile) {
       const file = await new Promise((ok, no) => entry.file(ok, no));
       out.push([base + entry.name, file]);
@@ -82,20 +99,18 @@ export async function readDrop(items) {
 /** pairs of [path, File] from a drop or a file picker */
 export async function readFiles(list) {
   if (list.length === 1 && /\.zip$/i.test(list[0][0])) {
-    if (list[0][1].size > LIMITS.all) throw new Error("This zip is larger than 60 MB.");
+    if (list[0][1].size > LIMITS.all) throw new Error("This zip is larger than 150 MB.");
     return { name: list[0][0].replace(/\.zip$/i, ""), ...(await readZip(new Uint8Array(await list[0][1].arrayBuffer()))) };
   }
-  const pairs = [];
-  const big = [];
-  for (const [path, file] of list) {
-    if (SKIP.test(path)) continue;
-    if (file.size > LIMITS.one) { big.push(path); continue; }
-    pairs.push([path, new Uint8Array(await file.arrayBuffer())]);
-  }
-  const got = gather(pairs);
-  got.left.big.push(...big);
-  return got;
+  const { take, left, name } = choose(list.map(([raw, f]) => ({ raw, size: f.size })));
+  const files = {};
+  for (const [raw, file] of list) if (take.has(raw)) files[take.get(raw)] = decode(take.get(raw), new Uint8Array(await file.arrayBuffer()));
+  return { files, left, name };
 }
 
 export const makeZip = (files) => new Promise((ok, no) =>
   zip(Object.fromEntries(Object.entries(files).map(([p, b]) => [p, typeof b === "string" ? strToU8(b) : b])), { level: 6 }, (e, d) => (e ? no(e) : ok(d))));
+
+/** Names a project reads from its .env file. */
+export const settingsIn = (files) => [...new Set(Object.entries(files).filter(([p, b]) => typeof b === "string" && /\.(m?[jt]sx?|html)$/.test(p) && !/\.config\./.test(p))
+  .flatMap(([, b]) => [...b.matchAll(/import\.meta\.env\.([A-Z][A-Z0-9_]*)|%(VITE_[A-Z0-9_]+)%/g)].map((m) => m[1] || m[2])))].filter((k) => !/^(MODE|DEV|PROD|SSR|BASE_URL)$/.test(k)).sort();

@@ -1,12 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Files, Search, History, FilePlus, Upload, Download, Pencil, Trash2, X, Sun, Moon, ChevronRight, Save, Command, RotateCcw, Copy, Share2 } from "lucide-react";
 import { createProject, getFiles, getProject, listVersions, saveFiles, saveVersion, updateProject, versionFiles } from "./core/store.js";
-import { cleanPath, isText, makeZip, readFiles, sizeOf } from "./core/files.js";
+import { cleanPath, isText, settingsIn, makeZip, readFiles, sizeOf } from "./core/files.js";
 import { pagesOf } from "./core/bundle.js";
 import { ago } from "./core/ago.js";
+import { TEMPLATES } from "./core/templates.js";
 import { changes } from "./core/changes.js";
 import Preview from "./Preview.jsx";
 import Share from "./Share.jsx";
+import Settings from "./Settings.jsx";
 
 const Code = lazy(() => import("./Code.jsx"));
 const Compare = lazy(() => import("./Code.jsx").then((m) => ({ default: m.Compare })));
@@ -49,6 +51,7 @@ export default function Studio({ id }) {
   const [ask, setAsk] = useState(null); // new, rename, save
   const [palette, setPalette] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [keys, setKeys] = useState(null); // names of the settings the project reads
   const [term, setTerm] = useState("");
   const [jump, setJump] = useState(null);
   const [state, setState] = useState("saved");
@@ -152,6 +155,7 @@ export default function Studio({ id }) {
     { name: "Tidy up this file", run: () => editor.current?.getAction("editor.action.formatDocument")?.run() },
     { name: "Find in all files", run: () => setSide("search") },
     { name: "Download as a zip", run: download },
+    { name: "Private settings (.env values)", run: () => setKeys(settingsIn(files)) },
     { name: "Share or publish", run: () => setSharing(true) },
     { name: wrap ? "Stop wrapping long lines" : "Wrap long lines", run: () => setWrap(!wrap) },
     { name: dark ? "Light colours" : "Dark colours", run: () => setDark(!dark) },
@@ -236,7 +240,8 @@ export default function Studio({ id }) {
           <div className="hold" hidden={typeof body !== "string"}><Suspense fallback={<p className="wait">Loading the editor…</p>}><Code project={id} files={files} path={typeof body === "string" ? active : tabs.find((t) => typeof files[t] === "string") || ""} dark={dark} wrap={wrap} jump={jump} onChange={(p, text) => change({ ...latest.current, [p]: text })} onReady={(e) => { editor.current = e; }} /></Suspense></div>
         </>}
       </section>
-      <Preview id={id} files={files} policy={project.guest ? "locked" : "open"} onAllow={async () => setProject(await updateProject(id, { guest: false }))} />
+      <Preview id={id} files={files} policy={project.guest ? "locked" : "open"} env={project.guest ? undefined : project.env} onEnv={setKeys} onOpen={pick} onNewPage={() => { change({ ...files, "index.html": TEMPLATES[0].files["index.html"].replace(/ *<(link|script)[^\n]*\n/g, "") }); pick("index.html"); }} onAllow={async () => setProject(await updateProject(id, { guest: false }))} />
+      {keys && <Dialog close={() => setKeys(null)} label="Private settings"><Settings names={keys} env={project.env || {}} onSave={async (env) => { setProject(await updateProject(id, { env })); setKeys(null); }} /></Dialog>}
 
       {ask && <Dialog close={() => setAsk(null)} label={{ save: "Save a version", new: "New file", rename: "Rename the file", name: "Rename the project", delete: "Delete the file" }[ask.kind]}>
         {ask.kind === "delete" ? <><p>Delete {ask.path}? You can get it back from a saved version if it was in one.</p><div className="row"><button className="btn bad" autoFocus onClick={() => remove(ask.path)}>Delete</button><button className="btn" onClick={() => setAsk(null)}>Keep</button></div></>

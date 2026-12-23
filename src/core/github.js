@@ -20,7 +20,7 @@ export async function openRepo(link, onStep = () => {}) {
   const { tree, truncated } = await api(`/git/trees/${encodeURIComponent(branch)}?recursive=1`);
   const list = tree.filter((f) => f.type === "blob" && !/(^|\/)node_modules\//.test(f.path));
   if (truncated || list.length > 600) throw new Error("This project has more than 600 files. Download its zip and drop that instead.");
-  if (list.reduce((n, f) => n + f.size, 0) > LIMITS.all) throw new Error("This project is larger than 60 MB.");
+  if (list.reduce((n, f) => n + f.size, 0) > LIMITS.all) throw new Error("This project is larger than 150 MB.");
   const pairs = [];
   const queue = [...list];
   await Promise.all(Array.from({ length: 8 }, async () => {

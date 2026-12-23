@@ -154,3 +154,12 @@ dialog .row { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 520px) { .head .icon { display: none; } .head { gap: 5px; } .view .bar .quiet { flex-basis: 100%; order: 9; } }
+/* why a preview does not show */
+.preview { position: relative; }
+.why { position: absolute; inset: 52px 12px auto; max-height: calc(100% - 110px); overflow: auto; z-index: 3; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 60px -18px #0b142488; }
+.why > .bar { position: sticky; top: 0; background: var(--sheet); padding-left: 16px; } .why > .bar svg:first-child { color: var(--mark); flex: none; }
+.why li { padding: 14px 16px; } .why li + li { border-top: 1px solid var(--line); }
+.why h3 { font-weight: 650; font-size: 16px; }
+.why p { margin-top: 4px; color: var(--soft); overflow-wrap: anywhere; } .why p b { color: var(--ink); font-weight: 600; }
+.why .row { margin-top: 10px; } .why .row:empty { display: none; }
+.starting { position: absolute; z-index: 2; top: 52px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 7px 14px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 13.5px; text-align: center; }
