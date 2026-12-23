@@ -9,9 +9,9 @@ const root = new URL("helpers/pdf/", document.baseURI).href;
 export { PDFDocument, degrees };
 
 /** Opens a PDF for looking at and keeps its bytes for changing it. */
-export async function openPdf(file, password) {
+export async function openPdf(file, password, more) {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const task = pdfjs.getDocument({ data: bytes.slice(), password, cMapUrl: `${root}cmaps/`, standardFontDataUrl: `${root}fonts/`, wasmUrl: `${root}wasm/`, iccUrl: `${root}iccs/`, isEvalSupported: false });
+  const task = pdfjs.getDocument({ data: bytes.slice(), password, cMapUrl: `${root}cmaps/`, standardFontDataUrl: `${root}fonts/`, wasmUrl: `${root}wasm/`, iccUrl: `${root}iccs/`, isEvalSupported: false, ...more });
   const doc = await task.promise;
   return { doc, bytes, n: doc.numPages, name: base(file.name), size: file.size, id: crypto.randomUUID(), close: () => task.destroy() };
 }
