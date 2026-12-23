@@ -1,5 +1,5 @@
 // All video and audio work goes through here. It runs on the device: nothing is uploaded.
-import { ALL_FORMATS, BlobSource, BufferTarget, CanvasSink, Conversion, Input, Mp3OutputFormat, Mp4OutputFormat, Output, WavOutputFormat, WebMOutputFormat, canEncodeAudio } from "mediabunny";
+import { ALL_FORMATS, BlobSource, BufferTarget, CanvasSink, CanvasSource, Conversion, Input, Mp3OutputFormat, Mp4OutputFormat, Output, WavOutputFormat, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from "mediabunny";
 import { clock, phone } from "./use.js";
 export const MOST = () => (phone() ? 500e6 : 2e9);
 export async function look(file) {
@@ -28,3 +28,10 @@ export async function convert(m, { to = "mp4", video, audio, trim, copy, note = 
 export async function* frames(m, times, width) { const input = new Input({ source: new BlobSource(m.file), formats: ALL_FORMATS }); try { const v = await input.getPrimaryVideoTrack(); for await (const f of new CanvasSink(v, { width, poolSize: 2 }).canvasesAtTimestamps(times)) if (f) yield f.canvas; } finally { input.dispose?.(); } }
 /** Browser recordings have no length inside, so players cannot jump. Writing them again without changing quality adds it. */
 export async function mend(blob, ext) { try { const m = await look(new File([blob], `r.${ext}`, { type: blob.type })); return (await convert(m, { to: ext }, { step: async () => {}, signal: new AbortController().signal })).blob; } catch { return blob; } }
+/** Makes a video from drawings: draw(g, seconds) is called for every picture. */
+export async function drawn({ w, h, secs, fps = 30, bitrate = 4e6, draw }, { step, signal }) {
+  const mp4 = await canEncodeVideo("avc", { width: w, height: h, bitrate }), c = new OffscreenCanvas(w, h), g = c.getContext("2d"), output = new Output({ format: mp4 ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat(), target: new BufferTarget() }), src = new CanvasSource(c, { codec: mp4 ? "avc" : "vp9", bitrate }), n = Math.ceil(secs * fps);
+  output.addVideoTrack(src, { frameRate: fps }); await output.start();
+  try { for (let i = 0; i < n; i++) { if (signal.aborted) throw new Error("stopped"); draw(g, i / fps); await src.add(i / fps, 1 / fps); if (i % 15 === 0) await step(i / n, "Making the video…"); } await output.finalize(); } catch (e) { await output.cancel().catch(() => {}); throw e; }
+  return { blob: new Blob([output.target.buffer], { type: mp4 ? "video/mp4" : "video/webm" }), ext: mp4 ? "mp4" : "webm" };
+}

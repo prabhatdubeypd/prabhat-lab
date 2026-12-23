@@ -12,6 +12,14 @@ export function download(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+  if (!/^lab-backup/.test(name)) finished(blob, name);
+}
+/** Tells the page that somebody has what they came for. */
+export const finished = (blob = null, name = "") => dispatchEvent(new CustomEvent("lab-done", { detail: { blob, name } }));
+/** For work that took a while and finished while the person was looking at something else. */
+function ring() {
+  const was = document.title; document.title = `✓ Ready | ${was}`; document.addEventListener("visibilitychange", () => { if (document.title.startsWith("✓")) document.title = was; }, { once: true });
+  try { const a = new AudioContext(), g = a.createGain(); g.connect(a.destination); [660, 880].forEach((f, i) => { const o = a.createOscillator(), t = a.currentTime + i * 0.16; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.14); }); g.gain.value = 0.08; setTimeout(() => a.close(), 900); } catch { /* no sound allowed */ }
 }
 export const canShare = (blob, name) => { try { return phone() && !!navigator.canShare?.({ files: [new File([blob], name, { type: blob.type })] }); } catch { return false; } };
 
@@ -36,11 +44,12 @@ export function useTask() {
   useEffect(() => () => now.current?.abort(), []);
   const run = useCallback(async (job) => {
     now.current?.abort();
-    const c = new AbortController(); now.current = c;
+    const c = new AbortController(), t0 = performance.now(); now.current = c;
+    const left = (p) => { const s = (performance.now() - t0) / 1000; return p > 0.04 && p < 1 && s > 4 ? (s / p) * (1 - p) : 0; };
     set({ busy: true, p: null, note: "", error: "" });
     try {
-      const r = await job({ signal: c.signal, step: async (p, note = "") => { if (c.signal.aborted) throw new Error("stopped"); set({ busy: true, p, note, error: "" }); await new Promise((ok) => setTimeout(ok)); if (c.signal.aborted) throw new Error("stopped"); } });
-      if (!c.signal.aborted) set({ busy: false, p: null, note: "", error: "" });
+      const r = await job({ signal: c.signal, step: async (p, note = "") => { if (c.signal.aborted) throw new Error("stopped"); set({ busy: true, p, note, error: "", left: left(p) }); await new Promise((ok) => setTimeout(ok)); if (c.signal.aborted) throw new Error("stopped"); } });
+      if (!c.signal.aborted) { set({ busy: false, p: null, note: "", error: "" }); if (document.hidden && performance.now() - t0 > 4000) ring(); }
       return c.signal.aborted ? undefined : r;
     } catch (e) { if (!c.signal.aborted) set({ busy: false, p: null, note: "", error: say(e) }); return undefined; }
   }, []);

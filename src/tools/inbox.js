@@ -15,10 +15,10 @@ export const isPdf = (f) => fits("application/pdf,.pdf", f);
 
 /** What another app shared is kept by the service worker until this page picks it up. */
 export async function collect() {
-  if (!("caches" in window) || !(await caches.has("lab-in"))) return;
+  if (!("caches" in window) || !(await caches.has("lab-in"))) return null;
   const c = await caches.open("lab-in"), got = [];
   for (const q of await c.keys()) { const r = await c.match(q); got.push(new File([await r.arrayBuffer()], decodeURIComponent(r.headers.get("x-name") || "file"), { type: r.headers.get("content-type") || "" })); }
-  await caches.delete("lab-in"); if (got.length) receive(got);
+  await caches.delete("lab-in"); if (got.length) receive(got); return got;
 }
 
 /** The tools that can work with these files, the most useful first. */

@@ -1,7 +1,7 @@
 // PDF work shared by the document tools. Loaded only when one of them opens.
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.min.mjs";
 import worker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
-import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, decodePDFRawStream, degrees } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, decodePDFRawStream, degrees } from "pdf-lib";
 import { canvas, toBlob, base } from "./use.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = worker;
@@ -66,6 +66,8 @@ export async function take(bytes, pages) {
 /** Makes the pictures inside a PDF lighter and leaves words, links and forms as they are. */
 export async function squeeze(bytes, most, q, step) {
   const d = await load(bytes), N = (s) => PDFName.of(s), list = d.context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFRawStream && o.dict.lookup(N("Subtype")) === N("Image"));
+  // small previews and editor leftovers that nobody sees
+  for (const p of d.getPages()) for (const k of ["Thumb", "PieceInfo"]) { const r = p.node.get(N(k)); if (r) { p.node.delete(N(k)); if (r instanceof PDFRef) d.context.delete(r); } }
   let done = 0;
   for (const [ref, o] of list) {
     await step(done++ / Math.max(1, list.length), `Picture ${done} of ${list.length}`);
@@ -88,12 +90,37 @@ export async function squeeze(bytes, most, q, step) {
   return pdfBlob(d);
 }
 /** Turns every page into one picture. Smallest, but the words can no longer be selected. */
-export async function flatten(doc, dpi, q, step, signal) {
+export async function flatten(doc, dpi, q, step, signal, grey) {
   const d = await PDFDocument.create();
   for (let i = 1; i <= doc.numPages; i++) {
     await step((i - 1) / doc.numPages, `Page ${i} of ${doc.numPages}`);
-    const { canvas: c, view } = await drawPage(doc, i, 0, { scale: dpi / 72, signal }), j = await d.embedJpg(await (await toBlob(c, "image/jpeg", q)).arrayBuffer()); c.width = 0;
+    const { canvas: c, view } = await drawPage(doc, i, 0, { scale: dpi / 72, signal }); if (grey) { const g = c.getContext("2d"); g.globalCompositeOperation = "saturation"; g.fillStyle = "#808080"; g.fillRect(0, 0, c.width, c.height); } const j = await d.embedJpg(await (await toBlob(c, "image/jpeg", q)).arrayBuffer()); c.width = 0;
     d.addPage([view.width, view.height]).drawImage(j, { x: 0, y: 0, width: view.width, height: view.height });
   }
   return pdfBlob(d);
+}
+/** What makes a PDF heavy: the bytes of its pictures, in all and on each page. */
+export async function weigh(bytes) {
+  const d = await load(bytes), N = (s) => PDFName.of(s), pic = (o) => o instanceof PDFRawStream && o.dict.lookup(N("Subtype")) === N("Image"); let all = 0;
+  for (const [, o] of d.context.enumerateIndirectObjects()) if (pic(o)) all += o.contents.length;
+  const pages = d.getPages().map((p) => { let n = 0; try { const x = p.node.Resources()?.lookup(N("XObject")); for (const [, r] of x?.entries() || []) { const o = d.context.lookup(r); if (pic(o)) n += o.contents.length; } } catch { /* an odd page */ } return n; });
+  return { all, pages };
+}
+/** Tries gentle settings first and stops at the first that fits. Never says it fits when it does not. */
+export async function under(pdf, most, { step, signal }, grey) {
+  let best = null; const keep = (b, way) => { if (!best || b.size < best.blob.size) best = { blob: b, way }; return b.size <= most; };
+  if (!grey) for (const [m, q] of [[2200, 0.8], [1750, 0.72], [1400, 0.64], [1000, 0.5]]) { const b = await squeeze(pdf.bytes, m, q, (p, n) => step(null, n)); if (keep(b, "keep")) return best; if (b.size > most * 6) break; }
+  // one page tells how small all of them can get, so hopeless settings are skipped
+  for (const [dpi, q] of [[170, 0.72], [140, 0.62], [115, 0.55], [96, 0.46], [80, 0.38], [66, 0.32], [54, 0.26]]) {
+    const pick = [...new Set([1, Math.ceil(pdf.n / 2), pdf.n])]; let t = 0; for (const n of pick) { await step(null, "Finding the best quality that fits…"); const { canvas: c } = await drawPage(pdf.doc, n, 0, { scale: dpi / 72, signal }); t += (await toBlob(c, "image/jpeg", q)).size; c.width = 0; }
+    if ((t / pick.length) * pdf.n > most * 1.15 && dpi > 54) continue;
+    if (keep(await flatten(pdf.doc, dpi, q, step, signal, grey), "flat")) return best;
+  }
+  return best;
+}
+/** Cuts a PDF into parts that each stay under a size. */
+export async function parts(bytes, n, most, step) {
+  const out = []; let a = 1;
+  while (a <= n) { let k = n - a + 1, b; for (;;) { await step((a - 1) / n, `Part ${out.length + 1}`); b = await take(bytes, Array.from({ length: k }, (_, i) => a + i)); if (b.size <= most || k === 1) break; k = Math.max(1, Math.min(k - 1, Math.floor(k * (most / b.size) * 0.95))); } out.push(b); a += k; }
+  return out;
 }

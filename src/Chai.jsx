@@ -12,7 +12,7 @@ export default function Chai() {
   const [open, setOpen] = useState(false);
   return <><button type="button" className="b lime" onClick={() => setOpen(true)}><Coffee size={16} />Buy Pip a chai</button>{open && <Cup close={() => setOpen(false)} />}</>;
 }
-function Cup({ close }) {
+export function Cup({ close }) {
   const [pick, setPick] = useState(20), [own, setOwn] = useState(""), [svg, setSvg] = useState(""), n = Math.min(100000, Math.max(0, pick || num(own))), to = link(n);
   useEffect(() => { let on = true; import("uqr").then((m) => on && setSvg(m.renderSVG(to, { border: 2, ecc: "M" })), () => {}); return () => { on = false; }; }, [to]);
   const pay = <a className="b lime" href={to}><IndianRupee size={16} />{n ? `Pay ₹${n} in a UPI app` : "Open a UPI app"}</a>;

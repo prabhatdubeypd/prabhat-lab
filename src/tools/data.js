@@ -11,17 +11,24 @@ const hear = (f) => { subs.add(f); return () => subs.delete(f); };
 let trouble = "";
 const fail = (e) => { trouble = e?.name === "QuotaExceededError" ? "This browser is out of space, so the last change was not saved." : "This browser is blocking storage, so nothing can be saved here."; tell(); };
 
-export const ready = (async () => {
+const plain = (v) => v && typeof v === "object" && !Array.isArray(v);
+let loaded = false;
+const reading = (async () => {
   try {
     const d = await db, [keys, values] = await Promise.all([d.getAllKeys("kv"), d.getAll("kv")]);
-    keys.forEach((k, i) => { if (!mem.has(k)) mem.set(k, values[i]); });
+    // changed while the phone was still reading: what is saved and what is new are put together
+    keys.forEach((k, i) => { const old = values[i], now = mem.get(k); if (!mem.has(k)) mem.set(k, old); else if (Array.isArray(old) && Array.isArray(now)) mem.set(k, [...old, ...now.filter((x) => !old.some((y) => (x?.id ? y?.id === x.id : y === x)))]); else if (plain(old) && plain(now)) mem.set(k, { ...old, ...now }); });
+    loaded = true;
     tell();
-  } catch (e) { fail(e); }
+  } catch (e) { loaded = true; fail(e); }
+  if (dirty.size) flush();
 })();
+/** Some phones answer very late, or never. The page opens anyway after a moment. */
+export const ready = Promise.race([reading, new Promise((ok) => setTimeout(ok, 2500))]);
 
 async function flush() {
   clearTimeout(timer);
-  if (!dirty.size) return;
+  if (!dirty.size || !loaded) return;
   const keys = [...dirty]; dirty.clear();
   try {
     const t = (await db).transaction("kv", "readwrite");
@@ -63,9 +70,8 @@ export function used(id) {
 /** Adds focused minutes to today. */
 export function focused(minutes) { const all = { ...get("focus", {}) }, day = dayOf(); all[day] = (all[day] || 0) + minutes; put("focus", all); }
 
-const plain = (v) => v && typeof v === "object" && !Array.isArray(v);
 export async function backup() {
-  await ready;
+  await reading;
   return new Blob([JSON.stringify({ lab: "tools", v: 1, made: new Date().toISOString(), name: localStorage.getItem("lab_name") || "", data: Object.fromEntries(mem) })], { type: "application/json" });
 }
 export async function restore(file) {

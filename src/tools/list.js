@@ -2,7 +2,7 @@ import { SlidersHorizontal, BookOpenText, FilePlus2, Scissors, FileDown, PenLine
 
 export const GROUPS = [["docs", "Documents"], ["photos", "Photos and forms"], ["study", "Students"], ["social", "Creators and social"], ["design", "Designers"], ["media", "Video and audio"], ["dev", "Developers"], ["work", "Money and work"], ["daily", "Everyday"]];
 
-const FROM = Object.fromEntries(Object.entries({ docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
+const FROM = Object.fromEntries(Object.entries({ compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
   // remembers what has arrived, so a tool that is already here opens at once
   let going; const load = () => (going ??= get().then((m) => (load.here = m), (e) => { going = null; throw e; })); return [k, load];
 }));
@@ -12,8 +12,8 @@ export const TOOLS = [
   t("docs", "read-pdf", "ReadPdf", "PDF reader", "Read, search and zoom. Works offline.", BookOpenText, "open view viewer read", "reader"),
   t("docs", "merge-pdf", "MergePdf", "Merge PDF", "Join several PDFs into one, in your order.", FilePlus2, "join combine"),
   t("docs", "split-pdf", "SplitPdf", "Split PDF", "Take out pages, or cut one PDF into many.", Scissors, "extract separate"),
-  t("docs", "compress-pdf", "CompressPdf", "Compress PDF", "Make a PDF smaller for email and forms.", FileDown, "reduce smaller size"),
-  t("docs", "sign-pdf", "SignPdf", "Sign PDF", "Draw or type a signature and place it.", PenLine, "signature"),
+  t("docs", "compress-pdf", "CompressPdf", "Compress PDF", "Get under 200 KB, 1 MB or any size you type.", FileDown, "reduce smaller size kb mb email whatsapp form", "compress"),
+  t("docs", "sign-pdf", "SignPdf", "Sign PDF", "Sign, date, tick and fill forms, on every page.", PenLine, "signature initials stamp fill form date", "sign"),
   t("docs", "images-to-pdf", "ImagesToPdf", "Images to PDF", "Turn photos into one PDF.", FileImage, "jpg png photo"),
   t("docs", "scanner", "Scanner", "Document scanner", "Photograph a page, straighten it, save a PDF.", ScanLine, "scan camera"),
   t("docs", "organise-pdf", "OrganisePdf", "Organise PDF pages", "Move, turn or delete pages.", LayoutPanelTop, "rotate reorder delete organize"),
@@ -49,7 +49,7 @@ export const TOOLS = [
   t("social", "thumbnail", "Thumbnail", "Thumbnail maker", "Big words on a picture for YouTube.", RectangleHorizontal, "youtube cover", "makers"),
   t("social", "engagement", "Engagement", "Engagement rate", "Know what your numbers mean.", Activity, "likes comments followers"),
   t("social", "media-kit", "MediaKit", "Media kit", "One page to send to brands.", Contact, "brand collaboration rate card", "makers"),
-  t("social", "teleprompter", "Teleprompter", "Teleprompter", "Scrolls your script while you record.", ScrollText, "script camera read"),
+  t("social", "teleprompter", "Teleprompter", "Teleprompter", "Record yourself while your script scrolls near the lens.", ScrollText, "script camera read record video selfie autocue", "prompter"),
   t("social", "grid", "GridPlanner", "Instagram grid planner", "See how your next posts look together.", Grid3x3, "feed preview"),
   t("social", "quote", "QuotePost", "Quote post maker", "Turn words into a picture to post.", Sparkle, "text image shayari", "makers"),
   t("social", "whatsapp", "WhatsApp", "WhatsApp link", "A link and QR code that open a chat.", MessageCircle, "wa.me business"),
@@ -87,9 +87,16 @@ export const TOOLS = [
   t("daily", "todo", "Todo", "To-do list", "Tasks with days. They show on your home screen.", ListChecks, "task reminder"),
 ];
 export const toolOf = (id) => TOOLS.find((x) => x.id === id);
+// how people say it, and the word the tools use
+const SAY = Object.fromEntries(Object.entries({ compress: "chhota chota chhoti choti kam ghatao big large heavy badi bada bhari reduce kb mb size", photo: "foto tasveer pic pics image images picture", pdf: "document kagaz", sign: "dastakhat hastakshar", remove: "hatao hatana mitao delete", background: "bg peeche", join: "jodo jodna milao", cut: "kaato kato katna", scan: "scanner", form: "application bharna", crop: "", convert: "badlo badalna change", text: "likha words", video: "vidio reel reels", bill: "kharcha", loan: "emi karz udhaar", password: "pasword", exam: "rejected reject upload" }).flatMap(([k, l]) => l.split(" ").filter(Boolean).map((w) => [w, k])));
+const SKIP = new Set("karo kare karna karne kaise ko ka ki ke me mein se hai chahiye mera meri a an the to my is too of for in on how i want need make please from and it with do".split(" "));
 export function findTools(q, group = "") {
-  const words = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const strict = match(q, group, false); return strict.length || !q.trim() ? strict : match(q, group, true);
+}
+function match(q, group, loose) {
+  let words = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean); if (loose) words = [...new Set(words.filter((w) => !SKIP.has(w)).map((w) => SAY[w] || w))]; if (loose && !words.length) return [];
+  const has = (all, w) => (loose ? all.split(/[^\p{L}\p{N}]+/u).some((t) => t === w || (w.length > 4 && t.startsWith(w))) : all.includes(w));
   return TOOLS.filter((x) => !group || x.group === group)
-    .map((x) => { const n = x.name.toLowerCase(), all = `${n} ${x.what} ${x.words} ${GROUPS.find((g) => g[0] === x.group)[1]}`.toLowerCase(); return [x, words.every((w) => all.includes(w)) ? words.reduce((s, w) => s + (n.startsWith(w) ? 4 : n.includes(w) ? 3 : 1), 1) : 0]; })
+    .map((x) => { const n = x.name.toLowerCase(), all = `${n} ${x.what} ${x.words} ${GROUPS.find((g) => g[0] === x.group)[1]}`.toLowerCase(); return [x, (loose ? words.some((w) => has(all, w)) : words.every((w) => has(all, w))) ? words.reduce((s, w) => s + (!has(all, w) ? 0 : n.startsWith(w) ? 4 : n.includes(w) ? 3 : 1), 1) : 0]; })
     .filter(([, s]) => s).sort((a, b) => (words.length ? b[1] - a[1] : 0)).map(([x]) => x);
 }

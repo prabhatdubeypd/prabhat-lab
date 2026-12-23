@@ -8,13 +8,20 @@ import "./desk.css";
 import "./install.js";
 import { installed } from "./install.js";
 import App from "./App.jsx";
+import { goodNet, rest } from "./weak.js";
 
 createRoot(document.getElementById("root")).render(<App />);
+
+/** All tools for use without internet: only on good internet, and when the person is not in the middle of something. */
+function later(r) {
+  let touched = Date.now(); const mark = () => { touched = Date.now(); }; for (const k of ["pointerdown", "keydown", "scroll", "hashchange"]) addEventListener(k, mark, { passive: true });
+  const t = setInterval(() => { if (document.hidden || Date.now() - touched < 12000 || !(installed() || goodNet())) return; clearInterval(t); rest(() => r.active?.postMessage("rest")); }, 5000);
+}
 
 if (import.meta.env.PROD) {
   // An old open page can ask for a file that a new version replaced: load the new version, once.
   addEventListener("vite:preloadError", () => { const last = Number(sessionStorage.getItem("lab_again") || 0); if (navigator.onLine && Date.now() - last > 60000) { sessionStorage.setItem("lab_again", String(Date.now())); location.reload(); } });
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(() => navigator.serviceWorker.ready).then((r) => { if (installed()) setTimeout(() => r.active?.postMessage("reader"), 9000); if (!navigator.connection?.saveData) setTimeout(() => r.active?.postMessage("rest"), 4000); }).catch(() => {}));
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(() => navigator.serviceWorker.ready).then((r) => { if (installed()) setTimeout(() => r.active?.postMessage("reader"), 9000); later(r); }).catch(() => {}));
 }
 
 // Last of all, when the page is ready and resting: Pip in the tab.

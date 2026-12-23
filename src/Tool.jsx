@@ -16,6 +16,13 @@ class Net extends Component {
   render() { const { e } = this.state; return e ? <div className="c pane"><h2>This tool stopped</h2><p className="oops">{say(e)}</p><div className="row"><button type="button" className="b deep" onClick={() => location.reload()}>Open it again</button><a className="b" href={problem(this.props.name, say(e))}>Tell us about it</a></div></div> : this.props.children; }
 }
 
+/** Grey shapes, and after a while the reason and a way out. */
+function Slow() {
+  const [long, set] = useState(false);
+  useEffect(() => { const t = setTimeout(() => set(true), 6000); return () => clearTimeout(t); }, []);
+  return <>{long && <div className="c pane slow" role="status"><p><b>Still opening.</b> {navigator.onLine ? "Your internet looks slow right now. It is only slow the first time." : "You are offline. This tool has to load once with internet."}</p><div className="row"><button type="button" className="b deep" onClick={() => location.reload()}>Try again</button></div></div>}<ToolSkel /></>;
+}
+
 /** Chosen once: swapping the part while it is open would lose what was typed. */
 function Open({ t }) { const [Part] = useState(() => t.load.here?.[t.C] || PARTS[t.id]); return <Part />; }
 
@@ -44,7 +51,7 @@ export default function Tool({ id }) {
   const on = stars.includes(t.id);
   return <main className="tool" ref={box}><header><a className="ib round" href="#/tools" aria-label="All tools"><ArrowLeft size={18} /></a><span className="ic"><t.Icon size={24} /></span><div><h1>{t.name}</h1><p>{t.what}</p></div>
     <span className="grow" /><span className="safe"><ShieldCheck size={15} />Stays on your device</span><button type="button" className="star" aria-pressed={on} aria-label={on ? "Remove from favourites" : "Add to favourites"} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={18} /></button></header>
-    <Net key={t.id} name={t.name}><Suspense fallback={<ToolSkel />}><Open t={t} /></Suspense></Net>
+    <Net key={t.id} name={t.name}><Suspense fallback={<Slow />}><Open t={t} /></Suspense></Net>
     <button type="button" className="more" data-on={more} tabIndex={more ? 0 : -1} aria-hidden={!more} onClick={() => scrollBy({ top: innerHeight * 0.45, behavior: "smooth" })}>More options<ArrowDown size={16} /></button>
     <nav className="near" aria-label="More tools">{near.map((x) => <a key={x.id} href={`#/t/${x.id}`} onPointerEnter={() => x.load().catch(() => {})}><x.Icon size={16} />{x.name}</a>)}</nav></main>;
 }

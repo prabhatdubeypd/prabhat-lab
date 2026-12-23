@@ -25,6 +25,28 @@ export function link(gl: WebGL2RenderingContext, vert: string, frag: string, att
   return prog;
 }
 
+/** The same, without holding up the page: the driver works on the side and `done` hears about it. Without that skill in the browser, `done` gets null. */
+export function linkSoon(gl: WebGL2RenderingContext, vert: string, frag: string, attribs: string[], done: (p: WebGLProgram | null) => void) {
+  const ext = gl.getExtension('KHR_parallel_shader_compile');
+  if (!ext) return done(null);
+  const prog = gl.createProgram()!;
+  for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    gl.attachShader(prog, s);
+  }
+  attribs.forEach((name, i) => gl.bindAttribLocation(prog, i, name));
+  gl.linkProgram(prog);
+  let tries = 0;
+  const look = () => {
+    if (gl.isContextLost() || ++tries > 200) return done(null);
+    if (!gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) return void setTimeout(look, 60);
+    done(gl.getProgramParameter(prog, gl.LINK_STATUS) ? prog : null);
+  };
+  setTimeout(look, 60);
+}
+
 export function uniforms(gl: WebGL2RenderingContext, prog: WebGLProgram, names: string[]) {
   const u: Record<string, WebGLUniformLocation | null> = {};
   for (const n of names) u[n] = gl.getUniformLocation(prog, n);

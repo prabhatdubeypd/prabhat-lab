@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Copy, Download, FolderOpen, Share2, X } from "lucide-react";
 import { claim, fits } from "./inbox.js";
-import { canShare, download, size, toBlob, useUrl } from "./use.js";
+import { canShare, download, finished, size, toBlob, useUrl } from "./use.js";
 
 /** Takes files by button, by dropping them anywhere on it, or by pasting. */
 export function Drop({ onFiles, accept = "image/*", many, title, hint, small, camera }) {
@@ -58,13 +58,17 @@ export function CopyBtn({ text, children = "Copy", className = "b", small }) {
 export function Busy({ task, children = "Working…" }) {
   if (task.error) return <p role="alert" className="oops">{task.error}</p>;
   if (!task.busy) return null;
-  return <div className="busy" role="status"><span>{task.note || children}</span>{task.p !== null && <b>{Math.round(task.p * 100)}%</b>}<button type="button" className="b" onClick={task.cancel}>Stop</button><i className={task.p === null ? "is-wait" : ""} style={{ width: task.p === null ? undefined : `${task.p * 100}%` }} /></div>;
+  return <div className="busy" role="status"><span>{task.note || children}</span>{task.p !== null && <b>{Math.round(task.p * 100)}%{task.left > 2 && <small> about {task.left < 60 ? `${Math.ceil(task.left / 5) * 5} s` : `${Math.ceil(task.left / 60)} min`} left</small>}</b>}<button type="button" className="b" onClick={task.cancel}>Stop</button><i className={task.p === null ? "is-wait" : ""} style={{ width: task.p === null ? undefined : `${task.p * 100}%` }} /></div>;
 }
 
-export function Save({ blob, name, children = "Download", note }) {
-  return <div className="row"><button type="button" className="b lime" onClick={() => download(blob, name)}><Download size={16} />{children}</button>
+/** The name can be changed before saving. was: the size it had, to say what was gained. */
+export function Save({ blob, name: given, children = "Download", note, was }) {
+  const ext = given.match(/\.[^.]+$/)?.[0] || "", first = given.slice(0, given.length - ext.length), [typed, setTyped] = useState(null);
+  const [seen, setSeen] = useState(given); if (seen !== given) { setSeen(given); setTyped(null); }
+  const name = ((typed ?? first).replace(/[\\/:*?"<>|]/g, "-").trim() || first) + ext;
+  return <div className="stack save">{was > blob.size && <p className="gained"><b>{size(was)}</b> became <b>{size(blob.size)}</b></p>}<label className="nameit"><span>File name</span><input value={typed ?? first} maxLength={80} spellCheck="false" onChange={(e) => setTyped(e.target.value)} /><i>{ext}</i></label><div className="row"><button type="button" className="b lime" onClick={() => download(blob, name)}><Download size={16} />{children}</button>
     {canShare(blob, name) && <button type="button" className="b" onClick={() => navigator.share({ files: [new File([blob], name, { type: blob.type })] }).catch(() => {})}><Share2 size={16} />Share</button>}
-    <span className="hush">{size(blob.size)}{note ? `, ${note}` : ""}</span></div>;
+    <span className="hush">{size(blob.size)}{note ? `, ${note}` : ""}</span></div></div>;
 }
 export function Shot({ blob, alt = "Result", className = "" }) { const url = useUrl(blob); return url ? <img className={`shot ${className}`} src={url} alt={alt} /> : null; }
 export function Player({ blob, audio }) { const url = useUrl(blob); return !url ? null : audio ? <audio className="player" controls src={url} /> : <video className="player" controls playsInline src={url} />; }
@@ -119,6 +123,6 @@ export function Framer({ img, ratio, at, onChange, round, guide }) {
 }
 /** Prints only what is inside, which is also how to save a PDF with real text. */
 export function Print({ children, title, page = "A4" }) {
-  const go = () => { const was = document.title; document.title = title || was; document.documentElement.dataset.print = "1"; const back = () => { delete document.documentElement.dataset.print; document.title = was; removeEventListener("afterprint", back); }; addEventListener("afterprint", back); setTimeout(() => window.print(), 60); };
+  const go = () => { const was = document.title; document.title = title || was; document.documentElement.dataset.print = "1"; const back = () => { delete document.documentElement.dataset.print; document.title = was; removeEventListener("afterprint", back); finished(); }; addEventListener("afterprint", back); setTimeout(() => window.print(), 60); };
   return <div className="printer"><style>{`@page { size: ${page}; margin: 12mm; }`}</style><div className="row no-print"><button type="button" className="b lime" onClick={go}><Download size={16} />Save as PDF or print</button><span className="hush">Choose “Save as PDF” in the window that opens.</span></div><div className="sheet-wrap"><div className="sheet">{children}</div></div></div>;
 }

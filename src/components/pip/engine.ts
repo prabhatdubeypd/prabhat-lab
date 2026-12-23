@@ -1,4 +1,4 @@
-import {FULLSCREEN_VERT, fullscreenTriangle, link, uniforms} from '../../lib/gl';
+import {FULLSCREEN_VERT, fullscreenTriangle, linkSoon, uniforms} from '../../lib/gl';
 import {Spring, clamp} from '../../lib/motion';
 import {prefersReducedMotion, watchVisible} from '../../lib/useNear';
 import {COLOURS, EYES, FINISHES, SHAPES} from './content';
@@ -70,6 +70,7 @@ export class PipEngine {
   private reduced = prefersReducedMotion();
   private cleanups: (() => void)[] = [];
   private timer = 0;
+  private gone = false;
   onSleep?: (asleep: boolean) => void;
 
   constructor(root: HTMLElement, canvas: HTMLCanvasElement, look: PipLook) {
@@ -77,19 +78,14 @@ export class PipEngine {
     this.canvas = canvas;
     this.gl = canvas.getContext('webgl2', {premultipliedAlpha: true, alpha: true, antialias: false});
     this.setLook(look, true);
-    if (!this.gl) {
-      root.dataset.flat = 'true';
-      return;
-    }
+    if (!this.gl) return; // the drawn Pip stays
     this.build();
     const lost = (e: Event) => {
       e.preventDefault();
       this.prog = null;
+      delete root.dataset.live;
     };
-    const restored = () => {
-      this.build();
-      this.kick();
-    };
+    const restored = () => this.build();
     canvas.addEventListener('webglcontextlost', lost);
     canvas.addEventListener('webglcontextrestored', restored);
     this.cleanups.push(() => {
@@ -141,13 +137,13 @@ export class PipEngine {
 
   private build() {
     const gl = this.gl!;
-    this.prog = link(gl, FULLSCREEN_VERT, PIP_FRAG, ['aPos'], 'pip');
-    if (!this.prog) {
-      this.root.dataset.flat = 'true';
-      return;
-    }
-    this.u = uniforms(gl, this.prog, ['uRes', 'uDpr', 'uShape', 'uLean', 'uSquash', 'uHop', 'uGaze', 'uEye', 'uEyeY', 'uHappy', 'uAlbedo', 'uEyeCol', 'uRough', 'uGloss', 'uTime']);
-    this.vao = fullscreenTriangle(gl);
+    linkSoon(gl, FULLSCREEN_VERT, PIP_FRAG, ['aPos'], (prog) => {
+      if (!prog || this.gone) return;
+      this.prog = prog;
+      this.u = uniforms(gl, this.prog, ['uRes', 'uDpr', 'uShape', 'uLean', 'uSquash', 'uHop', 'uGaze', 'uEye', 'uEyeY', 'uHappy', 'uAlbedo', 'uEyeCol', 'uRough', 'uGloss', 'uTime']);
+      this.vao = fullscreenTriangle(gl);
+      this.kick();
+    });
   }
 
   setLook(l: PipLook, instant = false) {
@@ -204,7 +200,7 @@ export class PipEngine {
   }
 
   private kick() {
-    if (!this.raf && this.visible && this.gl) {
+    if (!this.raf && this.visible && this.prog) {
       this.last = performance.now();
       this.raf = requestAnimationFrame(this.frame);
     }
@@ -301,9 +297,12 @@ export class PipEngine {
     gl.uniform1f(u.uGloss, Math.max(0, this.gloss.x));
     gl.uniform1f(u.uTime, (now / 1000) % 600);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!this.root.dataset.live) this.root.dataset.live = 'true';
   }
 
   destroy() {
+    this.gone = true;
+    delete this.root.dataset.live;
     cancelAnimationFrame(this.raf);
     clearTimeout(this.timer);
     this.cleanups.forEach((f) => f());

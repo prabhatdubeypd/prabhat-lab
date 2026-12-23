@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Circle, Mic, MonitorUp, Pause, Play, Plus, Square, Trash2 } from "lucide-react";
 import { Busy, Drop, Fig, Field, Player, Save, Seg, Shot, Slide, Tick, Tint } from "./kit.jsx";
 import { uid, useSaved } from "./data.js";
 import { clamp, clock, download, lines, size, useNow, useTask, useUrl } from "./use.js";
-import { convert, frames, look, mend } from "./video.js";
+import { stamp, useRecorder } from "./recorder.js";
+import { convert, frames, look } from "./video.js";
 
 const KINDS = "video/*,.mkv,.mov,.mp4,.webm", even = (n) => Math.max(2, Math.round(n / 2) * 2);
 function useClip() { const [m, setM] = useState(null), task = useTask(); return { m, task, open: ([f]) => task.run(async () => setM(await look(f))), close: () => { task.cancel(); setM(null); } }; }
@@ -63,16 +64,8 @@ function Sound({ m, task, close }) {
 }
 
 /* ---- recorders ---- */
-const best = (l) => l.find((t) => window.MediaRecorder?.isTypeSupported(t)) || "", ext = (t) => (/mp4/.test(t) ? "mp4" : "webm");
-function useRecorder(kinds) {
-  const [state, setState] = useState("idle"), [clip, setClip] = useState(null), rec = useRef(null), off = useRef(null), t = useRef({ sum: 0, from: 0 }), secs = () => (t.current.sum + (t.current.from ? Date.now() - t.current.from : 0)) / 1000;
-  useEffect(() => () => { if (rec.current?.state !== "inactive") rec.current?.stop(); off.current?.(); }, []);
-  const start = (stream, close) => { const type = best(kinds), parts = [], r = new MediaRecorder(stream, { ...(type && { mimeType: type }), videoBitsPerSecond: 6e6, audioBitsPerSecond: 160e3 }); off.current = close; rec.current = r; r.ondataavailable = (e) => e.data.size && parts.push(e.data); r.onstop = async () => { t.current = { sum: secs() * 1000, from: 0 }; close(); setState("saving"); const kind = (r.mimeType || type).split(";")[0], raw = new Blob(parts, { type: kind }), blob = raw.size ? await mend(raw, ext(kind)) : null; setClip(blob && { blob, ext: ext(kind), at: new Date() }); setState("idle"); }; t.current = { sum: 0, from: Date.now() }; r.start(1000); setClip(null); setState("on"); };
-  return { state, clip, secs, start, clear: () => setClip(null), stop: () => rec.current?.state !== "inactive" && rec.current?.stop(), pause: () => { const r = rec.current; if (r.state === "recording") { r.pause(); t.current = { sum: secs() * 1000, from: 0 }; setState("paused"); } else { r.resume(); t.current.from = Date.now(); setState("on"); } } };
-}
 function Clock({ secs, on }) { useNow(on ? 250 : 0); return <b className="big-clock" role="timer">{clock(secs())}</b>; }
 const Controls = ({ r }) => <div className="row"><button type="button" className="b deep" onClick={r.stop}><Square size={15} fill="currentColor" />Stop</button><button type="button" className="b" onClick={r.pause}>{r.state === "paused" ? <Circle size={15} fill="currentColor" /> : <Pause size={16} />}{r.state === "paused" ? "Go on" : "Pause"}</button></div>;
-const stamp = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
 
 export function ScreenRecorder() {
   const r = useRecorder(["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm"]), [mic, setMic] = useState(true), [sys, setSys] = useState(true), task = useTask(), can = !!navigator.mediaDevices?.getDisplayMedia && !!window.MediaRecorder;
