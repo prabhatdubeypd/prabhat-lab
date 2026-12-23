@@ -6,22 +6,27 @@
 
   // the address the page thinks it has
   const HOME = "https://preview.lab";
-  let here = new URL("/", HOME);
-  const jump = (to) => { const u = new URL(String(to), here); if (u.origin !== HOME) { say("info", [`This page tried to go to ${u.href.slice(0, 200)}. Links to other sites do not open in the preview.`]); return; } const old = here; here = u; if (old.pathname === u.pathname && old.hash !== u.hash) dispatchEvent(new HashChangeEvent("hashchange")); else send("route", u.pathname + u.search); };
+  let here = new URL(info.start || "/", HOME);
+  const jump = (to) => { const u = new URL(String(to), here); if (u.origin !== HOME) { send("out", u.href); return; }
+    if (here.pathname === u.pathname && here.search === u.search && u.hash) { here = u; dispatchEvent(new HashChangeEvent("hashchange")); toHash(); return; }
+    send("route", u.pathname + u.search + u.hash); };
+  const toHash = (how = "smooth") => { let id = here.hash.slice(1); try { id = decodeURIComponent(id); } catch { /* as written */ } if (id) document.getElementById(id)?.scrollIntoView({ behavior: how }); };
   const loc = { assign: jump, replace: jump, reload: () => send("reload"), toString: () => here.href, get origin() { return HOME; }, ancestorOrigins: [] };
   for (const k of ["pathname", "search", "hash", "href", "host", "hostname", "protocol", "port"]) Object.defineProperty(loc, k, { get: () => here[k], set: (v) => { if (k === "href") jump(v); else { const u = new URL(here); u[k] = v; jump(u); } } });
   Object.defineProperty(window, "__loc", { get: () => loc, set: jump });
+  const tell = () => send("at", here.pathname + here.search + here.hash);
   let state = null;
   const past = [];
-  history.pushState = (s, _, to) => { past.push([state, here]); state = s; if (to != null) here = new URL(String(to), here); };
-  history.replaceState = (s, _, to) => { state = s; if (to != null) here = new URL(String(to), here); };
-  history.back = () => { if (past.length) { [state, here] = past.pop(); dispatchEvent(new PopStateEvent("popstate", { state })); } };
+  history.pushState = (s, _, to) => { past.push([state, here]); state = s; if (to != null) { here = new URL(String(to), here); tell(); } };
+  history.replaceState = (s, _, to) => { state = s; if (to != null) { here = new URL(String(to), here); tell(); } };
+  history.back = () => { if (!past.length) send("back"); else { [state, here] = past.pop(); tell(); dispatchEvent(new PopStateEvent("popstate", { state })); } };
+  history.go = (n) => { if (n < 0) history.back(); else if (!n) send("reload"); };
   Object.defineProperty(history, "state", { get: () => state });
 
   // things a page without an origin may not touch would throw and stop the app: quiet stand-ins
   const set = (on, name, value) => { try { Object.defineProperty(on, name, { configurable: true, ...value }); } catch { /* fixed in this browser */ } };
-  let jar = "";
-  set(document, "cookie", { get: () => jar, set: (v) => { const [pair] = String(v).split(";"); const k = pair.split("=")[0].trim(); jar = [...jar.split("; ").filter((c) => c && c.split("=")[0] !== k), pair.trim()].join("; "); } });
+  let jar = String(info.store?.cookie || "");
+  set(document, "cookie", { get: () => jar, set: (v) => { const [pair] = String(v).split(";"); const k = pair.split("=")[0].trim(); jar = [...jar.split("; ").filter((c) => c && c.split("=")[0] !== k), pair.trim()].join("; "); send("store", { area: "cookie", value: jar }); } });
   set(navigator, "serviceWorker", { value: { register: () => new Promise(() => {}), getRegistration: async () => undefined, getRegistrations: async () => [], ready: new Promise(() => {}), controller: null, addEventListener() {}, removeEventListener() {} } });
   set(window, "caches", { value: { open: async () => ({ match: async () => undefined, put: async () => {}, add: async () => {}, addAll: async () => {}, keys: async () => [], delete: async () => false }), match: async () => undefined, keys: async () => [], has: async () => false, delete: async () => false } });
 
@@ -67,8 +72,9 @@
 
   // a frame without an origin has no storage: give the page one that lasts while it is open
   for (const name of ["localStorage", "sessionStorage"]) {
-    const box = new Map();
-    const api = { getItem: (k) => box.get(String(k)) ?? null, setItem: (k, v) => void box.set(String(k), String(v)), removeItem: (k) => void box.delete(String(k)), clear: () => box.clear(), key: (i) => [...box.keys()][i] ?? null, get length() { return box.size; } };
+    const box = new Map(Object.entries(info.store?.[name] || {}));
+    const keep = (k) => send("store", { area: name, key: k, value: box.get(k) ?? null });
+    const api = { getItem: (k) => box.get(String(k)) ?? null, setItem: (k, v) => { box.set(String(k), String(v)); keep(String(k)); }, removeItem: (k) => { box.delete(String(k)); keep(String(k)); }, clear: () => { const all = [...box.keys()]; box.clear(); all.forEach(keep); }, key: (i) => [...box.keys()][i] ?? null, get length() { return box.size; } };
     Object.defineProperty(window, name, { configurable: true, value: new Proxy(api, { get: (t, k) => (k in t ? t[k] : t.getItem(k) ?? undefined), set: (t, k, v) => { t.setItem(k, v); return true; }, deleteProperty: (t, k) => (t.removeItem(k), true) }) });
   }
 
@@ -99,12 +105,29 @@
     const a = e.target.closest?.("a[href]");
     if (!a || e.defaultPrevented) return;
     const to = a.getAttribute("href");
-    if (to.startsWith("#")) { e.preventDefault(); const id = decodeURIComponent(to.slice(1)); (id ? document.getElementById(id) : document.documentElement)?.scrollIntoView({ behavior: "smooth" }); return; }
-    if (/^javascript:/i.test(to)) return;
+    if (to === "#") { e.preventDefault(); document.documentElement.scrollIntoView({ behavior: "smooth" }); return; }
+    if (/^javascript:/i.test(to) || (a.hasAttribute("download") && /^(blob|data):/i.test(to))) return;
     e.preventDefault();
-    send("go", { to, from: info.page });
+    try { jump(to); } catch { say("warn", [`This link has a broken address: ${to.slice(0, 200)}`]); }
   });
-  addEventListener("submit", (e) => { if (!e.defaultPrevented) { e.preventDefault(); say("info", ["A form was sent. Forms do not leave the preview."]); } });
+  addEventListener("submit", (e) => {
+    if (e.defaultPrevented || e.target.method === "dialog") return;
+    e.preventDefault();
+    const u = new URL(e.target.getAttribute("action") || here, here);
+    if (e.target.method === "get" && u.origin === HOME) { u.search = new URLSearchParams([...new FormData(e.target, e.submitter)].filter(([, v]) => typeof v === "string")); jump(u); }
+    else send("say", "This form sends to a server the preview cannot reach. It works on the published site.");
+  });
+  // new windows and browser questions are not possible in here: say so instead of doing nothing
+  window.open = (to) => {
+    if (to) jump(to);
+    const paper = document.implementation.createHTMLDocument("");
+    return { closed: false, opener: null, document: paper, focus() {}, blur() {}, print() {}, postMessage() {}, addEventListener() {}, removeEventListener() {}, close() { this.closed = true; }, get location() { return { get href() { return ""; }, set href(v) { jump(v); }, assign: jump, replace: jump }; }, set location(v) { jump(v); } };
+  };
+  window.alert = (t) => send("say", `The page says: ${String(t).slice(0, 300)}`);
+  window.confirm = (t) => { send("say", `The page asks: "${String(t).slice(0, 250)}" The preview always answers No, so nothing is changed by accident.`); return false; };
+  window.prompt = (t) => { send("say", `The page asks for text: "${String(t).slice(0, 250)}" That only works on the published site.`); return null; };
+  // a library can still move the whole frame, for example to a sign-in page. The Lab then brings the page back
+  addEventListener("pagehide", () => send("left", info.turn));
 
   // three screens move together
   let mine = 0;
@@ -112,6 +135,7 @@
   addEventListener("message", (e) => {
     if (e.source !== up) return;
     if (e.data?.lab === "scroll") { mine = performance.now() + 150; const h = document.documentElement; h.scrollTo({ top: e.data.data * (h.scrollHeight - h.clientHeight), behavior: "instant" }); }
+    if (e.data?.lab === "move") { state = null; here = new URL(e.data.data, HOME); dispatchEvent(new PopStateEvent("popstate", { state })); }
     if (e.data?.lab === "file") { const blob = new Blob([e.data.body], { type: e.data.type }); waiting.get(e.data.path)?.({ blob, url: URL.createObjectURL(blob) }); waiting.delete(e.data.path); }
     if (e.data?.lab === "run") { try { say("result", [(0, eval)(e.data.data)]); } catch (x) { say("error", [x]); } }
   });
@@ -127,5 +151,5 @@
     const text = (document.body?.innerText || "").trim().length;
     send("look", { late: t >= 9000, blank: text < 2 && ![...document.querySelectorAll("canvas,img,video,svg,input,button")].some(seen) });
   };
-  addEventListener("load", () => { send("ready", { title: document.title.slice(0, 120) }); for (const t of [300, 1200, 2500, 5000, 9000, 15000, 25000]) setTimeout(() => look(t), t); });
+  addEventListener("load", () => { send("ready", { title: document.title.slice(0, 120) }); for (const t of [100, 900, 2500]) if (here.hash) setTimeout(() => { if (scrollY < 5) toHash("instant"); }, t); for (const t of [300, 1200, 2500, 5000, 9000, 15000, 25000]) setTimeout(() => look(t), t); });
 })();

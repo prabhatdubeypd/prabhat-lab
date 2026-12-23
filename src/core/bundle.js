@@ -48,7 +48,13 @@ export function resolve(files, from, ref) {
 
 export const pagesOf = (files) => Object.keys(files).filter((p) => /\.html?$/i.test(p) && !/^(dist|build)\//.test(p)).sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
 
-export async function bundle(files, { page, policy = "open", publish = "", env = {} } = {}) {
+/** The html file behind an address, the way a normal web host finds it. */
+export function pageAt(files, path) {
+  let p = path.replace(/^\/+|\/+$/g, ""); try { p = decodeURIComponent(p); } catch { /* as written */ }
+  return [p, `${p}.html`, p ? `${p}/index.html` : "index.html"].flatMap((x) => [x, `public/${x}`]).find((x) => /\.html?$/i.test(x) && Object.hasOwn(files, x)) || null;
+}
+
+export async function bundle(files, { page, policy = "open", publish = "", env = {}, start: first = "/", store, turn } = {}) {
   // publish: the folder the website will live in, like "/my-site/"
   const used = new Set();
   await init;
@@ -132,7 +138,7 @@ export async function bundle(files, { page, policy = "open", publish = "", env =
         else if (/^node:|^(fs|path|os|child_process|crypto|http|https|net|express)$/.test(name)) { to = `lab/node/${name}`; empty(to, code.slice(ss, e)); problems.push({ kind: "node", file: path, name, text: `"${name}" only exists on a server.` }); }
         else {
           const url = npm(name);
-          if (url && /^react-router(-dom)?$/.test(name) && !publish) { to = `lab/router/${name}`; imports[to] = dataUrl("text/javascript", `export * from ${JSON.stringify(url)};import * as r from ${JSON.stringify(url)};export const BrowserRouter=r.MemoryRouter,HashRouter=r.MemoryRouter,createBrowserRouter=r.createMemoryRouter,createHashRouter=r.createMemoryRouter;`); }
+          if (url && /^react-router(-dom)?$/.test(name) && !publish) { to = `lab/router/${name}`; imports[to] = dataUrl("text/javascript", `export * from ${JSON.stringify(url)};import * as r from ${JSON.stringify(url)};import {createElement as h} from "react";const l=window.__loc,s={initialEntries:[l.pathname+l.search+l.hash]};export const BrowserRouter=(p)=>h(r.MemoryRouter,{...s,...p}),HashRouter=BrowserRouter,createBrowserRouter=(x,o)=>r.createMemoryRouter(x,{...s,...o}),createHashRouter=createBrowserRouter;`); }
           else if (url && /^react-router(-dom)?$/.test(name)) { to = `lab/router/${name}`; imports[to] = dataUrl("text/javascript", `export * from ${JSON.stringify(url)};import * as r from ${JSON.stringify(url)};import {createElement as h} from "react";const b=globalThis.__base;export const BrowserRouter=(p)=>h(r.BrowserRouter,{basename:b,...p}),createBrowserRouter=(x,o)=>r.createBrowserRouter(x,{basename:b,...o});`); }
           else if (url && imports[name] === undefined) imports[name] = url;
           if (/\.css$/.test(name)) { to = `lab/css/${name}`; imports[to] = dataUrl("text/javascript", `const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(url.split("?")[0].replace("https://esm.sh/", "https://cdn.jsdelivr.net/npm/"))};document.head.append(l);export default ""`); delete imports[name]; }
@@ -263,7 +269,7 @@ export async function bundle(files, { page, policy = "open", publish = "", env =
   doc.head.prepend(
     add("meta", (n) => n.setAttribute("charset", "utf-8")),
     add("meta", (n) => { n.setAttribute("http-equiv", "Content-Security-Policy"); n.setAttribute("content", POLICY[policy]); }),
-    add("script", (n) => { n.textContent = `window.__lab=${JSON.stringify({ page: at, locked: policy === "locked", env, files: Object.keys(files).filter((p) => !/\.(m?[jt]sx?|css|html?|md)$/i.test(p) && !p.includes("package")) }).replace(/</g, "\\u003c")};\n${harness}\n${start}`; }),
+    add("script", (n) => { n.textContent = `window.__lab=${JSON.stringify({ start: first, store, turn, page: at, locked: policy === "locked", env, files: Object.keys(files).filter((p) => !/\.(m?[jt]sx?|css|html?|md)$/i.test(p) && !p.includes("package")) }).replace(/</g, "\\u003c")};\n${harness}\n${start}`; }),
     map,
     ...tw,
   );
