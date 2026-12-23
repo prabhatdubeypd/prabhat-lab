@@ -7,6 +7,7 @@ import { ready } from "./tools/data.js";
 import { collect } from "./tools/inbox.js";
 import { toolOf } from "./tools/list.js";
 import Help from "./Help.jsx";
+import Ask from "./Ask.jsx";
 import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
 // Every page is its own small download
@@ -41,6 +42,6 @@ export default function App() {
   if (!up) return still;
   const save = (n) => { const x = n || "friend"; try { localStorage.setItem("lab_name", x); } catch { /* storage is off: it lasts for this visit */ } setName(x); };
   const where = page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" ? "tools" : "home";
-  if (where === "home" && !name) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /></div></Suspense>;
-  return <div className="lab"><Bar page={where} name={name} onName={save} />{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "privacy" ? <Suspense fallback={null}><Privacy /></Suspense> : page === "open" ? <Suspense fallback={null}><Inbox /></Suspense> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}<Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list", open: "Open a file", privacy: "Your data" }[page] || "Home"} /></div>;
+  if (where === "home" && !name) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Ask /></div></Suspense>;
+  return <div className="lab"><Bar page={where} name={name} onName={save} />{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "privacy" ? <Suspense fallback={null}><Privacy /></Suspense> : page === "open" ? <Suspense fallback={null}><Inbox /></Suspense> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}<Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list", open: "Open a file", privacy: "Your data" }[page] || "Home"} /><Ask /></div>;
 }
