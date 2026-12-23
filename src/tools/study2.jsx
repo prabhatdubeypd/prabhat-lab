@@ -5,6 +5,7 @@ import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Area, Busy, CopyBtn, Drop, Field, Fig, Print, Seg, Shot, Slide, Text, Tick, Tint } from "./kit.jsx";
 import { uid, useSaved } from "./data.js";
 import { asData, canvas, cover, download, flat, lines, picture, toBlob, useFonts, useTask, zipAll } from "./use.js";
+import { withReader } from "./ocr.js";
 
 const EMPTY = [];
 /* ---- citations ---- */
@@ -50,15 +51,12 @@ export function Citations() {
 export function PhotoToText() {
   const [img, setImg] = useState(null), [lang, setLang] = useSaved("ocrlang", "eng"), [text, setText] = useState(""), [sure, setSure] = useState(null), [contrast, setContrast] = useState(true), task = useTask();
   const read = () => task.run(async ({ step, signal }) => {
-    await step(0, "Getting ready. The first time downloads about 6 MB."); const { createWorker } = await import("tesseract.js"), root = new URL("helpers/ocr/", document.baseURI).href;
-    let w; const stop = () => w?.terminate(); signal.addEventListener("abort", stop);
-    try {
-      w = await createWorker(lang.split("+"), 1, { workerPath: `${root}worker.min.js`, corePath: root.slice(0, -1), langPath: root.slice(0, -1), workerBlobURL: false, logger: (m) => { if (m.status === "recognizing text" && !signal.aborted) step(m.progress, "Reading…").catch(() => {}); } });
-      if (signal.aborted) throw new Error("stopped");
+    await step(0, "Getting ready. The first time downloads about 6 MB.");
+    await withReader(lang, signal, (p) => step(p, "Reading…").catch(() => {}), async (w) => {
       const k = Math.min(3, Math.max(1, 1600 / Math.max(img.w, img.h)), 4200 / Math.max(img.w, img.h)), c = flat(img.img, img.w * k, img.h * k);
       if (contrast) { const g = c.getContext("2d", { willReadFrequently: true }), d = g.getImageData(0, 0, c.width, c.height), h = new Uint32Array(256); for (let i = 0; i < d.data.length; i += 4) h[(d.data[i] * 77 + d.data[i + 1] * 150 + d.data[i + 2] * 29) >> 8]++; const all = d.data.length / 4; let lo = 0, hi = 255, n = 0; while ((n += h[lo]) < all * 0.02) lo++; n = 0; while ((n += h[hi]) < all * 0.1) hi--; const s = 255 / Math.max(30, hi - lo); for (let i = 0; i < d.data.length; i += 4) { const v = ((d.data[i] * 77 + d.data[i + 1] * 150 + d.data[i + 2] * 29) / 256 - lo) * s; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; } g.putImageData(d, 0, 0); }
       const { data } = await w.recognize(c); setText(data.text.trim()); setSure(Math.round(data.confidence)); if (!data.text.trim()) throw new Error("No words were found. Try a sharper, straighter photo with more light.");
-    } finally { signal.removeEventListener("abort", stop); await w?.terminate(); }
+    });
   });
   return <div className="split even"><div className="c pane"><Drop camera="Take a photo" title="Photo with text" hint="Straight, sharp and well lit works best." onFiles={([f]) => task.run(async () => { setImg(await picture(f)); setText(""); setSure(null); })} small={!!img} />{img && <><Shot blob={img.file} alt="Your photo" /><Seg label="Language" value={lang} onChange={setLang} options={[["eng", "English"], ["hin", "Hindi"], ["eng+hin", "Both"]]} /><Tick label="Make faint text darker first" value={contrast} onChange={setContrast} /><button type="button" className="b lime" disabled={task.busy} onClick={read}>Read the text</button></>}<Busy task={task} /></div>
     <div className="c pane"><Area label="Text" rows={14} value={text} onChange={setText} placeholder="The words will appear here. You can correct them." /><div className="row"><CopyBtn text={text} className="b deep" /><button type="button" className="b" disabled={!text} onClick={() => download(new Blob([text], { type: "text/plain" }), "text.txt")}>Text file</button></div>{sure !== null && <p className="hush">{sure > 85 ? "Read clearly." : sure > 65 ? "Mostly clear. Check names and numbers." : "Hard to read. Check every line, or try a better photo."}</p>}<p className="hush">Printed text works well. Handwriting mostly does not.</p></div></div>;

@@ -2,7 +2,7 @@ import { SlidersHorizontal, BookOpenText, FilePlus2, Scissors, FileDown, PenLine
 
 export const GROUPS = [["docs", "Documents"], ["photos", "Photos and forms"], ["study", "Students"], ["social", "Creators and social"], ["design", "Designers"], ["media", "Video and audio"], ["dev", "Developers"], ["work", "Money and work"], ["daily", "Everyday"]];
 
-const FROM = Object.fromEntries(Object.entries({ compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
+const FROM = Object.fromEntries(Object.entries({ scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
   // remembers what has arrived, so a tool that is already here opens at once
   let going; const load = () => (going ??= get().then((m) => (load.here = m), (e) => { going = null; throw e; })); return [k, load];
 }));
@@ -15,7 +15,7 @@ export const TOOLS = [
   t("docs", "compress-pdf", "CompressPdf", "Compress PDF", "Get under 200 KB, 1 MB or any size you type.", FileDown, "reduce smaller size kb mb email whatsapp form", "compress"),
   t("docs", "sign-pdf", "SignPdf", "Sign PDF", "Sign, date, tick and fill forms, on every page.", PenLine, "signature initials stamp fill form date", "sign"),
   t("docs", "images-to-pdf", "ImagesToPdf", "Images to PDF", "Turn photos into one PDF.", FileImage, "jpg png photo"),
-  t("docs", "scanner", "Scanner", "Document scanner", "Photograph a page, straighten it, save a PDF.", ScanLine, "scan camera"),
+  t("docs", "scanner", "Scanner", "Document scanner", "Scan many pages, ID cards and books into one PDF.", ScanLine, "scan camera id card aadhaar book searchable ocr", "scanner"),
   t("docs", "organise-pdf", "OrganisePdf", "Organise PDF pages", "Move, turn or delete pages.", LayoutPanelTop, "rotate reorder delete organize"),
   t("docs", "pdf-to-images", "PdfToImages", "PDF to images", "Save every page as a picture.", Images, "jpg png convert"),
   t("docs", "number-pdf", "NumberPdf", "PDF numbers and watermark", "Add page numbers or your name on every page.", Stamp, "page number watermark"),
@@ -29,7 +29,7 @@ export const TOOLS = [
   t("photos", "photo-info", "PhotoInfo", "Remove hidden photo info", "Delete location and camera details.", MapPinOff, "exif gps metadata privacy"),
   t("photos", "watermark", "Watermark", "Watermark photos", "Your name or logo on many photos.", Copyright, "logo bulk brand"),
   t("photos", "collage", "Collage", "Collage maker", "Several photos in one picture.", Grid2x2, "combine grid"),
-  t("photos", "background", "Background", "Background remover", "Cut a person or product out of a photo.", Eraser, "transparent cutout remove bg"),
+  t("photos", "background", "Background", "Background remover", "Cut out people and products, up to 20 photos at once.", Eraser, "transparent cutout remove bg sticker whatsapp white product outline", "cutout"),
   t("study", "cgpa", "Cgpa", "CGPA and percentage", "Work out SGPA, CGPA and percentage.", GraduationCap, "gpa sgpa marks grade"),
   t("study", "attendance", "Attendance", "Attendance", "See how many classes you can miss.", CalendarCheck, "bunk 75 percent class"),
   t("study", "study-timer", "StudyTimer", "Study timer", "Focus in rounds with breaks.", Timer, "pomodoro focus"),

@@ -18,17 +18,31 @@ export function corners(img) {
   return area > 0.15 && top.n / grey.length / area > 0.72 && top.n / grey.length / area < 1.15 ? q : plain;
 }
 function solve(m) { const n = m.length; for (let i = 0; i < n; i++) { let p = i; for (let r = i; r < n; r++) if (Math.abs(m[r][i]) > Math.abs(m[p][i])) p = r; [m[i], m[p]] = [m[p], m[i]]; if (Math.abs(m[i][i]) < 1e-9) return null; for (let r = 0; r < n; r++) if (r !== i) { const f = m[r][i] / m[i][i]; for (let c = i; c <= n; c++) m[r][c] -= f * m[i][c]; } } return m.map((r, i) => r[n] / r[i]); }
-export function straighten(img, q, look, most = 1900) {
+/** Is this the answer corners() gives when it saw no page? */
+export const unseen = (q) => q[0][0] === 0.05 && q[1][0] === 0.95 && q[2][1] === 0.95;
+/** How sharp a photo is. Under about 45 small letters are hard to read. */
+export function sharp(img) {
+  const c = shrink(img, 900), w = c.width, h = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data, g = (i) => (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8, cell = 60, all = [];
+  for (let Y = 1; Y < h - cell; Y += cell) for (let X = 1; X < w - cell; X += cell) { let s = 0, t = 0, n = 0; for (let y = Y; y < Y + cell; y += 2) for (let x = X; x < X + cell; x += 2) { const i = y * w + x, v = 4 * g(i) - g(i - 1) - g(i + 1) - g(i - w) - g(i + w); s += v; t += v * v; n++; } all.push(t / n - (s / n) ** 2); }
+  all.sort((a, b) => b - a); return all[Math.floor(all.length * 0.08)] || 0; // the busiest parts: that is where the words are
+}
+/** Coloured ink, stamps and pictures stay in colour. Plain papers become black and white. */
+export function best(c) {
+  const s = shrink(c, 240), d = s.getContext("2d").getImageData(0, 0, s.width, s.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 52) n++; return n / (d.length / 4) > 0.006 ? "clean" : "bw";
+}
+/** bend: how far the middle of the top and bottom edge is from a straight line, for pages that curl. */
+export function straighten(img, q, look, most = 1900, bend = null) {
   const W = img.width, H = img.height, p = q.map(([x, y]) => [x * (W - 1), y * (H - 1)]), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   let w = Math.max(len(p[0], p[1]), len(p[3], p[2])), h = Math.max(len(p[0], p[3]), len(p[1], p[2])); const k = Math.min(1, most / Math.max(w, h)); w = Math.max(40, Math.round(w * k)); h = Math.max(40, Math.round(h * k));
   const to = [[0, 0], [w, 0], [w, h], [0, h]], m = []; to.forEach(([x, y], i) => { m.push([x, y, 1, 0, 0, 0, -x * p[i][0], -y * p[i][0], p[i][0]], [0, 0, 0, x, y, 1, -x * p[i][1], -y * p[i][1], p[i][1]]); });
   const s = solve(m); if (!s) throw new Error("Those corners do not make a page. Move them apart.");
   const from = canvas(W, H); from.getContext("2d").drawImage(img, 0, 0); const src = from.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, out = canvas(w, h), g = out.getContext("2d"), px = g.createImageData(w, h), D = px.data;
   for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) {
-    const z = s[6] * x + s[7] * y + 1, X = Math.min(W - 1.001, Math.max(0, (s[0] * x + s[1] * y + s[2]) / z)), Y = Math.min(H - 1.001, Math.max(0, (s[3] * x + s[4] * y + s[5]) / z)), i = X | 0, j = Y | 0, a = X - i, b = Y - j, t = (j * W + i) * 4, u = W > 1 ? 4 : 0, v = H > 1 ? W * 4 : 0;
+    const z = s[6] * x + s[7] * y + 1, u4 = bend ? (4 * x * (w - x)) / (w * w) : 0, dn = y / h, X = Math.min(W - 1.001, Math.max(0, (s[0] * x + s[1] * y + s[2]) / z + (bend ? u4 * ((1 - dn) * bend[0][0] + dn * bend[1][0]) * W : 0))), Y = Math.min(H - 1.001, Math.max(0, (s[3] * x + s[4] * y + s[5]) / z + (bend ? u4 * ((1 - dn) * bend[0][1] + dn * bend[1][1]) * H : 0))), i = X | 0, j = Y | 0, a = X - i, b = Y - j, t = (j * W + i) * 4, u = W > 1 ? 4 : 0, v = H > 1 ? W * 4 : 0;
     for (let c = 0; c < 3; c++) D[o + c] = (src[t + c] * (1 - a) + src[t + u + c] * a) * (1 - b) + (src[t + v + c] * (1 - a) + src[t + v + u + c] * a) * b; D[o + 3] = 255;
   }
-  if (look !== "photo") clean(D, w, h, look);
+  if (look === "auto") { clean(D, w, h, "clean"); g.putImageData(px, 0, 0); if (best(out) === "clean") return out; for (let i = 0; i < D.length; i += 4) { const v = (D[i] * 77 + D[i + 1] * 150 + D[i + 2] * 29) / 256; D[i] = D[i + 1] = D[i + 2] = v > 185 ? 255 : v < 95 ? v * 0.45 : (v - 95) * 2.36 + 43; } }
+  else if (look !== "photo") clean(D, w, h, look);
   g.putImageData(px, 0, 0); return out;
 }
 /** Divides by the light around each spot, so shadows go and paper turns white. */
