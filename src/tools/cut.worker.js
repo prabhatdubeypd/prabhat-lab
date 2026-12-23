@@ -1,4 +1,5 @@
 // Finds what stands in front of the background. Both models are Apache 2.0 and run here, so the photo never leaves the device.
+// face: YuNet, MIT, only says where faces are.
 // fast: MODNet, for people. best: ORMBG, for people, animals and things.
 import * as ort from "onnxruntime-web/wasm";
 let session, kind = "";
@@ -19,9 +20,18 @@ function tidy(a, w, h) {
   return { m, gone };
 }
 
+/** YuNet answers for every small square of the picture, at three sizes. */
+async function face(px, w, h) {
+  const n = w * h, x = new Float32Array(n * 3), out = []; for (let i = 0; i < n; i++) { x[i] = px[i * 4 + 2]; x[n + i] = px[i * 4 + 1]; x[n * 2 + i] = px[i * 4]; }
+  const r = await session.run({ [session.inputNames[0]]: new ort.Tensor("float32", x, [1, 3, h, w]) });
+  for (const s of [8, 16, 32]) { const C = r[`cls_${s}`].data, O = r[`obj_${s}`].data, B = r[`bbox_${s}`].data, K = r[`kps_${s}`].data, cols = w / s; for (let i = 0; i < C.length; i++) { const score = Math.sqrt(Math.max(0, Math.min(1, C[i])) * Math.max(0, Math.min(1, O[i]))); if (score < 0.62) continue; const c = i % cols, q = Math.floor(i / cols), bw = Math.exp(B[i * 4 + 2]) * s, bh = Math.exp(B[i * 4 + 3]) * s; out.push({ score, x: (c + B[i * 4]) * s - bw / 2, y: (q + B[i * 4 + 1]) * s - bh / 2, w: bw, h: bh, eyes: [0, 1].map((e) => [(K[i * 10 + e * 2] + c) * s, (K[i * 10 + e * 2 + 1] + q) * s]) }); } }
+  return out;
+}
+
 self.onmessage = async ({ data: { model, which, wasm, px, w, h } }) => {
   try {
     if (!session || kind !== which) { await session?.release(); session = null; ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = { wasm }; session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] }); kind = which; }
+    if (which === "face") return self.postMessage({ faces: await face(px, w, h) });
     const n = w * h, x = new Float32Array(n * 3), best = which === "best"; for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) x[c * n + i] = best ? px[i * 4 + c] / 255 : px[i * 4 + c] / 127.5 - 1;
     const out = await session.run({ [session.inputNames[0]]: new ort.Tensor("float32", x, [1, 3, h, w]) }), { m, gone } = tidy(out[session.outputNames[0]].data, w, h);
     self.postMessage({ mask: m, gone }, [m.buffer]);

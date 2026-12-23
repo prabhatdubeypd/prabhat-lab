@@ -3,8 +3,8 @@ import { ArrowDown, ArrowUp, Check, Copy, Download, FolderOpen, Share2, X } from
 import { claim, fits } from "./inbox.js";
 import { canShare, download, finished, size, toBlob, useUrl } from "./use.js";
 
-/** Takes files by button, by dropping them anywhere on it, or by pasting. */
-export function Drop({ onFiles, accept = "image/*", many, title, hint, small, camera }) {
+/** Takes files by button, by dropping them anywhere on it, or by pasting. aside: a second place, such as a logo, that leaves pasted and shared files to the main one. */
+export function Drop({ onFiles, accept = "image/*", many, title, hint, small, camera, aside }) {
   const input = useRef(null), cam = useRef(null), [over, setOver] = useState(false), [bad, setBad] = useState("");
   const latest = useRef(null);
   const take = (list) => {
@@ -14,11 +14,12 @@ export function Drop({ onFiles, accept = "image/*", many, title, hint, small, ca
   };
   useEffect(() => { latest.current = take; });
   // a file that was sent to this tool from another app or tool
-  useEffect(() => { const l = claim((f) => fits(accept, f)); if (l.length) latest.current(l); }, [accept]);
+  useEffect(() => { if (aside) return; const l = claim((f) => fits(accept, f)); if (l.length) latest.current(l); }, [accept, aside]);
   useEffect(() => {
+    if (aside) return;
     const paste = (e) => { const l = e.clipboardData?.files; if (l?.length) { e.preventDefault(); latest.current(l); } };
     addEventListener("paste", paste); return () => removeEventListener("paste", paste);
-  }, []);
+  }, [aside]);
   const pick = (e) => { const l = [...e.target.files]; e.target.value = ""; if (l.length) take(l); };
   return <div className={`put ${small ? "is-small" : ""} ${over ? "is-over" : ""}`}
     onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); }}
@@ -119,7 +120,7 @@ export function Framer({ img, ratio, at, onChange, round, guide }) {
   return <div className="framer"><canvas ref={c} width={W} height={H} className={round ? "is-round" : ""} tabIndex={0} role="application" aria-label="Drag the picture to move it. Arrow keys work too." aria-describedby={id}
     onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: at.x, y: at.y, cx: e.clientX, cy: e.clientY }; }} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
     onKeyDown={(e) => { const d = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key]; if (d) { e.preventDefault(); onChange({ ...at, x: Math.min(1, Math.max(0, at.x + d[0])), y: Math.min(1, Math.max(0, at.y + d[1])) }); } }} />
-    <p id={id} className="hush">Drag the picture to move it.</p><Slide label="Zoom" min={1} max={4} step={0.02} value={at.zoom} show={(v) => `${v.toFixed(1)}×`} onChange={(zoom) => onChange({ ...at, zoom })} /></div>;
+    <p id={id} className="hush">Drag the picture to move it.</p><Slide label="Zoom" min={1} max={Math.max(4, Math.ceil(at.zoom))} step={0.02} value={at.zoom} show={(v) => `${v.toFixed(1)}×`} onChange={(zoom) => onChange({ ...at, zoom })} /></div>;
 }
 /** Prints only what is inside, which is also how to save a PDF with real text. */
 export function Print({ children, title, page = "A4" }) {

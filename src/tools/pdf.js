@@ -1,7 +1,7 @@
 // PDF work shared by the document tools. Loaded only when one of them opens.
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.min.mjs";
 import worker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
-import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, decodePDFRawStream, degrees } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRawStream, PDFRef, decodePDFRawStream, degrees } from "pdf-lib";
 import { canvas, toBlob, base } from "./use.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = worker;
@@ -98,6 +98,43 @@ export async function flatten(doc, dpi, q, step, signal, grey) {
     d.addPage([view.width, view.height]).drawImage(j, { x: 0, y: 0, width: view.width, height: view.height });
   }
   return pdfBlob(d);
+}
+/** Puts highlights and notes in as real PDF notes, so other readers show them and can change them. */
+export async function inked(pdf, marks) {
+  let d; try { d = await load(pdf.bytes); } catch { throw new Error("This PDF is locked, so notes cannot be saved inside it. “Copy all” still works."); }
+  const cx = d.context, hex = { yellow: [1, 0.89, 0.36], green: [0.62, 0.94, 0.66], pink: [1, 0.69, 0.82], blue: [0.66, 0.83, 1] }, f = (v) => Math.round(v * 100) / 100;
+  for (const m of marks) for (const [i, a] of m.at.entries()) {
+    const v = (await pdf.doc.getPage(a.n)).getViewport({ scale: 1 }), page = d.getPage(a.n - 1), rgb = hex[m.color] || hex.yellow, note = !i && m.note ? { Contents: PDFHexString.fromText(m.note) } : {};
+    const pt = (x, y) => v.convertToPdfPoint(x * v.width, y * v.height), add = (o) => page.node.addAnnot(cx.register(cx.obj({ Type: "Annot", F: 4, C: rgb, ...note, ...o })));
+    if (!a.r.length) { const [x, y] = pt(0.94, 0.03); add({ Subtype: "Text", Name: "Comment", Rect: [f(x), f(y - 20), f(x + 20), f(y)] }); continue; }
+    const quads = a.r.map(([x, y, w, h]) => [pt(x, y), pt(x + w, y), pt(x, y + h), pt(x + w, y + h)]), xs = quads.flat().map((p) => p[0]), ys = quads.flat().map((p) => p[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(f);
+    const look = cx.register(cx.stream(`/G gs ${rgb.join(" ")} rg ${quads.map(([p, q, r, s]) => `${[p, q, s, r].map((z, j) => `${f(z[0])} ${f(z[1])} ${j ? "l" : "m"}`).join(" ")} h f`).join(" ")}`, { Type: "XObject", Subtype: "Form", BBox: box, Resources: { ExtGState: { G: { BM: "Multiply" } } } }));
+    add({ Subtype: "Highlight", Rect: box, QuadPoints: quads.flat(2).map(f), AP: { N: look } });
+  }
+  return pdfBlob(d);
+}
+/** A first page that lists what is inside. Every line can be pressed. rows: [name, page number, page]. */
+export async function contents(d, sheets, rows, title) {
+  const W = 595, H = 842, per = 24;
+  for (const [s, page] of sheets.entries()) {
+    const c = canvas(W * 2, H * 2), g = c.getContext("2d"); g.scale(2, 2); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.fillStyle = "#14170f"; g.textBaseline = "middle"; g.font = '700 26px "Inter Variable", sans-serif'; if (!s) g.fillText(title, 56, 78);
+    const links = [];
+    rows.slice(s * per, s * per + per).forEach(([name, no, to], i) => { const y = 130 + i * 28; g.font = '500 13px "Inter Variable", sans-serif'; let t = name; while (g.measureText(t).width > 410) t = `${t.slice(0, -2).trimEnd()}…`; g.fillText(t, 56, y); const a = 56 + g.measureText(t).width + 8, w = g.measureText(`${no}`).width; g.fillText(`${no}`, W - 56 - w, y); g.fillStyle = "#b9bdb0"; for (let x = a; x < W - 66 - w; x += 6) g.fillRect(x, y + 4, 1.5, 1.5); g.fillStyle = "#14170f"; links.push(d.context.register(d.context.obj({ Type: "Annot", Subtype: "Link", Rect: [50, H - y - 13, W - 50, H - y + 13], Border: [0, 0, 0], Dest: [to.ref, "Fit"] }))); });
+    page.drawImage(await d.embedPng(await (await toBlob(c)).arrayBuffer()), { x: 0, y: 0, width: W, height: H }); for (const l of links) page.node.addAnnot(l); c.width = 0;
+  }
+}
+export const sheetsFor = (n) => Math.ceil(n / 24);
+/** The pages with nothing on them. */
+export async function blanks(doc, step, signal) {
+  const out = [];
+  for (let n = 1; n <= doc.numPages; n++) { await step((n - 1) / doc.numPages, `Looking at page ${n}`); const { canvas: c } = await drawPage(doc, n, 220, { signal }), x = c.width * 0.05, y = c.height * 0.05, d = c.getContext("2d").getImageData(x, y, c.width - x * 2, c.height - y * 2).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 600) dark++; c.width = 0; if (dark / (d.length / 4) < 0.0008) out.push(n); }
+  return out;
+}
+/** Where the chapters start, from the PDF's own list → [[title, page]] */
+export async function chapters(doc) {
+  let l = (await doc.getOutline()) || []; if (l.length === 1 && l[0].items?.length > 1) l = l[0].items; const out = [];
+  for (const x of l) try { const d = typeof x.dest === "string" ? await doc.getDestination(x.dest) : x.dest; if (d) out.push([x.title.trim() || "Chapter", (typeof d[0] === "number" ? d[0] : await doc.getPageIndex(d[0])) + 1]); } catch { /* it points nowhere */ }
+  return out.sort((a, b) => a[1] - b[1]).filter((x, i, a) => !i || x[1] !== a[i - 1][1]);
 }
 /** What makes a PDF heavy: the bytes of its pictures, in all and on each page. */
 export async function weigh(bytes) {
