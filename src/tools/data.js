@@ -40,8 +40,12 @@ addEventListener("visibilitychange", () => { if (document.visibilityState === "h
 addEventListener("pagehide", flush);
 if (tabs) tabs.onmessage = (e) => { const [k, v] = e.data; if (v === undefined) mem.delete(k); else mem.set(k, v); tell(); };
 
+const NO_UNDO = /^(stars|uses|group|pip|todo|notes)$|^set-/;
 export const get = (k, first) => (mem.has(k) ? mem.get(k) : first);
 export function put(k, v) {
+  const was = mem.get(k);
+  // something was taken out of a saved list by hand: it can come back
+  if (Array.isArray(was) && Array.isArray(v) && v.length < was.length && !NO_UNDO.test(k) && navigator.userActivation?.isActive !== false) { const n = was.length - v.length; queueMicrotask(() => dispatchEvent(new CustomEvent("lab-undo", { detail: { n, back: () => put(k, mem.get(k) === v ? was : [...(mem.get(k) || []), ...was.filter((x) => !v.includes(x))]) } }))); }
   if (v === undefined) mem.delete(k); else mem.set(k, v);
   dirty.add(k); tabs?.postMessage([k, v]); tell();
   clearTimeout(timer); timer = setTimeout(flush, 250);
@@ -83,4 +87,4 @@ export async function restore(file) {
   if (typeof got.name === "string" && got.name) localStorage.setItem("lab_name", got.name.slice(0, 40));
   await flush(); return n;
 }
-export async function wipe() { await import("./projects.js").then((m) => m.forgetAll()).catch(() => {}); for (const k of [...mem.keys()]) put(k, undefined); await flush(); }
+export async function wipe() { await import("./projects.js").then((m) => m.forgetAll()).catch(() => {}); await import("./recent.js").then((m) => m.forget()).catch(() => {}); for (const k of [...mem.keys()]) put(k, undefined); await flush(); }

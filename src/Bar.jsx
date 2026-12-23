@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Moon, Search, Settings2, Sun, X } from "lucide-react";
 import { backup, restore, useTrouble, wipe, dayOf } from "./tools/data.js";
+import { useRecent } from "./tools/recent.js";
 import { download, say } from "./tools/use.js";
 import { findTools, TOOLS } from "./tools/list.js";
-import { Sure } from "./tools/kit.jsx";
+import { Sure, Tick } from "./tools/kit.jsx";
 import { useDark } from "./dark.js";
 import Install from "./Install.jsx";
 import { MAIL, mail } from "./help.js";
@@ -27,14 +28,16 @@ function Finder({ close }) {
 }
 
 export function YourData({ close, name, onName }) {
-  const [note, setNote] = useState(""), [typed, setTyped] = useState(name), file = useRef(null);
+  const [note, setNote] = useState(""), [typed, setTyped] = useState(name), file = useRef(null), [keeps, setKeeps, old] = useRecent();
+  const move = async () => { const f = new File([await backup()], `lab-backup-${dayOf()}.txt`, { type: "text/plain" }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).then(() => setNote("Open Pip Lab on the other device, and choose “Bring one back” there."), () => {}); else setNote("This browser cannot send files. Download the backup and send it to yourself."); };
   return <Sheet label="You and your data" close={close}>
     <form className="stack" onSubmit={(e) => { e.preventDefault(); onName(typed.trim().slice(0, 40)); setNote("Saved."); }}><label className="f"><span>Your name</span><span className="row nowrap"><input value={typed} maxLength={40} onChange={(e) => setTyped(e.target.value)} /><button className="b deep">Save</button></span></label></form>
     <p className="hush">Notes, tasks, invoices and everything else you save in the tools are kept in this browser only. Clearing its data removes them, so keep a backup of what matters. Code projects are not in it: download those as a zip.</p>
-    <div className="row"><button type="button" className="b lime" onClick={async () => { download(await backup(), `lab-backup-${dayOf()}.json`); setNote("The backup is in your downloads."); }}>Download a backup</button><button type="button" className="b" onClick={() => file.current.click()}>Bring one back</button>
+    <div className="row"><button type="button" className="b lime" onClick={async () => { download(await backup(), `lab-backup-${dayOf()}.json`); setNote("The backup is in your downloads."); }}>Download a backup</button><button type="button" className="b" onClick={() => file.current.click()}>Bring one back</button>{!!navigator.canShare && <button type="button" className="b" onClick={move}>Send to my other device</button>}
       <Sure ask="Delete all saved tool data" onYes={async () => { await wipe(); setNote("Everything saved in the tools is gone."); }}>Delete it all</Sure></div>
-    <input ref={file} hidden type="file" accept=".json,application/json" onChange={async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const n = await restore(f); onName(localStorage.getItem("lab_name") || name); setNote(`Brought back ${n} saved ${n === 1 ? "list" : "lists"}.`); } catch (x) { setNote(say(x)); } }} />
+    <input ref={file} hidden type="file" accept=".json,.txt,application/json,text/plain" onChange={async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const n = await restore(f); onName(localStorage.getItem("lab_name") || name); setNote(`Brought back ${n} saved ${n === 1 ? "list" : "lists"}.`); } catch (x) { setNote(say(x)); } }} />
     {note && <p role="status" className="ok">{note}</p>}
+    <div><Tick label="Keep the last files I open, to open them again" value={keeps} onChange={setKeeps} /><p className="hush">{keeps ? `${old.length} kept on this device, at most 12. Turning it off deletes them.` : "Off. Leave it off on a computer that others use too."}</p></div>
     <Install />
     <p>Need help? Write to <a className="as-link" href={mail("Hello from Pip Lab")}>{MAIL}</a></p>
   </Sheet>;

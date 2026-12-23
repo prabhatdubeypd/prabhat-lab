@@ -9,7 +9,7 @@ import { num, size, useTask, zipAll } from "./use.js";
 const GOALS = [["form", "Online form"], ["whatsapp", "WhatsApp"], ["email", "Email"], ["size", "My size"], ["best", "Best quality"]], LIMIT = { whatsapp: 5e6, email: 10e6 };
 
 export function CompressPdf() {
-  const task = useTask(), [pdf, open, clear] = usePdf(task), [goal, setGoal] = useSaved("squeeze", "form"), [kb, setKb] = useSaved("squeeze-kb", "200"), [unit, setUnit] = useSaved("squeeze-unit", "KB"), [grey, setGrey] = useState(false), [heavy, setHeavy] = useState(null), [out, setOut] = useState(null), [after, setAfter] = useState(null), [cut, setCut] = useState(null);
+  const task = useTask(), [pdf, open, clear] = usePdf(task), [goal, setGoal] = useSaved("squeeze", "form"), [kb, setKb] = useSaved("squeeze-kb", "200"), [unit, setUnit] = useSaved("squeeze-unit", "KB"), [grey, setGrey] = useSaved("set-compress-pdf-grey", false), [heavy, setHeavy] = useState(null), [out, setOut] = useState(null), [after, setAfter] = useState(null), [cut, setCut] = useState(null);
   const re = (f) => (v) => { f(v); setOut(null); setAfter(null); setCut(null); }, typed = goal === "form" || goal === "size", most = typed ? num(kb) * (unit === "MB" ? 1e6 : 1000) : LIMIT[goal] || 0;
   useEffect(() => { if (!pdf) return; let on = true; weigh(pdf.bytes).then((w) => on && setHeavy(w), () => {}); return () => { on = false; setHeavy(null); }; }, [pdf]);
   useEffect(() => () => { after?.close(); }, [after]);

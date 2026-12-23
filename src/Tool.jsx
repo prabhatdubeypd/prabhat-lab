@@ -45,14 +45,16 @@ function useFits(box, id) {
 
 export default function Tool({ id }) {
   const box = useRef(null), more = useFits(box, id);
-  const t = toolOf(id), [stars, setStars] = useSaved("stars", EMPTY), [share, setShare] = useState(false);
+  const t = toolOf(id), [stars, setStars] = useSaved("stars", EMPTY), [share, setShare] = useState(false), [turn, setTurn] = useState(0);
+  // “Do another”: the tool starts empty again, and its settings are still there
+  useEffect(() => { const on = () => { setTurn((n) => n + 1); scrollTo({ top: 0, behavior: "smooth" }); }; addEventListener("lab-again", on); return () => removeEventListener("lab-again", on); }, []);
   useEffect(() => { if (!t) return; document.title = `${t.name} | Pip Lab`; used(t.id); scrollTo(0, 0); }, [t]);
   const near = useMemo(() => (t ? TOOLS.filter((x) => x.group === t.group && x.id !== t.id).slice(0, 6) : []), [t]);
   if (!t) return <main className="tool"><div className="c pane"><h1>There is no tool here</h1><p>The link may be old.</p><div className="row"><a className="b deep" href="#/tools">See all tools</a></div></div></main>;
   const on = stars.includes(t.id);
   return <main className="tool" ref={box}><header><a className="ib round" href="#/tools" aria-label="All tools"><ArrowLeft size={18} /></a><span className="ic"><t.Icon size={24} /></span><div><h1>{t.name}</h1><p>{t.what}</p></div>
     <span className="grow" /><span className="safe"><ShieldCheck size={15} />Stays on your device</span><button type="button" className="star" aria-label="Share this tool" onClick={() => setShare(true)}><Share2 size={18} /></button><button type="button" className="star" aria-pressed={on} aria-label={on ? "Remove from favourites" : "Add to favourites"} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={18} /></button></header>
-    <Net key={t.id} name={t.name}><Suspense fallback={<Slow />}><Open t={t} /></Suspense></Net>
+    <Net key={`${t.id}${turn}`} name={t.name}><Suspense fallback={<Slow />}><Open t={t} /></Suspense></Net>
     <button type="button" className="more" data-on={more} tabIndex={more ? 0 : -1} aria-hidden={!more} onClick={() => scrollBy({ top: innerHeight * 0.45, behavior: "smooth" })}>More options<ArrowDown size={16} /></button>
     <After key={`${t.id}-after`} t={t} onShare={() => setShare(true)} />{share && <ShareTool t={t} close={() => setShare(false)} />}
     <nav className="near" aria-label="More tools">{near.map((x) => <a key={x.id} href={`#/t/${x.id}`} onPointerEnter={() => x.load().catch(() => {})}><x.Icon size={16} />{x.name}</a>)}</nav></main>;

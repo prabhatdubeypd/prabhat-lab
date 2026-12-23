@@ -6,13 +6,14 @@ import { choose, useCount } from "./count.js";
 const YES = [
   ["We cannot see your work.", "No account and no ads. We cannot see your name, your files or what you type."],
   ["Your files are never uploaded.", "PDFs, photos and videos are opened and changed on your own phone or computer."],
-  ["What you save stays on this device.", "Notes, tasks, invoices and website projects are kept in this browser only. If you clear its data they are gone, so download a backup of what matters."],
+  ["What you save stays on this device.", "Notes, tasks, invoices and website projects are kept in this browser only. So are the last files you opened, if you turn that on. If you clear its data they are gone, so download a backup of what matters."],
 ];
 const NET = [
   "If you say yes to counting visits, Google Analytics and our own database are told which pages and tools you open.",
   "The site itself comes from GitHub Pages. Like any web host, it sees that your device asked for a page.",
   "The background remover, the face finder and the automatic subtitles download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
   "Citations sends only the ISBN or DOI you typed to Open Library or Crossref, when you press Find.",
+  "If you press the microphone to speak instead of typing, your browser does the listening. In Chrome that means Google hears it. We do not.",
   "The website editor loads the code libraries, fonts and pictures that your own project asks for, from the sites that host them.",
   "If you publish a website, open a GitHub project, share a link or write to us, that part goes where you send it. Only when you choose to.",
 ];

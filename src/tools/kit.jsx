@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Copy, Download, FolderOpen, Share2, X } from "lucide-react";
 import { claim, fits } from "./inbox.js";
+import { again, remember, useRecent } from "./recent.js";
+import { example, kindOf } from "./sample.js";
+import Speak, { canHear } from "./Speak.jsx";
+import { problem } from "../help.js";
 import { canShare, download, finished, size, toBlob, useUrl } from "./use.js";
 
 /** Takes files by button, by dropping them anywhere on it, or by pasting. aside: a second place, such as a logo, that leaves pasted and shared files to the main one. */
@@ -10,8 +14,10 @@ export function Drop({ onFiles, accept = "image/*", many, title, hint, small, ca
   const take = (list) => {
     const ok = [...list].filter((f) => fits(accept, f));
     setBad(!ok.length && list.length ? "That kind of file does not work here." : "");
-    if (ok.length) onFiles(many ? ok : ok.slice(0, 1));
+    if (ok.length) { onFiles(many ? ok : ok.slice(0, 1)); if (!aside) remember(many ? ok : ok.slice(0, 1)); }
   };
+  const kind = small || aside ? "" : kindOf(accept, here()), [, , old] = useRecent(), before = small || aside ? [] : old.filter((x) => fits(accept, x)).slice(0, 4);
+  const show = async () => { try { onFiles(await example(kind, many)); } catch { setBad("The example could not be made."); } };
   useEffect(() => { latest.current = take; });
   // a file that was sent to this tool from another app or tool
   useEffect(() => { if (aside) return; const l = claim((f) => fits(accept, f)); if (l.length) latest.current(l); }, [accept, aside]);
@@ -32,14 +38,17 @@ export function Drop({ onFiles, accept = "image/*", many, title, hint, small, ca
     </div>
     <input ref={input} hidden type="file" accept={accept} multiple={many} onChange={pick} />
     {camera && <input ref={cam} hidden type="file" accept="image/*" capture="environment" onChange={pick} />}
+    {before.length > 0 && <div className="row before"><span className="hush">From before</span>{before.map((x) => <button type="button" key={x.id} className="b" onClick={() => take([again(x)])}>{x.name.length > 26 ? `${x.name.slice(0, 22)}…` : x.name}</button>)}</div>}
+    {kind && <button type="button" className="as-link" onClick={show}>Try it with an example</button>}
     {bad && <p role="alert" className="oops">{bad}</p>}
   </div>;
 }
+const here = () => location.hash.split("/")[2] || "";
 
 export function Field({ label, hint, children }) { return <label className="f"><span>{label}</span>{children}{hint && <em>{hint}</em>}</label>; }
 export function Text({ label, hint, value, onChange, ...rest }) { return <Field label={label} hint={hint}><input value={value ?? ""} onChange={(e) => onChange(e.target.value)} autoComplete="off" {...rest} /></Field>; }
 export function Num({ label, hint, value, onChange, unit, ...rest }) { return <Field label={label} hint={hint}><span className="unit"><input type="text" inputMode="decimal" value={value ?? ""} onChange={(e) => onChange(e.target.value.replace(/[^\d.,-]/g, ""))} autoComplete="off" {...rest} />{unit && <i>{unit}</i>}</span></Field>; }
-export function Area({ label, hint, value, onChange, rows = 5, ...rest }) { return <Field label={label} hint={hint}><textarea rows={rows} value={value ?? ""} onChange={(e) => onChange(e.target.value)} {...rest} /></Field>; }
+export function Area({ label, hint, value, onChange, rows = 5, ...rest }) { const box = <Field label={label} hint={hint}><textarea rows={rows} value={value ?? ""} onChange={(e) => onChange(e.target.value)} {...rest} /></Field>; return canHear && !rest.readOnly && String(rest.spellCheck) !== "false" ? <div className="talks">{box}<Speak value={value} onChange={onChange} /></div> : box; }
 export function Pick({ label, hint, value, onChange, options }) { return <Field label={label} hint={hint}><select value={value} onChange={(e) => onChange(e.target.value)}>{options.map((o) => { const [v, n] = Array.isArray(o) ? o : [o, o]; return <option key={v} value={v}>{n}</option>; })}</select></Field>; }
 export function Seg({ label, value, onChange, options }) { return <div className="f" role="group" aria-label={label}>{label && <span>{label}</span>}<div className="opts">{options.map((o) => { const [v, n] = Array.isArray(o) ? o : [o, o]; return <button type="button" key={v} aria-pressed={v === value} onClick={() => onChange(v)}>{n}</button>; })}</div></div>; }
 export function Slide({ label, value, onChange, min = 0, max = 100, step = 1, show }) { return <label className="f slide"><span>{label}<b>{show ? show(value) : value}</b></span><input type="range" min={min} max={max} step={step} value={value} style={{ "--p": `${((value - min) / (max - min)) * 100}%` }} onChange={(e) => onChange(Number(e.target.value))} /></label>; }
@@ -56,8 +65,10 @@ export function CopyBtn({ text, children = "Copy", className = "b", small }) {
   return <button type="button" className={className} disabled={!text} onClick={go} aria-label={small ? "Copy" : undefined}>{done ? <Check size={16} /> : <Copy size={16} />}{!small && (done ? "Copied" : children)}</button>;
 }
 
+/** What usually helps. */
+const tip = (e) => (/password/i.test(e) ? "Open it in the PDF reader with its password, then save a copy without one." : /internet|network|fetch|did not answer|download/i.test(e) ? "Check your internet, then try again." : /memory|too big|too large|space/i.test(e) ? "Close other tabs, or try a smaller file. A computer can take bigger files than a phone." : /damaged|cannot be opened|could not open|not a picture/i.test(e) ? "Try to open the file in another app first. If it fails there too, the file itself is broken." : "");
 export function Busy({ task, children = "Working…" }) {
-  if (task.error) return <p role="alert" className="oops">{task.error}</p>;
+  if (task.error) return <div role="alert" className="oops sad"><i aria-hidden="true" /><p>{task.error}{tip(task.error) && <span>{tip(task.error)}</span>}<a className="as-link" href={problem(document.title.replace(/ \| Pip Lab$/, ""), task.error)}>Tell us about it</a></p></div>;
   if (!task.busy) return null;
   return <div className="busy" role="status"><span>{task.note || children}</span>{task.p !== null && <b>{Math.round(task.p * 100)}%{task.left > 2 && <small> about {task.left < 60 ? `${Math.ceil(task.left / 5) * 5} s` : `${Math.ceil(task.left / 60)} min`} left</small>}</b>}<button type="button" className="b" onClick={task.cancel}>Stop</button><i className={task.p === null ? "is-wait" : ""} style={{ width: task.p === null ? undefined : `${task.p * 100}%` }} /></div>;
 }

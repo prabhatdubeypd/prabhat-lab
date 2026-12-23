@@ -3,7 +3,7 @@ import { ArrowUpRight, CalendarDays, Check, Clock, Plus, Search, Send, Star } fr
 import Install from "./Install.jsx";
 import { answer, greeting, today } from "./tools/ask.js";
 import { dayOf, nice, plus, uid, useSaved } from "./tools/data.js";
-import { GROUPS, TOOLS, findTools, toolOf } from "./tools/list.js";
+import { GROUPS, findTools, toolOf } from "./tools/list.js";
 import { useNow } from "./tools/use.js";
 import { SETS } from "./sets.js";
 const MANY = "75+"; // chosen by the owner, and still true

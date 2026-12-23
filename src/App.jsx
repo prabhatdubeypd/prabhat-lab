@@ -9,6 +9,7 @@ import { toolOf } from "./tools/list.js";
 import Help from "./Help.jsx";
 import Ask from "./Ask.jsx";
 import Done from "./Done.jsx";
+import Undo from "./Undo.jsx";
 import { weak } from "./weak.js";
 import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
@@ -56,5 +57,5 @@ export default function App() {
   const save = (n) => { const x = n || "friend"; try { localStorage.setItem("lab_name", x); } catch { /* storage is off: it lasts for this visit */ } setName(x); };
   const where = page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" || page === "how" || page === "new" ? "tools" : "home";
   if (where === "home" && !name && !embed) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Ask /></div></Suspense>;
-  return <div className="lab" data-page={page === "t" ? "tool" : undefined}>{embed ? <a className="by-pip" href={`${location.origin}/${location.hash}`} target="_blank" rel="noopener noreferrer">Pip Lab</a> : <Bar page={where} name={name} onName={save} />}{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "privacy" ? <Suspense fallback={null}><Privacy /></Suspense> : page === "how" ? <Suspense fallback={null}><Guides id={id} /></Suspense> : page === "new" ? <Suspense fallback={null}><News /></Suspense> : page === "open" ? <Suspense fallback={null}><Inbox /></Suspense> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}{!embed && <><Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list", open: "Open a file", privacy: "Your data", how: "Guides", new: "What’s new" }[page] || "Home"} /><Ask /></>}<Done key={page === "t" ? id : page} id={page === "t" ? id : ""} /></div>;
+  return <div className="lab" data-page={page === "t" ? "tool" : undefined}>{embed ? <a className="by-pip" href={`${location.origin}/${location.hash}`} target="_blank" rel="noopener noreferrer">Pip Lab</a> : <Bar page={where} name={name} onName={save} />}{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "privacy" ? <Suspense fallback={null}><Privacy /></Suspense> : page === "how" ? <Suspense fallback={null}><Guides id={id} /></Suspense> : page === "new" ? <Suspense fallback={null}><News /></Suspense> : page === "open" ? <Suspense fallback={null}><Inbox /></Suspense> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}{!embed && <><Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list", open: "Open a file", privacy: "Your data", how: "Guides", new: "What’s new" }[page] || "Home"} /><Ask /></>}<Done key={page === "t" ? id : page} id={page === "t" ? id : ""} /><Undo /></div>;
 }

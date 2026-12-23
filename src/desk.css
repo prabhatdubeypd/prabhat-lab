@@ -282,3 +282,10 @@
 .by-pip { display: block; text-align: right; font-size: 13px; font-weight: 600; padding: 10px 24px 0; } html[data-embed] .near { display: none; }
 @media (max-width: 640px) { .is-sets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; } .is-sets button { flex: none; } }
 html[data-embed] :is(.tool > header > a, .after > div) { display: none; }
+/* speaking, undo, examples and Pip's moods */
+.talks { position: relative; display: grid; gap: 6px; min-width: 0; } .speak { display: contents; } .speak > .ib { position: absolute; right: 6px; top: 24px; width: 40px; height: 40px; background: var(--card); } .speak > .ib[aria-pressed="true"] { background: var(--lime); color: var(--on-lime); } .talks textarea { padding-right: 52px !important; } .heard { font-size: 13.5px; background: var(--card-2); border-radius: 16px; padding: 10px 14px; display: grid; gap: 8px; }
+.undo { position: fixed; z-index: 91; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: var(--ink-1); color: var(--card); border-radius: 99px; padding: 7px 8px 7px 20px; font-weight: 600; white-space: nowrap; box-shadow: 0 16px 40px -14px #14170f80; animation: pop .3s var(--out); } .undo .b { min-height: 40px; }
+.put .before { justify-content: center; } .inset { background: var(--card-2); border-radius: 20px; padding: 14px; } .inset :is(.opts, input:not([type="range"])) { background: var(--card) !important; }
+.sad { display: flex; gap: 12px; align-items: flex-start; } .sad i, .joy { flex: none; width: 34px; height: 34px; background: url("./pip.svg") center/contain no-repeat; } .sad i { animation: sad 1.6s var(--out) both; } .sad p > :is(span, a) { display: block; font-weight: 500; color: var(--ink-2); margin-top: 4px; } .joy { animation: joy .7s .2s var(--spring) 2; }
+@keyframes joy { 40% { transform: translateY(-9px) rotate(-7deg) scale(1.04, .97); } } @keyframes sad { to { transform: rotate(9deg) translateY(2px) scaleY(.94); } }
+.order .as-link { text-align: left; }
