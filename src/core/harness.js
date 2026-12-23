@@ -59,7 +59,10 @@
     const p = local(url);
     if (p) { const f = await file(p); return new Response(f.blob, { status: 200, headers: { "content-type": f.blob.type } }); }
     if (url.startsWith(HOME) || !/^[a-z][a-z0-9+.-]*:/i.test(url)) { say("warn", [`The page asked for "${url.replace(HOME, "")}", which is not in this project.`]); return new Response("", { status: 404 }); }
-    return ask(what, how);
+    try { return await ask(what, how); } catch (e) {
+      if (e?.name !== "AbortError" && !info.locked) say("warn", [`No answer from ${new URL(url).host}.`]);
+      throw e;
+    }
   };
 
   // a frame without an origin has no storage: give the page one that lasts while it is open

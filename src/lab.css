@@ -134,15 +134,17 @@ button:disabled { opacity: .55; cursor: default; }
 dialog { margin: 14vh auto auto; width: min(440px, calc(100vw - 32px)); padding: 20px; border-radius: 12px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); box-shadow: 0 30px 80px -20px #0b1424aa; }
 dialog:has(.share) { width: min(540px, calc(100vw - 24px)); margin-top: 7vh; max-height: 86vh; overflow: auto; }
 dialog::backdrop { background: #0b142466; }
-dialog h2 { font-size: 1.2rem; font-weight: 650; margin-bottom: 12px; }
+dialog h2 { font-size: 1.2rem; font-weight: 650; }
+.lid { position: sticky; top: -20px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -20px -20px 0; padding: 14px 12px 10px 20px; background: var(--sheet); }
 dialog form { display: grid; gap: 8px; }
 dialog .row { margin-top: 12px; }
 .palette { width: min(600px, calc(100vw - 24px)); padding: 0; overflow: hidden; }
-.palette input { width: 100%; padding: 15px 18px; font-size: 17px; background: none; border-bottom: 1px solid var(--line); outline: 0; }
+.palette input { flex: 1; min-width: 0; padding: 15px 18px; font-size: 17px; background: none; outline: 0; }
+.find { display: flex; align-items: center; padding-right: 10px; border-bottom: 1px solid var(--line); }
 .palette ul { max-height: 50vh; overflow: auto; padding: 6px; }
-.palette button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 8px 12px; border-radius: 7px; }
-.palette button[aria-current] { background: var(--wash); }
-.palette button span { color: var(--soft); font-size: 13px; }
+.palette li button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 8px 12px; border-radius: 7px; }
+.palette li button[aria-current] { background: var(--wash); }
+.palette li button span { color: var(--soft); font-size: 13px; }
 @media (max-width: 899px) {
   .studio, .studio.has-side { grid-template: "head" auto "note" auto "main" minmax(0, 1fr) "rail" auto / minmax(0, 1fr); }
   .head .seg { display: inline-flex; } .head .quiet { display: none; }
@@ -163,3 +165,7 @@ dialog .row { margin-top: 12px; }
 .why p { margin-top: 4px; color: var(--soft); overflow-wrap: anywhere; } .why p b { color: var(--ink); font-weight: 600; }
 .why .row { margin-top: 10px; } .why .row:empty { display: none; }
 .starting { position: absolute; z-index: 2; top: 52px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 7px 14px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 13.5px; text-align: center; }
+.tick { display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
+.head .shut span { font-size: 14px; }
+@media (max-width: 899px) { .lid .icon, .find .icon, .side .bar .icon { width: 40px; height: 40px; } }
+@media (max-width: 520px) { .head .shut span { display: none; } .head .shut { padding: 0 9px; } .head .mark { display: none; } }

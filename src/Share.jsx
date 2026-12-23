@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Copy, Check, Globe } from "lucide-react";
 import { MAX_LINK, pack, secretsIn } from "./core/share.js";
+import { publicEnv } from "./core/env.js";
 import { publish, slug } from "./core/publish.js";
 
 function CopyButton({ text, copied, copy, children }) {
@@ -14,9 +15,12 @@ export default function Share({ project, files, onPublished }) {
   const [name, setName] = useState(() => project.repo?.split("/")[1] || slug(project.name));
   const [token, setToken] = useState("");
   const [step, setStep] = useState("");
+  const [withCode, setWithCode] = useState(!!project.code);
+  const { give, held } = publicEnv(project.env, files);
+  const values = Object.keys(give);
   const [error, setError] = useState("");
   const [done, setDone] = useState(project.site || "");
-  const [secrets] = useState(() => [...secretsIn(files), ...secretsIn({ "Private settings": Object.values(project.env || {}).join("\n") })]);
+  const [secrets] = useState(() => secretsIn(files));
   useEffect(() => { let on = true; pack(project.name, files).then((p) => on && setLink(p.length > MAX_LINK ? "" : `${location.origin}${location.pathname}#/view/${p}`)); return () => { on = false; }; }, [project.name, files]);
   const copy = async (text) => { await navigator.clipboard.writeText(text); setCopied(text); };
 
@@ -25,8 +29,8 @@ export default function Share({ project, files, onPublished }) {
   const go = async (e) => {
     e.preventDefault(); setError(""); setStep("Starting…");
     try {
-      const r = await publish({ token: token.trim(), name: slug(name), known: project.repo, source: files, env: project.env, onStep: setStep });
-      await onPublished({ repo: r.id, site: r.url }); setDone(r.url); setToken("");
+      const r = await publish({ token: token.trim(), name: slug(name), known: project.repo, source: files, env: give, withCode, onStep: setStep });
+      await onPublished({ repo: r.id, site: r.url, code: withCode || !!project.code }); setDone(r.url); setToken("");
     } catch (x) { if (x.made) await onPublished({ repo: x.made }); setError(x.message === "Failed to fetch" ? "GitHub could not be reached. Check your connection." : x.message); }
     setStep("");
   };
@@ -38,14 +42,17 @@ export default function Share({ project, files, onPublished }) {
     </section>
     <section>
       <h3>Publish a real website</h3>
-      <p>It goes to your own GitHub, free, and everyone can see the code. The address is yours, and the Lab keeps no copy.{Object.values(project.env || {}).some(Boolean) && " Your private settings become part of the finished pages, so only publish values that are meant to be public."}</p>
-      {done && <><p className="note">Your website is at <a href={done} target="_blank" rel="noopener noreferrer">{done}</a>. The first time takes a minute or two.</p><div className="row"><CopyButton copied={copied} copy={copy} text={done}>Copy the address</CopyButton>{project.repo && <CopyButton copied={copied} copy={copy} text={`${location.origin}${location.pathname}#/gh/${project.repo}`}>Copy a link to the code in the Lab</CopyButton>}</div></>}
+      <p>Send this one to a client: the whole site, with live data, at its own address. It goes to your own GitHub, free, and the Lab keeps no copy.</p>
+      {done && <><p className="note">Your website is at <a href={done} target="_blank" rel="noopener noreferrer">{done}</a>. The first time takes a minute or two.</p><div className="row"><CopyButton copied={copied} copy={copy} text={done}>Copy the address</CopyButton>{project.code && <CopyButton copied={copied} copy={copy} text={`${location.origin}${location.pathname}#/gh/${project.repo}`}>Copy a link to the code in the Lab</CopyButton>}</div></>}
       <form onSubmit={go} autoComplete="off">
         <label htmlFor="site-name">Name</label>
         <input id="site-name" className="field" value={name} disabled={!!project.repo} onChange={(e) => setName(e.target.value)} spellCheck="false" />
         <label htmlFor="site-token">GitHub token</label>
         <input id="site-token" className="field" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
         <p><a href="https://github.com/settings/tokens/new?scopes=public_repo&description=Lab" target="_blank" rel="noopener noreferrer">Make a token on GitHub</a>, choose a short expiry and paste it here. It is sent only to GitHub and forgotten when you close this page.</p>
+        {values.length > 0 && <p>Your site gets {values.join(", ")} so its data loads. Visitors can see {values.length === 1 ? "this value" : "these values"}, as on any website, so your database rules must protect private data.</p>}
+        {held.length > 0 && <p className="note">Not published, because {held.length === 1 ? "it looks" : "they look"} private: {held.join(", ")}.</p>}
+        <label className="tick"><input type="checkbox" checked={withCode} onChange={(e) => setWithCode(e.target.checked)} /> Put my project files on GitHub too, where everyone can see them</label>
         <button className="btn go" disabled={!!step || !token.trim()}><Globe size={15} />{project.repo ? "Publish again" : "Publish"}</button>
       </form>
       {step && <p role="status" className="note">{step}</p>}

@@ -15,7 +15,7 @@ export default function Settings({ names, env, onSave }) {
   };
   if (!all.length) return <p>This project does not read any private settings.</p>;
   return <form onSubmit={save} autoComplete="off">
-    <p className="quiet">Copy these from the .env file on your computer. They stay in this browser, and are not put in links, zips or versions. A website you publish does contain them.</p>
+    <p className="quiet">These come from the .env file in your folder, or you can type them here. They are not put in links, zips or versions. A site you publish gets the public ones, so its data loads.</p>
     {all.map((n) => <div key={n}><label htmlFor={`s-${n}`}>{n}</label><input id={`s-${n}`} name={n} className="field" defaultValue={env[n] || ""} spellCheck="false" autoComplete="off" /></div>)}
     {error && <p role="alert" className="note bad">{error}</p>}
     <div className="row"><button className="btn go">Save and run</button></div>

@@ -4,6 +4,7 @@ import { createProject, deleteProject, listProjects } from "./core/store.js";
 import { readDrop, readFiles } from "./core/files.js";
 import { openRepo } from "./core/github.js";
 import { TEMPLATES } from "./core/templates.js";
+import { envNote, readEnv } from "./core/env.js";
 import { ago } from "./core/ago.js";
 
 const open = (p) => { location.hash = `#/edit/${p.id}`; };
@@ -28,15 +29,17 @@ export default function Home() {
   async function take(job, label) {
     setError(""); setBusy(label);
     try {
-      const { files, left, name } = await job();
+      const { files, envs, left, name } = await job();
       if (!Object.keys(files).length) throw new Error("There were no files to open in there.");
+      const got = readEnv(envs || {}, files);
       const notes = [
+        ...envNote(got),
         left.secret.length && `Left out for your safety, because they hold secrets: ${left.secret.slice(0, 4).join(", ")}.`,
         left.big.length && `Left out ${left.big.length} large ${left.big.length === 1 ? "file" : "files"}, mostly ${/\.(mp4|webm|mov|mp3|wav)$/i.test(left.big[0]) ? "videos" : "media"}, because a project can hold 150 MB. All the code is here unless it is listed: ${left.big.slice(0, 3).join(", ")}${left.big.length > 3 ? " and more" : ""}.`,
         left.built && `Skipped ${left.built} files of an old finished build, because the code itself is here.`,
         left.bad.length && `${left.bad.length} files had names that cannot be used.`,
       ].filter(Boolean);
-      open(await createProject(name || "My drop", files, notes.length ? { notes } : {}));
+      open(await createProject(name || "My drop", files, { env: got.env, ...(notes.length ? { notes } : {}) }));
     } catch (e) { setError(e.message || "That could not be opened."); setBusy(""); }
   }
 

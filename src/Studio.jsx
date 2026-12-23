@@ -5,6 +5,7 @@ import { cleanPath, isText, settingsIn, makeZip, readFiles, sizeOf } from "./cor
 import { pagesOf } from "./core/bundle.js";
 import { ago } from "./core/ago.js";
 import { TEMPLATES } from "./core/templates.js";
+import { envNote, readEnv } from "./core/env.js";
 import { changes } from "./core/changes.js";
 import Preview from "./Preview.jsx";
 import Share from "./Share.jsx";
@@ -147,7 +148,7 @@ export default function Studio({ id }) {
     setAsk(null);
   };
   const remove = (p) => { const rest = { ...files }; delete rest[p]; change(rest); close(p); setAsk(null); };
-  const bring = async (list) => { try { const got = await readFiles(list); change({ ...files, ...got.files }); if (got.left.secret.length) setNote(`Left out because they hold secrets: ${got.left.secret.join(", ")}.`); } catch (e) { setNote(e.message); } };
+  const bring = async (list) => { try { const got = await readFiles(list); const next = { ...files, ...got.files }; if (Object.keys(got.files).length) change(next); const read = readEnv(got.envs, next); if (Object.keys(read.env).length) setProject(await updateProject(id, { env: { ...project.env, ...read.env } })); const said = envNote(read); if (said.length) setNote(said.join(" ")); if (got.left.secret.length) setNote(`Left out because they hold secrets: ${got.left.secret.join(", ")}.`); } catch (e) { setNote(e.message); } };
 
   const actions = [
     { name: "Save a version", key: "Ctrl S", run: () => setAsk({ kind: "save" }) },
@@ -160,7 +161,7 @@ export default function Studio({ id }) {
     { name: wrap ? "Stop wrapping long lines" : "Wrap long lines", run: () => setWrap(!wrap) },
     { name: dark ? "Light colours" : "Dark colours", run: () => setDark(!dark) },
     { name: "Rename the project", run: () => setAsk({ kind: "name" }) },
-    { name: "Make a copy of the project", run: async () => { const p = await createProject(`${project.name} copy`, files); location.hash = `#/edit/${p.id}`; } },
+    { name: "Make a copy of the project", run: async () => { const p = await createProject(`${project.name} copy`, files, { env: project.env, guest: project.guest }); location.hash = `#/edit/${p.id}`; } },
   ];
 
   useEffect(() => {
@@ -174,6 +175,13 @@ export default function Studio({ id }) {
     addEventListener("keydown", keys, true);
     return () => removeEventListener("keydown", keys, true);
   }, []);
+
+  // what was typed in the last moment is written down before the project closes
+  const leave = async () => {
+    clearTimeout(waiting.current);
+    if (state !== "saved") { try { await saveFiles(id, latest.current); } catch { setState("failed"); setNote("Could not save, because this browser is out of space. Download the zip first, or your last changes are lost."); return; } }
+    location.hash = "#/";
+  };
 
   if (project === undefined) return <p className="wait">Opening your project…</p>;
   if (project === null) return <div className="wait"><p>This project is not in this browser. It may have been deleted, or made on another device.</p><a className="btn go" href="#/">Back to the Lab</a></div>;
@@ -192,6 +200,7 @@ export default function Studio({ id }) {
         <button className="icon" aria-label="Download as a zip" title="Download as a zip" onClick={download}><Download size={16} /></button>
         <button className="btn" aria-label="Share or publish" onClick={() => setSharing(true)}><Share2 size={15} />Share</button>
         <button className="btn go" aria-label="Save version" onClick={() => setAsk({ kind: "save" })}><Save size={15} />Save version{changed.length > 0 && <b className="count">{changed.length}</b>}</button>
+        <button className="btn shut" aria-label="Close the project" title="Close and go back to your projects" onClick={leave}><X size={16} /><span>Close</span></button>
       </header>
       {note && <p className="note banner" role="status">{note}<button className="icon" aria-label="Close" onClick={() => setNote("")}><X size={14} /></button></p>}
 
@@ -205,25 +214,26 @@ export default function Studio({ id }) {
           <div className="bar"><h2>Files</h2><span className="grow" />
             <button className="icon" aria-label="New file" title="New file" onClick={() => setAsk({ kind: "new" })}><FilePlus size={16} /></button>
             <button className="icon" aria-label="Add files" title="Add files" onClick={() => upload.current.click()}><Upload size={16} /></button>
+            <button className="icon" aria-label="Close the files" title="Close the files" onClick={() => setSide(null)}><X size={16} /></button>
             <input ref={upload} hidden type="file" multiple onChange={(e) => { const l = [...e.target.files]; e.target.value = ""; if (l.length) bring(l.map((f) => [f.name, f])); }} />
           </div>
           <ul className="tree"><Branch node={root} shut={shut} active={active} pick={pick} flip={(p) => setShut((s) => { const n = new Set(s); if (!n.delete(p)) n.add(p); return n; })} /></ul>
           {active && <div className="bar foot"><span className="cut">{active.split("/").pop()}</span><span className="grow" /><button className="icon" aria-label={`Rename ${active}`} onClick={() => setAsk({ kind: "rename", path: active })}><Pencil size={14} /></button><button className="icon" aria-label={`Delete ${active}`} onClick={() => setAsk({ kind: "delete", path: active })}><Trash2 size={14} /></button></div>}
         </>}
         {side === "search" && <>
-          <div className="bar"><h2>Find in files</h2></div>
+          <div className="bar"><h2>Find in files</h2><span className="grow" /><button className="icon" aria-label="Close the search" title="Close the search" onClick={() => setSide(null)}><X size={16} /></button></div>
           <input className="field" autoFocus aria-label="Find in files" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Two letters or more" />
           <ul className="hits">{found.map((h) => <li key={`${h.path}:${h.line}`}><button onClick={() => pick(h.path, h.line, h.column)}><span>{h.path}:{h.line}</span><code>{h.text}</code></button></li>)}</ul>
           {term.length > 1 && <p className="quiet pad">{found.length ? `${found.length}${found.length === 200 ? " or more" : ""} places` : "Nothing found."}</p>}
         </>}
         {side === "versions" && <>
-          <div className="bar"><h2>Versions</h2></div>
+          <div className="bar"><h2>Versions</h2><span className="grow" /><button className="icon" aria-label="Close the versions" title="Close the versions" onClick={() => setSide(null)}><X size={16} /></button></div>
           <ol className="versions">
             <li className="now"><b>{changed.length ? `${changed.length} ${changed.length === 1 ? "file" : "files"} changed` : "Nothing new to save"}</b>
               {changed.length > 0 && <span className="row"><button className="btn" onClick={() => showChange(null)}>See changes</button><button className="btn go" onClick={() => setAsk({ kind: "save" })}>Save</button></span>}</li>
             {versions.map((v, i) => <li key={v.id}><b>{v.note}</b><span className="quiet">{ago(v.at)}</span>
               <span className="row"><button className="btn" onClick={() => showChange(v)}>See changes</button>{(i > 0 || changed.length > 0) && <button className="btn" onClick={() => restore(v)}><RotateCcw size={13} />Go back to this</button>}
-                <button className="icon" aria-label="Copy as a new project" title="Copy as a new project" onClick={async () => { const p = await createProject(`${project.name} (${v.note})`, await versionFiles(v)); location.hash = `#/edit/${p.id}`; }}><Copy size={14} /></button></span></li>)}
+                <button className="icon" aria-label="Copy as a new project" title="Copy as a new project" onClick={async () => { const p = await createProject(`${project.name} (${v.note})`, await versionFiles(v), { env: project.env, guest: project.guest }); location.hash = `#/edit/${p.id}`; }}><Copy size={14} /></button></span></li>)}
           </ol>
         </>}
       </aside>}
@@ -259,7 +269,7 @@ export default function Studio({ id }) {
 function Dialog({ children, label, close }) {
   const box = useRef(null);
   useEffect(() => { box.current.showModal(); }, []);
-  return <dialog ref={box} aria-label={label} onClose={close} onClick={(e) => e.target === box.current && close()}><h2>{label}</h2>{children}</dialog>;
+  return <dialog ref={box} aria-label={label} onClose={close} onClick={(e) => e.target === box.current && close()}><div className="lid"><h2>{label}</h2><button type="button" className="icon" aria-label="Close" title="Close" onClick={close}><X size={18} /></button></div>{children}</dialog>;
 }
 
 function Palette({ close, actions, paths, pick }) {
@@ -272,8 +282,8 @@ function Palette({ close, actions, paths, pick }) {
   const list = [...paths.filter(fits).slice(0, 30).map((p) => ({ name: p, kind: "File", run: () => pick(p) })), ...actions.filter((a) => fits(a.name)).map((a) => ({ ...a, kind: a.key || "Action" }))];
   const go = (r) => { close(); r?.run(); };
   return <dialog ref={box} className="palette" aria-label="Files and actions" onClose={close} onClick={(e) => e.target === box.current && close()}>
-    <input autoFocus aria-label="Search files and actions" value={q} onChange={(e) => { setQ(e.target.value); setAt(0); }} placeholder="A file or an action" spellCheck="false"
-      onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((at + (e.key === "ArrowDown" ? 1 : -1) + list.length) % Math.max(1, list.length)); } if (e.key === "Enter") { e.preventDefault(); go(list[at]); } }} />
+    <div className="find"><input autoFocus aria-label="Search files and actions" value={q} onChange={(e) => { setQ(e.target.value); setAt(0); }} placeholder="A file or an action" spellCheck="false"
+      onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((at + (e.key === "ArrowDown" ? 1 : -1) + list.length) % Math.max(1, list.length)); } if (e.key === "Enter") { e.preventDefault(); go(list[at]); } }} /><button type="button" className="icon" aria-label="Close" title="Close" onClick={close}><X size={18} /></button></div>
     <ul>{list.map((r, i) => <li key={r.kind + r.name}><button aria-current={i === at || undefined} onMouseMove={() => setAt(i)} onClick={() => go(r)}>{r.name}<span>{r.kind}</span></button></li>)}</ul>
     {!list.length && <p className="quiet pad">Nothing matches.</p>}
   </dialog>;

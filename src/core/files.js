@@ -24,6 +24,8 @@ const decode = (path, bytes) => {
   try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return bytes; }
 };
 
+const ENV = /(^|\/)\.env(\.development)?(\.local)?$/;
+const words = (bytes) => new TextDecoder().decode(bytes);
 const BUILT = /^(dist|build|out|coverage|\.next|\.nuxt|\.output|\.svelte-kit|\.vercel|\.netlify|\.cache)\//;
 const PICTURE = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|svg)$/i;
 const rank = (p) => (isText(p) ? 0 : PICTURE.test(p) ? 1 : 2);
@@ -47,21 +49,24 @@ export function choose(list) {
     left.built = n - items.length;
   }
   const take = new Map();
+  const envs = new Map(); // read for the preview, never kept as files
   let all = 0;
   for (const f of items.sort((a, b) => rank(a.path) - rank(b.path) || a.size - b.size)) {
-    if (SECRET.test(f.path)) left.secret.push(f.path);
+    if (ENV.test(f.path) && f.size < 100000 && envs.size < 20) envs.set(f.raw, f.path);
+    else if (SECRET.test(f.path)) left.secret.push(f.path);
     else if (f.size > LIMITS.one || all + f.size > LIMITS.all || take.size >= LIMITS.files) left.big.push(f.path);
     else { all += f.size; take.set(f.raw, f.path); }
   }
-  return { take, left, name: wrapped ? top : "" };
+  return { take, envs, left, name: wrapped ? top : "" };
 }
 
 /** Takes [path, bytes] pairs; returns the files plus what was left out and why. */
 export function gather(pairs) {
-  const { take, left, name } = choose(pairs.map(([raw, b]) => ({ raw, size: b.byteLength })));
-  const files = {};
+  const { take, envs, left, name } = choose(pairs.map(([raw, b]) => ({ raw, size: b.byteLength })));
+  const files = {}, env = {};
+  for (const [raw, bytes] of pairs) if (envs.has(raw)) env[envs.get(raw)] = words(bytes);
   for (const [raw, bytes] of pairs) if (take.has(raw)) files[take.get(raw)] = decode(take.get(raw), bytes);
-  return { files, left, name };
+  return { files, envs: env, left, name };
 }
 
 const unpackZip = (bytes, filter) => new Promise((done, fail) => unzip(bytes, { filter }, (e, out) => (e ? fail(new Error("This zip could not be opened.")) : done(out))));
@@ -69,9 +74,10 @@ export async function readZip(bytes) {
   // the first pass only reads the list, so a zip bomb never opens
   const list = [];
   await unpackZip(bytes, (f) => { if (!f.name.endsWith("/") && list.length < 60000) list.push({ raw: f.name, size: f.originalSize }); return false; });
-  const { take, left, name } = choose(list);
-  const out = await unpackZip(bytes, (f) => take.has(f.name));
-  return { files: Object.fromEntries(Object.entries(out).map(([raw, b]) => [take.get(raw), decode(take.get(raw), b)])), left, name };
+  const { take, envs, left, name } = choose(list);
+  const out = await unpackZip(bytes, (f) => take.has(f.name) || envs.has(f.name));
+  const env = Object.fromEntries(Object.entries(out).filter(([raw]) => envs.has(raw)).map(([raw, b]) => [envs.get(raw), words(b)]));
+  return { envs: env, files: Object.fromEntries(Object.entries(out).filter(([raw]) => take.has(raw)).map(([raw, b]) => [take.get(raw), decode(take.get(raw), b)])), left, name };
 }
 
 export async function readDrop(items) {
@@ -102,15 +108,21 @@ export async function readFiles(list) {
     if (list[0][1].size > LIMITS.all) throw new Error("This zip is larger than 150 MB.");
     return { name: list[0][0].replace(/\.zip$/i, ""), ...(await readZip(new Uint8Array(await list[0][1].arrayBuffer()))) };
   }
-  const { take, left, name } = choose(list.map(([raw, f]) => ({ raw, size: f.size })));
-  const files = {};
+  const { take, envs, left, name } = choose(list.map(([raw, f]) => ({ raw, size: f.size })));
+  const files = {}, env = {};
+  for (const [raw, file] of list) if (envs.has(raw)) env[envs.get(raw)] = await file.text();
   for (const [raw, file] of list) if (take.has(raw)) files[take.get(raw)] = decode(take.get(raw), new Uint8Array(await file.arrayBuffer()));
-  return { files, left, name };
+  return { files, envs: env, left, name };
 }
 
 export const makeZip = (files) => new Promise((ok, no) =>
   zip(Object.fromEntries(Object.entries(files).map(([p, b]) => [p, typeof b === "string" ? strToU8(b) : b])), { level: 6 }, (e, d) => (e ? no(e) : ok(d))));
 
 /** Names a project reads from its .env file. */
-export const settingsIn = (files) => [...new Set(Object.entries(files).filter(([p, b]) => typeof b === "string" && /\.(m?[jt]sx?|html)$/.test(p) && !/\.config\./.test(p))
-  .flatMap(([, b]) => [...b.matchAll(/import\.meta\.env\.([A-Z][A-Z0-9_]*)|%(VITE_[A-Z0-9_]+)%/g)].map((m) => m[1] || m[2])))].filter((k) => !/^(MODE|DEV|PROD|SSR|BASE_URL)$/.test(k)).sort();
+export function settingsIn(files) {
+  const code = Object.entries(files).filter(([p, b]) => typeof b === "string" && /\.(m?[jt]sx?|html)$/.test(p) && !/\.config\./.test(p)).map(([, b]) => b);
+  const names = code.flatMap((b) => [...b.matchAll(/import\.meta\.env\.([A-Z][A-Z0-9_]*)|%(VITE_[A-Z0-9_]+)%|process\.env\.((?:REACT_APP|NEXT_PUBLIC|PUBLIC|VITE)_[A-Z0-9_]+)/g)].map((m) => m[1] || m[2] || m[3]));
+  // "const env = import.meta.env" hides the names, so then every public-looking name in the code counts
+  if (code.some((b) => /import\.meta\.env(?!\s*\??\.\s*[A-Z])(?![\w$])/.test(b))) names.push(...code.flatMap((b) => b.match(/\b(?:VITE|REACT_APP|NEXT_PUBLIC|PUBLIC)_[A-Z0-9_]*[A-Z0-9]\b/g) || []));
+  return [...new Set(names)].filter((k) => !/^(MODE|DEV|PROD|SSR|BASE_URL)$/.test(k)).sort();
+}

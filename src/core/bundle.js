@@ -3,6 +3,7 @@
 import { transform } from "sucrase";
 import { init, parse } from "es-module-lexer";
 import harness from "./harness.js?raw";
+import live from "./live.js?raw";
 import { settingsIn } from "./files.js";
 
 export const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", avif: "image/avif", svg: "image/svg+xml", ico: "image/x-icon", mp4: "video/mp4", webm: "video/webm", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", json: "application/json", wasm: "application/wasm", glb: "model/gltf-binary", gltf: "model/gltf+json", txt: "text/plain", csv: "text/csv", css: "text/css", pdf: "application/pdf" };
@@ -19,7 +20,7 @@ const CDN = "https://esm.sh https://cdn.jsdelivr.net https://unpkg.com https://c
 const FONTS = "https://fonts.googleapis.com https://fonts.gstatic.com";
 /** open: your own work in the editor. locked: a page a stranger shared; nothing can leave it. */
 export const POLICY = {
-  open: `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob: https:; style-src 'unsafe-inline' data: https:; img-src data: blob: https:; media-src data: blob: https:; font-src data: blob: https:; connect-src data: blob: https:; worker-src blob: data:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'`,
+  open: `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob: https:; style-src 'unsafe-inline' data: https:; img-src data: blob: https:; media-src data: blob: https:; font-src data: blob: https:; connect-src data: blob: https: wss:; worker-src blob: data:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'`,
   locked: `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data: blob: ${CDN}; style-src 'unsafe-inline' data: ${CDN} ${FONTS}; img-src data: blob:; media-src data: blob:; font-src data: blob: ${CDN} ${FONTS}; connect-src data: blob:; worker-src blob:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'`,
 };
 
@@ -47,7 +48,9 @@ export function resolve(files, from, ref) {
 
 export const pagesOf = (files) => Object.keys(files).filter((p) => /\.html?$/i.test(p) && !/^(dist|build)\//.test(p)).sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
 
-export async function bundle(files, { page, policy = "open", publish = false, env = {} } = {}) {
+export async function bundle(files, { page, policy = "open", publish = "", env = {} } = {}) {
+  // publish: the folder the website will live in, like "/my-site/"
+  const used = new Set();
   await init;
   const problems = [];
   const imports = {};
@@ -61,8 +64,12 @@ export async function bundle(files, { page, policy = "open", publish = false, en
     return assets.get(path);
   };
 
-  const big = (path) => !publish && files[path].length > 40000;
-  const address = (path) => (big(path) ? HOME + path : asset(path));
+  const big = (path) => files[path].length > (publish ? 4000 : 40000);
+  const address = (path, always) => {
+    if (!always && !big(path)) return asset(path);
+    if (!publish) return HOME + path;
+    used.add(path); return publish + encodeURI(path.replace(/^public\//, "")).replace(/[?#]/g, encodeURIComponent);
+  };
   let tailwind = 0;
 
   const css = (path, text, seen = new Set([path])) => String(text)
@@ -76,7 +83,7 @@ export async function bundle(files, { page, policy = "open", publish = false, en
     })
     .replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/g, (all, q, ref) => {
       const hit = resolve(files, path, ref);
-      return hit ? `url("${asset(hit)}")` : all;
+      return hit ? `url("${publish ? address(hit) : asset(hit)}")` : all;
     });
 
   const npm = (name) => {
@@ -100,7 +107,6 @@ export async function bundle(files, { page, policy = "open", publish = false, en
 
   // a frame without an address has no location: project code gets a stand-in
   const place = (code) => {
-    if (publish) return code;
     const out = code.replace(/\b(window|document|self|globalThis)\.location\b/g, "window.__loc");
     return /\b(const|let|var|function|import)\b[^;=\n]*[\s{,(]location\b\s*[,}=)]|\(\s*\{?[^()]*\blocation\b[^()]*\}?\s*\)\s*=>/.test(out) ? out
       : out.replace(/(^|[^.\w$"'`/-])location(?=\s*\.\s*(pathname|search|hash|href|origin|host|hostname|protocol|port|replace|assign|reload)\b|\s*=\s*[^=])/g, "$1window.__loc");
@@ -127,6 +133,7 @@ export async function bundle(files, { page, policy = "open", publish = false, en
         else {
           const url = npm(name);
           if (url && /^react-router(-dom)?$/.test(name) && !publish) { to = `lab/router/${name}`; imports[to] = dataUrl("text/javascript", `export * from ${JSON.stringify(url)};import * as r from ${JSON.stringify(url)};export const BrowserRouter=r.MemoryRouter,HashRouter=r.MemoryRouter,createBrowserRouter=r.createMemoryRouter,createHashRouter=r.createMemoryRouter;`); }
+          else if (url && /^react-router(-dom)?$/.test(name)) { to = `lab/router/${name}`; imports[to] = dataUrl("text/javascript", `export * from ${JSON.stringify(url)};import * as r from ${JSON.stringify(url)};import {createElement as h} from "react";const b=globalThis.__base;export const BrowserRouter=(p)=>h(r.BrowserRouter,{basename:b,...p}),createBrowserRouter=(x,o)=>r.createBrowserRouter(x,{basename:b,...o});`); }
           else if (url && imports[name] === undefined) imports[name] = url;
           if (/\.css$/.test(name)) { to = `lab/css/${name}`; imports[to] = dataUrl("text/javascript", `const l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(url.split("?")[0].replace("https://esm.sh/", "https://cdn.jsdelivr.net/npm/"))};document.head.append(l);export default ""`); delete imports[name]; }
         }
@@ -135,7 +142,7 @@ export async function bundle(files, { page, policy = "open", publish = false, en
       last = e;
     }
     return place(out + code.slice(last))
-      .replace(/new URL\(\s*(["'`])([^"'`]+)\1\s*,\s*import\.meta\.url\s*\)/g, (all, q, ref) => { const hit = resolve(files, path, ref); return hit ? `new URL(${JSON.stringify(address(hit))})` : all; })
+      .replace(/new URL\(\s*(["'`])([^"'`]+)\1\s*,\s*import\.meta\.url\s*\)/g, (all, q, ref) => { const hit = resolve(files, path, ref); return hit ? `new URL(${JSON.stringify(address(hit))},globalThis.location.href)` : all; })
       .replace(/\bimport\.meta\.hot\b/g, "undefined")
       .replace(/\bimport\.meta\.env\b/g, "globalThis.__env");
   }
@@ -209,10 +216,10 @@ export async function bundle(files, { page, policy = "open", publish = false, en
   }
   for (const el of doc.querySelectorAll("style")) el.textContent = css(at, el.textContent);
   for (const el of doc.querySelectorAll("[style]")) el.setAttribute("style", css(at, el.getAttribute("style")));
-  for (const el of doc.querySelectorAll("img, source, video, audio, track, input[type=image], link[rel~=icon], image, object, embed")) {
+  for (const el of doc.querySelectorAll("img, source, video, audio, track, input[type=image], link[rel~=icon], link[rel=apple-touch-icon], link[rel=manifest], link[rel=preload], image, object, embed")) {
     for (const name of ["src", "href", "poster", "data", "xlink:href"]) {
       const hit = resolve(files, at, el.getAttribute(name));
-      if (hit) el.setAttribute(name, address(hit));
+      if (hit) el.setAttribute(name, address(hit, publish && el.localName === "link"));
     }
     if (el.hasAttribute("srcset")) el.setAttribute("srcset", el.getAttribute("srcset").split(",").map((part) => { const [u, ...size] = part.trim().split(/\s+/); const hit = resolve(files, at, u); return [hit ? address(hit) : u, ...size].join(" "); }).join(", "));
   }
@@ -243,15 +250,15 @@ export async function bundle(files, { page, policy = "open", publish = false, en
   const config = String(files["vite.config.ts"] || files["vite.config.js"] || files["vite.config.mjs"] || "");
   const defines = [...(config.match(/\bdefine\s*:\s*\{([\s\S]*?)\}\s*,?\n/)?.[1] || "").matchAll(/["']?([A-Za-z_$][\w$]*)["']?\s*:/g)].map((m) => m[1]);
   const uses = settingsIn(files);
-  const start = `globalThis.process??={env:{NODE_ENV:"${publish ? "production" : "development"}"}};${defines.map((d) => `globalThis[${JSON.stringify(d)}]??={};`).join("")}`;
+  const start = `globalThis.process??={env:${JSON.stringify({ ...env, NODE_ENV: publish ? "production" : "development" }).replace(/</g, "\\u003c")}};${defines.map((d) => `globalThis[${JSON.stringify(d)}]??={};`).join("")}`;
 
   const add = (tag, set) => { const n = doc.createElement(tag); set(n); return n; };
   const map = add("script", (n) => { n.type = "importmap"; n.textContent = JSON.stringify({ imports }).replace(/</g, "\\u003c"); });
   const tw = tailwind ? [add("script", (n) => { n.src = tailwind === 4 ? "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" : "https://cdn.tailwindcss.com"; })] : [];
   if (publish) {
     // a finished page for a real address: no preview helpers, no preview limits
-    doc.head.prepend(add("meta", (n) => n.setAttribute("charset", "utf-8")), add("script", (n) => { n.textContent = 'globalThis.__env={MODE:"production",DEV:false,PROD:true,SSR:false,BASE_URL:"./",' + JSON.stringify(env).slice(1).replace(/</g, "\\u003c") + ";" + start; }), ...(Object.keys(imports).length ? [map] : []), ...tw);
-    return { html: `<!doctype html>\n${doc.documentElement.outerHTML}`, page: at, problems };
+    doc.head.prepend(add("meta", (n) => n.setAttribute("charset", "utf-8")), add("script", (n) => { n.textContent = `window.__at=${JSON.stringify(publish)};\n${live}\n` + 'globalThis.__env={MODE:"production",DEV:false,PROD:true,SSR:false,BASE_URL:"/",' + JSON.stringify(env).slice(1).replace(/</g, "\\u003c") + ";" + start; }), ...(Object.keys(imports).length ? [map] : []), ...tw);
+    return { html: `<!doctype html>\n${doc.documentElement.outerHTML}`, page: at, problems, used: [...used] };
   }
   doc.head.prepend(
     add("meta", (n) => n.setAttribute("charset", "utf-8")),

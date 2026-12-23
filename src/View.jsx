@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Play, Pencil, Flag } from "lucide-react";
+import { Play, Pencil, Flag, X } from "lucide-react";
 import { fingerprint, unpack } from "./core/share.js";
 import { openRepo } from "./core/github.js";
 import { createProject } from "./core/store.js";
@@ -32,14 +32,15 @@ export default function View({ from }) {
       <h1>{got.name}</h1>
       <p>Someone shared this project with you. It was not made or checked by Prabhat Dubey. {repo && `The code is from github.com/${repo}.`}</p>
       <p className="quiet">It runs in a locked frame that cannot use the internet. Do not type passwords or personal details into it.</p>
-      <div className="row"><button className="btn go" onClick={() => setRunning(true)}><Play size={16} />Run it</button><button className="btn" onClick={remix}><Pencil size={15} />Open a copy in the editor</button></div>
+      <div className="row"><button className="btn go" onClick={() => setRunning(true)}><Play size={16} />Run it</button><button className="btn" onClick={remix}><Pencil size={15} />Open a copy in the editor</button><a className="btn" href="#/"><X size={15} />Close</a></div>
     </div></div>
   );
   return (
     <div className="view">
       <div className="bar"><b className="cut">{got.name}</b><span className="quiet">Made by a visitor. Do not type passwords here.</span><span className="grow" />
         <a className="btn" href="https://prabhatdubey.com/?design=classic#contact" target="_blank" rel="noopener noreferrer" title={`Mention the code ${step}`}><Flag size={14} />Report {step.slice(0, 6)}</a>
-        <button className="btn go" onClick={remix}><Pencil size={14} />Edit a copy</button></div>
+        <button className="btn go" onClick={remix}><Pencil size={14} />Edit a copy</button>
+        <button className="btn" onClick={() => setRunning(false)}><X size={15} />Close</button></div>
       <Preview id={`view-${step}`} files={got.files} policy="locked" bare />
     </div>
   );
