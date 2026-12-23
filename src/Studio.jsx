@@ -68,7 +68,7 @@ export default function Studio({ id }) {
       if (!on) return;
       setProject(p || null); setFiles(f); setVersions(v);
       if (!p) return;
-      document.title = `${p.name} · Lab`;
+      document.title = `${p.name} · Pip Lab`;
       const first = [p.last, "src/App.jsx", "src/App.tsx", pagesOf(f)[0], ...Object.keys(f).filter(isText)].find((x) => x && x in f);
       if (first) { setTabs([first]); setActive(first); }
       if (p.notes) { setNote(p.notes.join(" ")); updateProject(id, { notes: null }); }
@@ -185,7 +185,7 @@ export default function Studio({ id }) {
   };
 
   if (project === undefined) return <StudioSkel say="Opening your project…" />;
-  if (project === null) return <div className="wait"><p>This project is not in this browser. It may have been deleted, or made on another device.</p><a className="btn go" href="#/build">Back to the Lab</a></div>;
+  if (project === null) return <div className="wait"><p>This project is not in this browser. It may have been deleted, or made on another device.</p><a className="btn go" href="#/build">Back to Pip Lab</a></div>;
   const body = active ? files[active] : undefined;
 
   return (

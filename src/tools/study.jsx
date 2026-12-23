@@ -52,7 +52,7 @@ export function StudyTimer() {
     if (document.hidden && "Notification" in window && Notification.permission === "granted") try { new Notification(t.kind === "work" ? "Time for a break" : "Back to work"); } catch { /* phones refuse this */ }
     const round = t.kind === "work" ? t.round + 1 : t.round, kind = t.kind !== "work" ? "work" : round % 4 ? "short" : "long"; setT({ kind, round, left: set[kind] * 60, end: 0 });
   }, [now, t, set, setT]);
-  useEffect(() => { document.title = t.end ? `${clock(left)} ${KIND[t.kind]}` : "Study timer | Lab"; }, [left, t.end, t.kind]);
+  useEffect(() => { document.title = t.end ? `${clock(left)} ${KIND[t.kind]}` : "Study timer | Pip Lab"; }, [left, t.end, t.kind]);
   const start = () => { try { bell ??= new AudioContext(); bell.resume(); } catch { /* silent */ } if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); setT({ ...t, end: Date.now() + left * 1000 }); };
   const R = 132, C = 2 * Math.PI * R;
   return <div className="split"><div className="c pane"><Slide label="Focus" min={5} max={90} step={5} value={set.work} show={(v) => `${v} min`} onChange={(work) => { setSet({ ...set, work }); if (t.kind === "work" && !t.end) setT({ ...t, left: work * 60 }); }} /><Slide label="Short break" min={1} max={20} value={set.short} show={(v) => `${v} min`} onChange={(short) => setSet({ ...set, short })} /><Slide label="Long break, every 4 rounds" min={5} max={45} step={5} value={set.long} show={(v) => `${v} min`} onChange={(long) => setSet({ ...set, long })} /><Tick label="Ring at the end" value={set.sound} onChange={(sound) => setSet({ ...set, sound })} /><Fig label="Focused today" unit="min">{focus[dayOf()] || 0}</Fig></div>

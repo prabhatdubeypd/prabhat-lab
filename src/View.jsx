@@ -26,7 +26,7 @@ export default function View({ from }) {
     return () => { on = false; };
   }, [packed, repo]);
   const remix = async () => { const p = await createProject(got.name, got.files, { guest: true }); location.hash = `#/edit/${p.id}`; };
-  if (error) return <div className="view"><div className="gate"><h1>This cannot be opened</h1><p>{error}</p><a className="btn go" href="#/">Go to the Lab</a></div></div>;
+  if (error) return <div className="view"><div className="gate"><h1>This cannot be opened</h1><p>{error}</p><a className="btn go" href="#/">Go to Pip Lab</a></div></div>;
   if (!got) return <p className="wait">Opening the project…</p>;
   if (!running) return (
     <div className="view"><div className="gate">

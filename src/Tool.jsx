@@ -21,7 +21,7 @@ function Open({ t }) { const [Part] = useState(() => t.load.here?.[t.C] || PARTS
 
 export default function Tool({ id }) {
   const t = toolOf(id), [stars, setStars] = useSaved("stars", EMPTY);
-  useEffect(() => { if (!t) return; document.title = `${t.name} | Lab`; used(t.id); scrollTo(0, 0); }, [t]);
+  useEffect(() => { if (!t) return; document.title = `${t.name} | Pip Lab`; used(t.id); scrollTo(0, 0); }, [t]);
   const near = useMemo(() => (t ? TOOLS.filter((x) => x.group === t.group && x.id !== t.id).slice(0, 6) : []), [t]);
   if (!t) return <main className="tool"><div className="c pane"><h1>There is no tool here</h1><p>The link may be old.</p><div className="row"><a className="b deep" href="#/tools">See all tools</a></div></div></main>;
   const on = stars.includes(t.id);

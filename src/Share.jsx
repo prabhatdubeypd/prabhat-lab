@@ -42,14 +42,14 @@ export default function Share({ project, files, onPublished }) {
     </section>
     <section>
       <h3>Publish a real website</h3>
-      <p>Send this one to a client: the whole site, with live data, at its own address. It goes to your own GitHub, free, and the Lab keeps no copy.</p>
-      {done && <><p className="note">Your website is at <a href={done} target="_blank" rel="noopener noreferrer">{done}</a>. The first time takes a minute or two.</p><div className="row"><CopyButton copied={copied} copy={copy} text={done}>Copy the address</CopyButton>{project.code && <CopyButton copied={copied} copy={copy} text={`${location.origin}${location.pathname}#/gh/${project.repo}`}>Copy a link to the code in the Lab</CopyButton>}</div></>}
+      <p>Send this one to a client: the whole site, with live data, at its own address. It goes to your own GitHub, free, and Pip Lab keeps no copy.</p>
+      {done && <><p className="note">Your website is at <a href={done} target="_blank" rel="noopener noreferrer">{done}</a>. The first time takes a minute or two.</p><div className="row"><CopyButton copied={copied} copy={copy} text={done}>Copy the address</CopyButton>{project.code && <CopyButton copied={copied} copy={copy} text={`${location.origin}${location.pathname}#/gh/${project.repo}`}>Copy a link to the code in Pip Lab</CopyButton>}</div></>}
       <form onSubmit={go} autoComplete="off">
         <label htmlFor="site-name">Name</label>
         <input id="site-name" className="field" value={name} disabled={!!project.repo} onChange={(e) => setName(e.target.value)} spellCheck="false" />
         <label htmlFor="site-token">GitHub token</label>
         <input id="site-token" className="field" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
-        <p><a href="https://github.com/settings/tokens/new?scopes=public_repo&description=Lab" target="_blank" rel="noopener noreferrer">Make a token on GitHub</a>, choose a short expiry and paste it here. It is sent only to GitHub and forgotten when you close this page.</p>
+        <p><a href="https://github.com/settings/tokens/new?scopes=public_repo&description=Pip%20Lab" target="_blank" rel="noopener noreferrer">Make a token on GitHub</a>, choose a short expiry and paste it here. It is sent only to GitHub and forgotten when you close this page.</p>
         {values.length > 0 && <p>Your site gets {values.join(", ")} so its data loads. Visitors can see {values.length === 1 ? "this value" : "these values"}, as on any website, so your database rules must protect private data.</p>}
         {held.length > 0 && <p className="note">Not published, because {held.length === 1 ? "it looks" : "they look"} private: {held.join(", ")}.</p>}
         <label className="tick"><input type="checkbox" checked={withCode} onChange={(e) => setWithCode(e.target.checked)} /> Put my project files on GitHub too, where everyone can see them</label>

@@ -20,7 +20,7 @@ function wrong(t) {
 }
 function where(text, message) { const p = /position (\d+)/.exec(message), l = /line (\d+) column (\d+)/.exec(message); if (l) return [Number(l[1]), Number(l[2])]; const n = p ? Number(p[1]) : wrong(text); if (n < 0) return null; const b = text.slice(0, n).split("\n"); return [b.length, b.at(-1).length + 1]; }
 export function JsonTool() {
-  const [t, setT] = useSaved("json", '{"name":"Lab","free":true,"tools":[1,2,3]}'), [mode, setMode] = useState("2"), [sort, setSort] = useState(false), late = useKeep(t, 200);
+  const [t, setT] = useSaved("json", '{"name":"Pip Lab","free":true,"tools":[1,2,3]}'), [mode, setMode] = useState("2"), [sort, setSort] = useState(false), late = useKeep(t, 200);
   const r = useMemo(() => {
     if (!late.trim()) return { out: "" }; let v; try { v = JSON.parse(late); } catch (e) { const at = where(late, e.message); return { out: "", at, bad: e.message.replace(/^JSON\.parse: /, "").replace(/ in JSON at position.*$/, "").replace(/, (\.{3})?"[\s\S]*is not valid JSON$/, " does not belong here"), line: at && late.split("\n")[at[0] - 1]?.slice(Math.max(0, at[1] - 30), at[1] + 30) }; }
     if (sort) v = sorted(v); if (mode === "csv") { const l = Array.isArray(v) ? v : [v]; if (!l.every((x) => x && typeof x === "object" && !Array.isArray(x))) return { out: "", bad: "A table needs a list of objects, like [{\"a\":1},{\"a\":2}]." }; return { out: toCsv(l), rows: l.length }; }

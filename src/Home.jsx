@@ -20,7 +20,7 @@ export default function Home() {
 
   const refresh = () => listProjects().then(setProjects);
   useEffect(() => {
-    document.title = "Build a website | Lab";
+    document.title = "Build a website | Pip Lab";
     let on = true;
     listProjects().then((l) => on && setProjects(l), () => on && setError("This browser is blocking storage, so projects cannot be saved here."));
     return () => { on = false; };

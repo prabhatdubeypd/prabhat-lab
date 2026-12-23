@@ -91,7 +91,7 @@ export function Directory({ full }) {
 
 export default function Desk({ name, onName }) {
   const ms = useNow(20000), now = new Date(ms), day = dayOf(now);
-  useEffect(() => { document.title = "Lab by Prabhat Dubey"; }, []);
+  useEffect(() => { document.title = "Pip Lab by Prabhat Dubey"; }, []);
   // names first: the date tile reads "Tue, January"
   return <main className="desk"><div className="bento"><Hello now={now} name={name} onName={onName} /><Week now={now} /><Road now={now} />
     <section className="c date"><b>{Number(day.slice(8))}</b><span><i>{nice(day, { weekday: "long" })},</i> {nice(day, { month: "long" })}</span><time>{now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</time></section>

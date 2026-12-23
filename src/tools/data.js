@@ -69,8 +69,8 @@ export async function backup() {
   return new Blob([JSON.stringify({ lab: "tools", v: 1, made: new Date().toISOString(), name: localStorage.getItem("lab_name") || "", data: Object.fromEntries(mem) })], { type: "application/json" });
 }
 export async function restore(file) {
-  let got; try { got = JSON.parse(await file.text()); } catch { throw new Error("This is not a Lab backup file."); }
-  if (got?.lab !== "tools" || !plain(got.data)) throw new Error("This is not a Lab backup file.");
+  let got; try { got = JSON.parse(await file.text()); } catch { throw new Error("This is not a Pip Lab backup file."); }
+  if (got?.lab !== "tools" || !plain(got.data)) throw new Error("This is not a Pip Lab backup file.");
   // a value of another kind than the one in use would break its tool, so it is left out
   let n = 0;
   for (const [k, v] of Object.entries(got.data)) { if (!/^[\w-]{1,40}$/.test(k) || k === "__proto__") continue; const now = mem.get(k); if (now !== undefined && now !== null && (Array.isArray(now) !== Array.isArray(v) || typeof now !== typeof v)) continue; put(k, v); n++; }

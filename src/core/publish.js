@@ -57,7 +57,7 @@ export async function publish({ token, name, known, source, env, withCode, onSte
   const there = await call("GET", repo);
   // never write into a project the Lab did not make
   if (there.ok && known !== `${login}/${name}`) throw new Error(`You already have a GitHub project called ${name}. Choose another name.`);
-  if (!there.ok) { onStep("Making the project…"); await must("Making the project", "POST", "/user/repos", { name, auto_init: true, private: false, description: "Made in the Lab at prabhatdubey.com" }); }
+  if (!there.ok) { onStep("Making the project…"); await must("Making the project", "POST", "/user/repos", { name, auto_init: true, private: false, description: "Made in Pip Lab at prabhatdubey.com" }); }
   // from here on the project is ours, even when a later step fails
   const id = `${login}/${name}`;
   try {
@@ -81,7 +81,7 @@ export async function publish({ token, name, known, source, env, withCode, onSte
       }
       const parent = await head(branch);
       const { sha } = await must("Sending the files", "POST", `${repo}/git/trees`, { tree });
-      const commit = await must("Saving", "POST", `${repo}/git/commits`, { message: "Published from the Lab", tree: sha, parents: parent ? [parent] : [] });
+      const commit = await must("Saving", "POST", `${repo}/git/commits`, { message: "Published from Pip Lab", tree: sha, parents: parent ? [parent] : [] });
       if (parent) await must("Saving", "PATCH", `${repo}/git/refs/heads/${branch}`, { sha: commit.sha });
       else await must("Saving", "POST", `${repo}/git/refs`, { ref: `refs/heads/${branch}`, sha: commit.sha });
     };
