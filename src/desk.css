@@ -270,3 +270,6 @@
 .order .what .scan .b { display: inline-flex; flex: 0 0 auto; padding: 0 10px; overflow: visible; }
 .pe-looks.is-design { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; } .pe-looks.is-design canvas { aspect-ratio: auto; max-height: 130px; width: auto; max-width: 100%; border: 0; border-radius: 10px; }
 @media (max-width: 900px) { .pe-tabs { overflow-x: auto; scrollbar-width: none; } .pe-tabs button { flex: 1 0 58px; } .pe-looks.is-design { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pe-looks.is-design canvas { max-height: 96px; } }
+
+/* on a phone the task keeps its own line and the day sits under it */
+@media (max-width: 640px) { .rowsy.tasks > li:not([data-done="true"]) { flex-wrap: wrap; row-gap: 0; } .rowsy.tasks > li:not([data-done="true"]) > .t { flex: 1 0 calc(100% - 90px); } .rowsy.tasks > li > input[type="date"] { margin: 0 auto 0 76px; } }

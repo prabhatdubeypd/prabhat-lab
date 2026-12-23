@@ -1,0 +1,6 @@
+// Locks a note with a PIN. The note is really scrambled (AES-GCM, key made from the PIN), not just hidden.
+const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))), raw = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+export async function keyOf(pin, salt = b64(crypto.getRandomValues(new Uint8Array(16)))) { const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]); return { salt, key: await crypto.subtle.deriveKey({ name: "PBKDF2", salt: raw(salt), iterations: 600000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]) }; }
+export async function shut({ key, salt }, text) { const iv = crypto.getRandomValues(new Uint8Array(12)), u = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text))); let s = ""; for (let i = 0; i < u.length; i += 8000) s += String.fromCharCode(...u.subarray(i, i + 8000)); return { salt, iv: b64(iv), data: btoa(s) }; }
+/** Throws when the PIN is wrong. */
+export async function unlock({ key }, l) { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw(l.iv) }, key, raw(l.data))); }

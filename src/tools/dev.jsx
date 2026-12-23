@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, Download, RefreshCw } from "lucide-react";
-import { Area, CopyBtn, Drop, Fig, Num, Pick, Seg, Text, Tick, Tint } from "./kit.jsx";
-import { useSaved } from "./data.js";
+import { Area, CopyBtn, Drop, Fig, Num, Pick, Seg, Slide, Text, Tick, Tint } from "./kit.jsx";
+import { dayOf, useSaved } from "./data.js";
 import { anyHex, hexRgb, hslRgb, inkOn, rgbCmyk, rgbHex, rgbHsl, rgbOklch } from "./color.js";
 import { asData, download, size, useKeep, useNow } from "./use.js";
 
@@ -78,7 +78,21 @@ export function ColourTool() {
 }
 
 const ZONES = Intl.supportedValuesOf ? ["UTC", ...Intl.supportedValuesOf("timeZone").filter((z) => z !== "UTC")] : ["UTC", "Asia/Kolkata", "America/New_York", "Europe/London"], HERE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const CITIES = { "Asia/Kolkata": "India", "Asia/Dubai": "Dubai", "Europe/London": "London", "Europe/Berlin": "Berlin", "America/New_York": "New York", "America/Los_Angeles": "Los Angeles", "Asia/Singapore": "Singapore", "Australia/Sydney": "Sydney" }, cityOf = (z) => CITIES[z] || z.split("/").pop().replace(/_/g, " ");
+/** The moment when the clocks of a place show this day and hour. */
+function atPlace(day, h, z) { const [y, m, d] = day.split("-").map(Number), want = Date.UTC(y, m - 1, d, h), off = (t) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(t).map((x) => [x.type, Number(x.value)])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - t; }; let t = want - off(want); t = want - off(t); return t; }
+const START_PLACES = { list: ["Asia/Kolkata", "Europe/London", "America/New_York"], from: 9, to: 18 };
+function Meeting() {
+  const [o, setO] = useSaved("meeting", START_PLACES), [day, setDay] = useState(dayOf()), [h, setH] = useState(17), l = o.list, home = l[0], hour = (t, z) => Number(new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", hour: "numeric" }).format(t)), good = (x) => x >= o.from && x < o.to, fine = (x) => x >= 7 && x < 22, t = atPlace(day, h, home), say = (z, u = t) => new Intl.DateTimeFormat("en-IN", { timeZone: z, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(u);
+  const hours = Array.from({ length: 24 }, (_, i) => { const u = atPlace(day, i, home), x = l.map((z) => hour(u, z)); return { i, x, all: x.every(good), ok: x.every(fine) }; }), best = hours.filter((x) => x.all), text = `Meeting\n${l.map((z) => `${cityOf(z)}: ${say(z)}`).join("\n")}`;
+  return <div className="split"><div className="c pane"><Pick label="Add a place" value="" onChange={(z) => z && !l.includes(z) && l.length < 8 && setO({ ...o, list: [...l, z] })} options={[["", "Choose"], ...Object.entries(CITIES), ...ZONES.filter((z) => !CITIES[z]).map((z) => [z, z.replace(/_/g, " ")])]} /><div className="row">{l.map((z) => <span className="chip" key={z}>{cityOf(z)}{l.length > 1 && <button type="button" aria-label={`Remove ${cityOf(z)}`} onClick={() => setO({ ...o, list: l.filter((y) => y !== z) })}>×</button>}</span>)}</div><label className="f"><span>Day in {cityOf(home)}</span><input type="date" value={day} onChange={(e) => setDay(e.target.value || dayOf())} /></label><Slide label={`Time in ${cityOf(home)}`} min={0} max={23} value={h} show={(v) => `${v}:00`} onChange={setH} /><div className="cols tight"><Slide label="Work starts" min={5} max={12} value={o.from} show={(v) => `${v}:00`} onChange={(from) => setO({ ...o, from })} /><Slide label="Work ends" min={14} max={23} value={o.to} show={(v) => `${v}:00`} onChange={(to) => setO({ ...o, to })} /></div></div>
+    <div className="c pane live"><ul className="rowsy">{l.map((z) => { const x = hour(t, z); return <li key={z}><span className="t"><b>{cityOf(z)}</b><small>{good(x) ? "Work hours" : fine(x) ? "Awake, not at work" : "Night"}</small></span><b>{say(z)}</b></li>; })}</ul><div className="row"><CopyBtn text={text}>Copy to send</CopyBtn></div><p role="status">{best.length ? `Everyone is at work from ${best[0].i}:00 to ${best.at(-1).i + 1}:00, ${cityOf(home)} time.` : hours.some((x) => x.ok) ? `There is no hour when all are at work. All are awake at ${hours.filter((x) => x.ok).map((x) => `${x.i}:00`).slice(0, 4).join(", ")}, ${cityOf(home)} time.` : "Someone will be asleep at any hour. Take turns."}</p>
+      <div role="group" aria-label="Hours of the day" style={{ display: "grid", gridTemplateColumns: "repeat(12, minmax(0, 1fr))", gap: 4 }}>{hours.map((x) => <button type="button" key={x.i} aria-pressed={x.i === h} aria-label={`${x.i}:00, ${x.all ? "all at work" : x.ok ? "all awake" : "night for someone"}`} onClick={() => setH(x.i)} style={{ height: 40, borderRadius: 10, fontSize: 13, fontWeight: 600, background: x.all ? "var(--lime)" : x.ok ? "var(--card-2)" : "transparent", color: x.all ? "var(--on-lime)" : x.ok ? "inherit" : "var(--ink-3)", outline: x.i === h ? "2px solid var(--ink-1)" : "none" }}>{x.i}</button>)}</div><p className="hush">Lime: all at work. Grey: all awake.</p></div></div>;
+}
 export function TimeTool() {
+  const [tab, setTab] = useState("meet"); return <div className="stack"><Seg label="" value={tab} onChange={setTab} options={[["meet", "Meeting time"], ["stamp", "Timestamps"]]} />{tab === "meet" ? <Meeting /> : <Stamps />}</div>;
+}
+function Stamps() {
   const now = useNow(1000), [t, setT] = useState(""), [zone, setZone] = useState("UTC"), s = t.trim(), n = Number(s);
   // 10 digits are seconds, 13 are thousandths, 16 are millionths
   const d = !s ? new Date(now) : /^-?\d+(\.\d+)?$/.test(s) ? new Date(Math.abs(n) < 1e11 ? n * 1000 : Math.abs(n) < 1e14 ? n : n / 1000) : new Date(s), ok = Number.isFinite(d.getTime()), ago = ok ? (d - now) / 1000 : 0, [u, k] = [["year", 31557600], ["month", 2629800], ["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]].find((x) => Math.abs(ago) >= x[1]) || ["second", 1], show = (z) => new Intl.DateTimeFormat("en-IN", { timeZone: z, dateStyle: "full", timeStyle: "medium" }).format(d);

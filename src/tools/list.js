@@ -2,7 +2,7 @@ import { Repeat2, SlidersHorizontal, BookOpenText, FilePlus2, Scissors, FileDown
 
 export const GROUPS = [["docs", "Documents"], ["photos", "Photos and forms"], ["study", "Students"], ["social", "Creators and social"], ["design", "Designers"], ["media", "Video and audio"], ["dev", "Developers"], ["work", "Money and work"], ["daily", "Everyday"]];
 
-const FROM = Object.fromEntries(Object.entries({ scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), resume: () => import("./resume.jsx"), money: () => import("./money.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), movie: () => import("./movie.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
+const FROM = Object.fromEntries(Object.entries({ scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), resume: () => import("./resume.jsx"), money: () => import("./money.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), movie: () => import("./movie.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx"), qr: () => import("./qr.jsx"), notes: () => import("./notes.jsx") }).map(([k, get]) => {
   // remembers what has arrived, so a tool that is already here opens at once
   let going; const load = () => (going ??= get().then((m) => (load.here = m), (e) => { going = null; throw e; })); return [k, load];
 }));
@@ -73,7 +73,7 @@ export const TOOLS = [
   t("dev", "base64", "Base64Tool", "Base64 and URL", "Encode and decode text and files.", Binary, "encode decode uri"),
   t("dev", "compare", "CompareTool", "Compare text", "See what changed between two texts.", GitCompare, "diff"),
   t("dev", "colours", "ColourTool", "Colour converter", "HEX, RGB, HSL and OKLCH.", Pipette, "color hex rgb hsl"),
-  t("dev", "time", "TimeTool", "Time converter", "Timestamps and time zones.", Clock, "unix epoch timezone"),
+  t("dev", "time", "TimeTool", "Time converter", "Meeting times across places, and timestamps.", Clock, "unix epoch timezone meeting world clock"),
   t("dev", "fake-data", "FakeData", "Test data", "Made-up people and orders for testing.", Users, "mock dummy lorem csv"),
   t("dev", "code-image", "CodeImage", "Code to image", "Clean pictures of code to share.", Code, "carbon snippet screenshot", "makers"),
   t("work", "invoice", "Invoice", "Invoice and quotation", "With GST, your logo and a PDF.", ReceiptText, "bill estimate"),
@@ -81,11 +81,11 @@ export const TOOLS = [
   t("work", "price", "Price", "Price calculator", "What to charge for your work.", Calculator, "rate freelance hourly"),
   t("work", "work-timer", "WorkTimer", "Work timer", "Track hours for each client.", Hourglass, "time tracking billing"),
   t("work", "money", "Money", "EMI, SIP and bill split", "Loans, savings goals, and trips shared with friends.", Landmark, "loan interest investment goal prepay trip group upi", "money"),
-  t("daily", "qr", "Qr", "QR code", "For links, Wi-Fi, UPI and contacts.", QrCode, "upi wifi link"),
-  t("daily", "password", "Password", "Password maker", "Strong ones, made on your device.", Lock, "generate secure"),
-  t("daily", "units", "Units", "Unit converter", "Length, weight, heat, data and more.", Ruler, "convert cm inch kg"),
-  t("daily", "notes", "Notes", "Notes", "Write it down, find it later.", NotebookPen, "write memo"),
-  t("daily", "todo", "Todo", "To-do list", "Tasks with days. They show on your home screen.", ListChecks, "task reminder"),
+  t("daily", "qr", "Qr", "QR code", "Links, Wi-Fi, UPI, contacts, events, or a whole list.", QrCode, "upi wifi link event calendar bulk many list scan frame", "qr"),
+  t("daily", "password", "Password", "Password maker", "Strong ones, and a check for repeated ones.", Lock, "generate secure reuse repeat check"),
+  t("daily", "units", "Units", "Unit converter", "Length, weight, bigha, tola, lakh and crore.", Ruler, "convert cm inch kg bigha katha guntha tola lakh crore million"),
+  t("daily", "notes", "Notes", "Notes", "Folders, checklists, and a PIN for private ones.", NotebookPen, "write memo folder checklist pin lock private", "notes"),
+  t("daily", "todo", "Todo", "To-do list", "Type “rent tomorrow 5 pm”. It repeats and reminds.", ListChecks, "task reminder alarm repeat calendar", "notes"),
 ];
 export const toolOf = (id) => TOOLS.find((x) => x.id === id);
 // how people say it, and the word the tools use
