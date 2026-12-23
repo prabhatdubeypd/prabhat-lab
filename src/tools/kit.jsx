@@ -1,0 +1,122 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Check, Copy, Download, FolderOpen, Share2, X } from "lucide-react";
+import { canShare, download, size, toBlob, useUrl } from "./use.js";
+
+/** Takes files by button, by dropping them anywhere on it, or by pasting. */
+export function Drop({ onFiles, accept = "image/*", many, title, hint, small, camera }) {
+  const input = useRef(null), cam = useRef(null), [over, setOver] = useState(false), [bad, setBad] = useState("");
+  const latest = useRef(null);
+  const take = (list) => {
+    const kinds = accept.split(",").map((a) => a.trim());
+    const ok = [...list].filter((f) => kinds.some((k) => (k.startsWith(".") ? f.name.toLowerCase().endsWith(k) : k.endsWith("/*") ? f.type.startsWith(k.slice(0, -1)) || (k === "image/*" && /\.(heic|heif)$/i.test(f.name)) : f.type === k)));
+    setBad(!ok.length && list.length ? "That kind of file does not work here." : "");
+    if (ok.length) onFiles(many ? ok : ok.slice(0, 1));
+  };
+  useEffect(() => { latest.current = take; });
+  useEffect(() => {
+    const paste = (e) => { const l = e.clipboardData?.files; if (l?.length) { e.preventDefault(); latest.current(l); } };
+    addEventListener("paste", paste); return () => removeEventListener("paste", paste);
+  }, []);
+  const pick = (e) => { const l = [...e.target.files]; e.target.value = ""; if (l.length) take(l); };
+  return <div className={`put ${small ? "is-small" : ""} ${over ? "is-over" : ""}`}
+    onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); }}
+    onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
+    {!small && <b>{over ? "Let go" : title || (many ? "Drop your files here" : "Drop a file here")}</b>}
+    {!small && hint && <p>{hint}</p>}
+    <div className="row">
+      {camera && <button type="button" className="b lime" onClick={() => cam.current.click()}>{camera}</button>}
+      <button type="button" className={`b ${small || camera ? "" : "deep"}`} onClick={() => input.current.click()}><FolderOpen size={16} />{small ? title || "Add more" : many ? "Choose files" : "Choose a file"}</button>
+    </div>
+    <input ref={input} hidden type="file" accept={accept} multiple={many} onChange={pick} />
+    {camera && <input ref={cam} hidden type="file" accept="image/*" capture="environment" onChange={pick} />}
+    {bad && <p role="alert" className="oops">{bad}</p>}
+  </div>;
+}
+
+export function Field({ label, hint, children }) { return <label className="f"><span>{label}</span>{children}{hint && <em>{hint}</em>}</label>; }
+export function Text({ label, hint, value, onChange, ...rest }) { return <Field label={label} hint={hint}><input value={value ?? ""} onChange={(e) => onChange(e.target.value)} autoComplete="off" {...rest} /></Field>; }
+export function Num({ label, hint, value, onChange, unit, ...rest }) { return <Field label={label} hint={hint}><span className="unit"><input type="text" inputMode="decimal" value={value ?? ""} onChange={(e) => onChange(e.target.value.replace(/[^\d.,-]/g, ""))} autoComplete="off" {...rest} />{unit && <i>{unit}</i>}</span></Field>; }
+export function Area({ label, hint, value, onChange, rows = 5, ...rest }) { return <Field label={label} hint={hint}><textarea rows={rows} value={value ?? ""} onChange={(e) => onChange(e.target.value)} {...rest} /></Field>; }
+export function Pick({ label, hint, value, onChange, options }) { return <Field label={label} hint={hint}><select value={value} onChange={(e) => onChange(e.target.value)}>{options.map((o) => { const [v, n] = Array.isArray(o) ? o : [o, o]; return <option key={v} value={v}>{n}</option>; })}</select></Field>; }
+export function Seg({ label, value, onChange, options }) { return <div className="f" role="group" aria-label={label}>{label && <span>{label}</span>}<div className="opts">{options.map((o) => { const [v, n] = Array.isArray(o) ? o : [o, o]; return <button type="button" key={v} aria-pressed={v === value} onClick={() => onChange(v)}>{n}</button>; })}</div></div>; }
+export function Slide({ label, value, onChange, min = 0, max = 100, step = 1, show }) { return <label className="f slide"><span>{label}<b>{show ? show(value) : value}</b></span><input type="range" min={min} max={max} step={step} value={value} style={{ "--p": `${((value - min) / (max - min)) * 100}%` }} onChange={(e) => onChange(Number(e.target.value))} /></label>; }
+export function Tick({ label, value, onChange }) { return <label className="ticks"><input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} /><span>{label}</span></label>; }
+export function Tint({ label, value, onChange }) {
+  const [typed, setTyped] = useState(null);
+  return <div className="f"><span>{label}</span><span className="tint"><input type="color" aria-label={label} value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#000000"} onChange={(e) => onChange(e.target.value)} /><input aria-label={`${label}, as a code`} value={typed ?? value} maxLength={7} spellCheck="false" onChange={(e) => { setTyped(e.target.value); if (/^#[0-9a-f]{6}$/i.test(e.target.value)) onChange(e.target.value.toLowerCase()); }} onBlur={() => setTyped(null)} /></span></div>;
+}
+
+export function CopyBtn({ text, children = "Copy", className = "b", small }) {
+  const [done, setDone] = useState(false), t = useRef(0);
+  useEffect(() => () => clearTimeout(t.current), []);
+  const go = async () => { try { await navigator.clipboard.writeText(text); } catch { const a = document.createElement("textarea"); a.value = text; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } setDone(true); clearTimeout(t.current); t.current = setTimeout(() => setDone(false), 1600); };
+  return <button type="button" className={className} disabled={!text} onClick={go} aria-label={small ? "Copy" : undefined}>{done ? <Check size={16} /> : <Copy size={16} />}{!small && (done ? "Copied" : children)}</button>;
+}
+
+export function Busy({ task, children = "Working…" }) {
+  if (task.error) return <p role="alert" className="oops">{task.error}</p>;
+  if (!task.busy) return null;
+  return <div className="busy" role="status"><span>{task.note || children}</span>{task.p !== null && <b>{Math.round(task.p * 100)}%</b>}<button type="button" className="b" onClick={task.cancel}>Stop</button><i className={task.p === null ? "is-wait" : ""} style={{ width: task.p === null ? undefined : `${task.p * 100}%` }} /></div>;
+}
+
+export function Save({ blob, name, children = "Download", note }) {
+  return <div className="row"><button type="button" className="b lime" onClick={() => download(blob, name)}><Download size={16} />{children}</button>
+    {canShare(blob, name) && <button type="button" className="b" onClick={() => navigator.share({ files: [new File([blob], name, { type: blob.type })] }).catch(() => {})}><Share2 size={16} />Share</button>}
+    <span className="hush">{size(blob.size)}{note ? `, ${note}` : ""}</span></div>;
+}
+export function Shot({ blob, alt = "Result", className = "" }) { const url = useUrl(blob); return url ? <img className={`shot ${className}`} src={url} alt={alt} /> : null; }
+export function Player({ blob, audio }) { const url = useUrl(blob); return !url ? null : audio ? <audio className="player" controls src={url} /> : <video className="player" controls playsInline src={url} />; }
+
+/** A live drawing that can be saved. draw(g, w, h) runs after every change. */
+export function Board({ w, h, draw, name = "picture", jpg, className = "", children, scale = 1 }) {
+  const c = useRef(null), last = useRef(draw), [error, setError] = useState("");
+  useEffect(() => {
+    last.current = draw;
+    const f = requestAnimationFrame(() => { const el = c.current; if (!el) return; if (el.width !== Math.round(w * scale)) el.width = Math.round(w * scale); if (el.height !== Math.round(h * scale)) el.height = Math.round(h * scale); const g = el.getContext("2d"); g.setTransform(scale, 0, 0, scale, 0, 0); g.clearRect(0, 0, w, h); g.save(); draw(g, w, h); g.restore(); });
+    return () => cancelAnimationFrame(f);
+  });
+  const make = async (type) => { const el = document.createElement("canvas"); el.width = w * scale; el.height = h * scale; const g = el.getContext("2d"); g.scale(scale, scale); if (type === "image/jpeg") { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); } last.current(g, w, h); return toBlob(el, type, 0.93); };
+  const save = async (type, ext) => { try { setError(""); download(await make(type), `${name}.${ext}`); } catch (e) { setError(e.message); } };
+  const copy = async () => { try { setError(""); await navigator.clipboard.write([new ClipboardItem({ "image/png": make("image/png") })]); setError("Copied. Paste it anywhere."); } catch { setError("This browser cannot copy pictures. Download it instead."); } };
+  return <div className={`board ${className}`}><canvas ref={c} role="img" aria-label="Preview" style={{ aspectRatio: `${w} / ${h}` }} />
+    <div className="row"><button type="button" className="b lime" onClick={() => save("image/png", "png")}><Download size={16} />Download PNG</button>{jpg && <button type="button" className="b" onClick={() => save("image/jpeg", "jpg")}>JPG</button>}{!!window.ClipboardItem && <button type="button" className="b" onClick={copy}><Copy size={16} />Copy</button>}{children}</div>
+    {error && <p role="status" className="hush">{error}</p>}</div>;
+}
+
+/** A list whose order matters: arrows, and dragging with a mouse. */
+export function Order({ items, onChange, render, label = (x) => x.name }) {
+  const [from, setFrom] = useState(null), [over, setOver] = useState(null);
+  const move = (a, b) => { if (b < 0 || b >= items.length || a === b) return; const l = [...items]; l.splice(b, 0, ...l.splice(a, 1)); onChange(l); };
+  return <ol className="order">{items.map((x, i) => <li key={x.id} draggable className={over === i && from !== i ? "is-over" : ""} onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); setFrom(i); }} onDragOver={(e) => { if (from !== null) { e.preventDefault(); setOver(i); } }} onDrop={(e) => { if (from !== null) { e.preventDefault(); e.stopPropagation(); move(from, i); setFrom(null); setOver(null); } }} onDragEnd={() => { setFrom(null); setOver(null); }}>
+    <span className="n">{i + 1}</span><span className="what">{render(x, i)}</span>
+    <button type="button" className="ib" aria-label={`Move ${label(x)} up`} disabled={!i} onClick={() => move(i, i - 1)}><ArrowUp size={16} /></button><button type="button" className="ib" aria-label={`Move ${label(x)} down`} disabled={i === items.length - 1} onClick={() => move(i, i + 1)}><ArrowDown size={16} /></button>
+    <button type="button" className="ib" aria-label={`Remove ${label(x)}`} onClick={() => onChange(items.filter((_, j) => j !== i))}><X size={16} /></button></li>)}</ol>;
+}
+
+export function Fig({ label, children, unit, tone = "" }) { return <div className={`fig ${tone}`}><span>{label}</span><b>{children}{unit && <i>{unit}</i>}</b></div>; }
+
+/** Asks once before something is lost. */
+export function Sure({ children, ask = "Really delete?", onYes, className = "b" }) {
+  const [on, set] = useState(false);
+  useEffect(() => { if (!on) return; const t = setTimeout(() => set(false), 5000); return () => clearTimeout(t); }, [on]);
+  return on ? <button type="button" className="b bad" onClick={() => { set(false); onYes(); }}>{ask}</button> : <button type="button" className={className} onClick={() => set(true)}>{children}</button>;
+}
+
+/** Drag to choose which part of a picture shows. at: {x,y,zoom} */
+export function Framer({ img, ratio, at, onChange, round, guide }) {
+  const c = useRef(null), drag = useRef(null), id = useId(), W = 640, H = Math.round(W / ratio);
+  useEffect(() => { const g = c.current.getContext("2d"), k = Math.max(W / img.width, H / img.height) * at.zoom, sw = W / k, sh = H / k; g.imageSmoothingQuality = "high"; g.clearRect(0, 0, W, H); g.drawImage(img, (img.width - sw) * at.x, (img.height - sh) * at.y, sw, sh, 0, 0, W, H); if (guide) guide(g, W, H); });
+  const move = (e) => {
+    const d = drag.current; if (!d) return; const box = c.current.getBoundingClientRect(), k = Math.max(W / img.width, H / img.height) * at.zoom, free = [img.width * k - W, img.height * k - H], s = W / box.width;
+    onChange({ ...at, x: free[0] > 1 ? Math.min(1, Math.max(0, d.x - ((e.clientX - d.cx) * s) / free[0])) : 0.5, y: free[1] > 1 ? Math.min(1, Math.max(0, d.y - ((e.clientY - d.cy) * s) / free[1])) : 0.5 });
+  };
+  return <div className="framer"><canvas ref={c} width={W} height={H} className={round ? "is-round" : ""} tabIndex={0} role="application" aria-label="Drag the picture to move it. Arrow keys work too." aria-describedby={id}
+    onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: at.x, y: at.y, cx: e.clientX, cy: e.clientY }; }} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+    onKeyDown={(e) => { const d = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key]; if (d) { e.preventDefault(); onChange({ ...at, x: Math.min(1, Math.max(0, at.x + d[0])), y: Math.min(1, Math.max(0, at.y + d[1])) }); } }} />
+    <p id={id} className="hush">Drag the picture to move it.</p><Slide label="Zoom" min={1} max={4} step={0.02} value={at.zoom} show={(v) => `${v.toFixed(1)}×`} onChange={(zoom) => onChange({ ...at, zoom })} /></div>;
+}
+/** Prints only what is inside, which is also how to save a PDF with real text. */
+export function Print({ children, title, page = "A4" }) {
+  const go = () => { const was = document.title; document.title = title || was; document.documentElement.dataset.print = "1"; const back = () => { delete document.documentElement.dataset.print; document.title = was; removeEventListener("afterprint", back); }; addEventListener("afterprint", back); setTimeout(() => window.print(), 60); };
+  return <div className="printer"><style>{`@page { size: ${page}; margin: 12mm; }`}</style><div className="row no-print"><button type="button" className="b lime" onClick={go}><Download size={16} />Save as PDF or print</button><span className="hush">Choose “Save as PDF” in the window that opens.</span></div><div className="sheet-wrap"><div className="sheet">{children}</div></div></div>;
+}

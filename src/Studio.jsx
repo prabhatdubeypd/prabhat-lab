@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDark } from "./dark.js";
+import { CodeSkel, StudioSkel } from "./Skel.jsx";
 import { Files, Search, History, FilePlus, Upload, Download, Pencil, Trash2, X, Sun, Moon, ChevronRight, Save, Command, RotateCcw, Copy, Share2 } from "lucide-react";
 import { createProject, getFiles, getProject, listVersions, saveFiles, saveVersion, updateProject, versionFiles } from "./core/store.js";
 import { cleanPath, isText, settingsIn, makeZip, readFiles, sizeOf } from "./core/files.js";
@@ -47,7 +49,7 @@ export default function Studio({ id }) {
   const [shut, setShut] = useState(() => new Set());
   const [versions, setVersions] = useState([]);
   const [compare, setCompare] = useState(null);
-  const [dark, setDark] = useState(() => localStorage.getItem("lab_dark") === "1");
+  const [dark, setDark] = useDark();
   const [wrap, setWrap] = useState(true);
   const [ask, setAsk] = useState(null); // new, rename, save
   const [palette, setPalette] = useState(false);
@@ -60,7 +62,6 @@ export default function Studio({ id }) {
   const editor = useRef(null), upload = useRef(null), latest = useRef(null);
 
   useEffect(() => { latest.current = files; });
-  useEffect(() => { localStorage.setItem("lab_dark", dark ? "1" : "0"); document.documentElement.dataset.dark = dark ? "1" : "0"; }, [dark]);
   useEffect(() => {
     let on = true;
     Promise.all([getProject(id), getFiles(id), listVersions(id)]).then(([p, f, v]) => {
@@ -180,17 +181,17 @@ export default function Studio({ id }) {
   const leave = async () => {
     clearTimeout(waiting.current);
     if (state !== "saved") { try { await saveFiles(id, latest.current); } catch { setState("failed"); setNote("Could not save, because this browser is out of space. Download the zip first, or your last changes are lost."); return; } }
-    location.hash = "#/";
+    location.hash = "#/build";
   };
 
-  if (project === undefined) return <p className="wait">Opening your project…</p>;
-  if (project === null) return <div className="wait"><p>This project is not in this browser. It may have been deleted, or made on another device.</p><a className="btn go" href="#/">Back to the Lab</a></div>;
+  if (project === undefined) return <StudioSkel say="Opening your project…" />;
+  if (project === null) return <div className="wait"><p>This project is not in this browser. It may have been deleted, or made on another device.</p><a className="btn go" href="#/build">Back to the Lab</a></div>;
   const body = active ? files[active] : undefined;
 
   return (
     <div className={`studio ${side ? "has-side" : ""} p-${pane}`}>
       <header className="bar head">
-        <a className="mark" href="#/" aria-label="All projects"><i aria-hidden="true" /></a>
+        <a className="mark" href="#/build" aria-label="All projects"><i aria-hidden="true" /></a>
         <button className="plain name" title="Rename" onClick={() => setAsk({ kind: "name" })}>{project.name}</button>
         <span className="quiet" role="status">{state === "saved" ? "Saved" : state === "saving" ? "Saving…" : "Could not save: this browser is out of space"}</span>
         <span className="grow" />
@@ -242,12 +243,12 @@ export default function Studio({ id }) {
         {compare ? <>
           <div className="bar"><h2 className="cut">{compare.title}</h2>{compare.list.length > 0 && <select aria-label="File" value={compare.at} onChange={(e) => setCompare({ ...compare, at: e.target.value })}>{compare.list.map((c) => <option key={c.path} value={c.path}>{c.path} ({c.kind})</option>)}</select>}<span className="grow" /><button className="icon" aria-label="Close the comparison" onClick={() => setCompare(null)}><X size={16} /></button></div>
           {!compare.list.length ? <p className="wait">These are the same.</p> : [compare.before[compare.at], compare.after[compare.at]].some((b) => b instanceof Uint8Array) ? <p className="wait">This is a picture or another file without text, so there are no lines to compare.</p>
-            : <Suspense fallback={<p className="wait">Loading…</p>}><Compare path={compare.at} before={compare.before[compare.at] || ""} after={compare.after[compare.at] || ""} dark={dark} /></Suspense>}
+            : <Suspense fallback={<CodeSkel />}><Compare path={compare.at} before={compare.before[compare.at] || ""} after={compare.after[compare.at] || ""} dark={dark} /></Suspense>}
         </> : <>
           <div className="tabs" role="tablist">{tabs.map((t) => <span key={t} className={t === active ? "is-on" : ""}><button role="tab" aria-selected={t === active} title={t} onClick={() => pick(t)} onAuxClick={(e) => e.button === 1 && close(t)}>{t.split("/").pop()}</button><button className="icon" aria-label={`Close ${t}`} onClick={() => close(t)}><X size={13} /></button></span>)}</div>
           {body === undefined ? <p className="wait">Choose a file to start.</p> : null}
           {body instanceof Uint8Array && <Binary path={active} body={body} />}
-          <div className="hold" hidden={typeof body !== "string"}><Suspense fallback={<p className="wait">Loading the editor…</p>}><Code project={id} files={files} path={typeof body === "string" ? active : tabs.find((t) => typeof files[t] === "string") || ""} dark={dark} wrap={wrap} jump={jump} onChange={(p, text) => change({ ...latest.current, [p]: text })} onReady={(e) => { editor.current = e; }} /></Suspense></div>
+          <div className="hold" hidden={typeof body !== "string"}><Suspense fallback={<CodeSkel />}><Code project={id} files={files} path={typeof body === "string" ? active : tabs.find((t) => typeof files[t] === "string") || ""} dark={dark} wrap={wrap} jump={jump} onChange={(p, text) => change({ ...latest.current, [p]: text })} onReady={(e) => { editor.current = e; }} /></Suspense></div>
         </>}
       </section>
       <Preview id={id} files={files} policy={project.guest ? "locked" : "open"} env={project.guest ? undefined : project.env} onEnv={setKeys} onOpen={pick} onNewPage={() => { change({ ...files, "index.html": TEMPLATES[0].files["index.html"].replace(/ *<(link|script)[^\n]*\n/g, "") }); pick("index.html"); }} onAllow={async () => setProject(await updateProject(id, { guest: false }))} />

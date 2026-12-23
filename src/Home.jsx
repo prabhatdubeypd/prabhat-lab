@@ -20,7 +20,7 @@ export default function Home() {
 
   const refresh = () => listProjects().then(setProjects);
   useEffect(() => {
-    document.title = "Lab by Prabhat Dubey";
+    document.title = "Build a website | Lab";
     let on = true;
     listProjects().then((l) => on && setProjects(l), () => on && setError("This browser is blocking storage, so projects cannot be saved here."));
     return () => { on = false; };
@@ -45,7 +45,6 @@ export default function Home() {
 
   return (
     <div className="home">
-      <header className="top"><a className="mark" href="#/"><i aria-hidden="true" />Lab</a><a href="https://prabhatdubey.com">prabhatdubey.com</a></header>
       <main>
         <section
           className={`drop ${over ? "is-over" : ""}`}

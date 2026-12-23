@@ -1,0 +1,8 @@
+// Grey shapes in the place of what is still coming. Their style is in index.html, which paints them before any code arrives.
+const Bars = ({ of }) => of.map((s, i) => <i key={i} style={s} />);
+const C = ({ className = "", style, of }) => <div className={`sk ${className}`} style={style}><Bars of={of} /></div>;
+const L = (width, height = 16, more) => ({ width, height, ...more });
+export const ToolSkel = () => <div className="split sk-in" role="status" aria-label="Opening the tool"><C of={[L("40%"), L("100%", 46), L("55%"), L("100%", 46), L("48%"), L("100%", 46), L("60%", 46)]} /><C of={[L("100%", 220), L("70%"), L("45%"), L("150px", 46)]} /></div>;
+export const BuildSkel = () => <main className="desk sk-in" role="status" aria-label="Opening"><Bars of={[L("min(560px, 90%)", 58, { margin: "26px 0 14px" }), L("min(380px, 70%)", 18, { marginBottom: 26 })]} /><C style={{ minHeight: 230 }} of={[L("50%", 30), L("35%"), L("160px", 46)]} /><div className="sk-three">{[0, 1, 2].map((x) => <C key={x} of={[L("44px", 44), L("70%"), L("90%")]} />)}</div></main>;
+export const StudioSkel = ({ say = "Opening the editor…" }) => <div className="sk-studio sk-in" role="status"><div><Bars of={[L("180px", 26), L("110px", 26)]} /></div><section><div><Bars of={["70%", "55%", "62%", "48%", "66%"].map((w) => L(w))} /></div><div><Bars of={["38%", "62%", "54%", "70%", "44%", "58%", "33%", "61%"].map((w) => L(w, 13))} /></div><div><p>{say}</p></div></section></div>;
+export const CodeSkel = () => <div className="sk-code sk-in" role="status" aria-label="Loading the editor"><Bars of={["38%", "62%", "54%", "70%", "44%", "58%", "33%", "61%", "47%", "28%"].map((w) => L(w, 13))} /></div>;

@@ -1,0 +1,93 @@
+import { FilePlus2, Scissors, FileDown, PenLine, FileImage, ScanLine, LayoutPanelTop, Images, Stamp, Shrink, RefreshCcw, Gauge, IdCard, Signature, EyeOff, MapPinOff, Copyright, Grid2x2, Eraser, GraduationCap, CalendarCheck, Timer, Layers, CalendarDays, Quote, ScanText, FileUser, Keyboard, Pencil, BookOpenCheck, Crop, GalleryHorizontal, MessageSquareText, Hash, CalendarRange, RectangleHorizontal, Activity, Contact, ScrollText, Grid3x3, Sparkle, MessageCircle, Palette, Contrast, SquareDashed, Smartphone, AppWindow, FilmIcon, RectangleVertical, Minimize2, Clapperboard, Music, MonitorUp, Mic, Captions, Braces, Regex, KeyRound, Binary, GitCompare, Pipette, Clock, Users, Code, ReceiptText, Percent, Calculator, Hourglass, Landmark, QrCode, Lock, Ruler, NotebookPen, ListChecks } from "lucide-react";
+
+export const GROUPS = [["docs", "Documents"], ["photos", "Photos and forms"], ["study", "Students"], ["social", "Creators and social"], ["design", "Designers"], ["media", "Video and audio"], ["dev", "Developers"], ["work", "Money and work"], ["daily", "Everyday"]];
+
+const FROM = Object.fromEntries(Object.entries({ docs: () => import("./docs.jsx"), photos: () => import("./photos.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
+  // remembers what has arrived, so a tool that is already here opens at once
+  let going; const load = () => (going ??= get().then((m) => (load.here = m), (e) => { going = null; throw e; })); return [k, load];
+}));
+
+const t = (group, id, C, name, what, Icon, words = "", from = group) => ({ group, id, C, name, what, Icon, words, load: FROM[from] });
+export const TOOLS = [
+  t("docs", "merge-pdf", "MergePdf", "Merge PDF", "Join several PDFs into one, in your order.", FilePlus2, "join combine"),
+  t("docs", "split-pdf", "SplitPdf", "Split PDF", "Take out pages, or cut one PDF into many.", Scissors, "extract separate"),
+  t("docs", "compress-pdf", "CompressPdf", "Compress PDF", "Make a PDF smaller for email and forms.", FileDown, "reduce smaller size"),
+  t("docs", "sign-pdf", "SignPdf", "Sign PDF", "Draw or type a signature and place it.", PenLine, "signature"),
+  t("docs", "images-to-pdf", "ImagesToPdf", "Images to PDF", "Turn photos into one PDF.", FileImage, "jpg png photo"),
+  t("docs", "scanner", "Scanner", "Document scanner", "Photograph a page, straighten it, save a PDF.", ScanLine, "scan camera"),
+  t("docs", "organise-pdf", "OrganisePdf", "Organise PDF pages", "Move, turn or delete pages.", LayoutPanelTop, "rotate reorder delete organize"),
+  t("docs", "pdf-to-images", "PdfToImages", "PDF to images", "Save every page as a picture.", Images, "jpg png convert"),
+  t("docs", "number-pdf", "NumberPdf", "PDF numbers and watermark", "Add page numbers or your name on every page.", Stamp, "page number watermark"),
+  t("photos", "compress-image", "CompressImage", "Compress images", "Make photos lighter, many at once.", Shrink, "reduce smaller jpg"),
+  t("photos", "convert-image", "ConvertImage", "Convert images", "Change to JPG, PNG or WebP.", RefreshCcw, "format jpg png webp"),
+  t("photos", "exact-size", "ExactSize", "Photo to exact size", "Under 20 KB, 50 KB or any limit a form asks for.", Gauge, "kb exam form resize"),
+  t("photos", "passport", "Passport", "Passport photo", "Correct sizes, with a sheet to print.", IdCard, "visa id photo print"),
+  t("photos", "signature", "SignatureClean", "Signature cleaner", "A photo of your signature, without the paper.", Signature, "transparent sign"),
+  t("photos", "hide", "HideDetails", "Hide details", "Cover faces, numbers or addresses.", EyeOff, "blur censor pixelate"),
+  t("photos", "photo-info", "PhotoInfo", "Remove hidden photo info", "Delete location and camera details.", MapPinOff, "exif gps metadata privacy"),
+  t("photos", "watermark", "Watermark", "Watermark photos", "Your name or logo on many photos.", Copyright, "logo bulk brand"),
+  t("photos", "collage", "Collage", "Collage maker", "Several photos in one picture.", Grid2x2, "combine grid"),
+  t("photos", "background", "Background", "Background remover", "Cut a person or product out of a photo.", Eraser, "transparent cutout remove bg"),
+  t("study", "cgpa", "Cgpa", "CGPA and percentage", "Work out SGPA, CGPA and percentage.", GraduationCap, "gpa sgpa marks grade"),
+  t("study", "attendance", "Attendance", "Attendance", "See how many classes you can miss.", CalendarCheck, "bunk 75 percent class"),
+  t("study", "study-timer", "StudyTimer", "Study timer", "Focus in rounds with breaks.", Timer, "pomodoro focus"),
+  t("study", "flashcards", "Flashcards", "Flashcards", "Learn and repeat what you forget.", Layers, "revise memory cards"),
+  t("study", "timetable", "Timetable", "Timetable", "Your week of classes, ready to print.", CalendarDays, "schedule class"),
+  t("study", "citations", "Citations", "Citations", "APA, MLA, Chicago and Harvard.", Quote, "reference bibliography", "study2"),
+  t("study", "photo-to-text", "PhotoToText", "Text from a photo", "Read English or Hindi text in a picture.", ScanText, "ocr extract copy", "study2"),
+  t("study", "resume", "Resume", "Resume maker", "Fill it in, choose a look, save as PDF.", FileUser, "cv job biodata", "study2"),
+  t("study", "typing", "Typing", "Typing test", "Your speed and accuracy.", Keyboard, "wpm speed", "study2"),
+  t("study", "handwriting", "Handwriting", "Text to handwriting", "Typed notes on lined paper.", Pencil, "notebook assignment", "study2"),
+  t("study", "exams", "Exams", "Exam planner", "Countdown and a daily study plan.", BookOpenCheck, "countdown revision", "study"),
+  t("social", "resize", "Resizer", "Resize for social media", "One photo, every platform.", Crop, "instagram youtube linkedin facebook size"),
+  t("social", "carousel", "Carousel", "Carousel splitter", "Cut a wide picture into swipeable slides.", GalleryHorizontal, "instagram swipe panorama"),
+  t("social", "caption", "Caption", "Caption counter", "Length limits and how it looks in the feed.", MessageSquareText, "character count words"),
+  t("social", "hashtags", "Hashtags", "Hashtag sets", "Save sets and copy them in one tap.", Hash, "tags"),
+  t("social", "calendar", "ContentCalendar", "Content calendar", "Plan posts for the month.", CalendarRange, "schedule plan post"),
+  t("social", "thumbnail", "Thumbnail", "Thumbnail maker", "Big words on a picture for YouTube.", RectangleHorizontal, "youtube cover", "makers"),
+  t("social", "engagement", "Engagement", "Engagement rate", "Know what your numbers mean.", Activity, "likes comments followers"),
+  t("social", "media-kit", "MediaKit", "Media kit", "One page to send to brands.", Contact, "brand collaboration rate card", "makers"),
+  t("social", "teleprompter", "Teleprompter", "Teleprompter", "Scrolls your script while you record.", ScrollText, "script camera read"),
+  t("social", "grid", "GridPlanner", "Instagram grid planner", "See how your next posts look together.", Grid3x3, "feed preview"),
+  t("social", "quote", "QuotePost", "Quote post maker", "Turn words into a picture to post.", Sparkle, "text image shayari", "makers"),
+  t("social", "whatsapp", "WhatsApp", "WhatsApp link", "A link and QR code that open a chat.", MessageCircle, "wa.me business"),
+  t("design", "palette", "PaletteTool", "Colours from a photo", "Pull a palette out of any picture.", Palette, "color scheme hex"),
+  t("design", "contrast", "ContrastTool", "Contrast checker", "Can everyone read this text?", Contrast, "wcag accessibility color"),
+  t("design", "gradients", "Gradients", "Gradients and shadows", "Make them by eye, copy the CSS.", SquareDashed, "css box shadow"),
+  t("design", "mockup", "Mockup", "Device mockup", "Put a screenshot in a phone or laptop.", Smartphone, "frame screenshot"),
+  t("design", "favicon", "Favicon", "Favicon maker", "Every icon size a website needs.", AppWindow, "icon ico"),
+  t("media", "trim-video", "TrimVideo", "Trim video", "Keep only the part you want.", FilmIcon, "cut mp4"),
+  t("media", "vertical-video", "VerticalVideo", "Crop video to 9:16", "Make it fit Reels, Shorts and Stories.", RectangleVertical, "reels shorts vertical square"),
+  t("media", "compress-video", "CompressVideo", "Compress video", "Small enough to send.", Minimize2, "whatsapp reduce size mp4"),
+  t("media", "gif", "GifMaker", "Video to GIF", "A short loop from any video.", Clapperboard, "animation"),
+  t("media", "extract-audio", "ExtractAudio", "Audio from video", "Save the sound as MP3 or WAV.", Music, "mp3 extract song"),
+  t("media", "screen-recorder", "ScreenRecorder", "Screen recorder", "Record your screen with your voice.", MonitorUp, "capture"),
+  t("media", "voice-recorder", "VoiceRecorder", "Voice recorder", "Record, listen and save.", Mic, "audio mic"),
+  t("media", "subtitles", "Subtitles", "Subtitle editor", "Write and time subtitles, save SRT.", Captions, "srt vtt captions"),
+  t("dev", "json", "JsonTool", "JSON formatter", "Tidy, check and shrink JSON.", Braces, "pretty validate"),
+  t("dev", "regex", "RegexTool", "Regex tester", "See matches while you type.", Regex, "regular expression"),
+  t("dev", "jwt", "JwtTool", "JWT reader", "Look inside a token.", KeyRound, "token decode"),
+  t("dev", "base64", "Base64Tool", "Base64 and URL", "Encode and decode text and files.", Binary, "encode decode uri"),
+  t("dev", "compare", "CompareTool", "Compare text", "See what changed between two texts.", GitCompare, "diff"),
+  t("dev", "colours", "ColourTool", "Colour converter", "HEX, RGB, HSL and OKLCH.", Pipette, "color hex rgb hsl"),
+  t("dev", "time", "TimeTool", "Time converter", "Timestamps and time zones.", Clock, "unix epoch timezone"),
+  t("dev", "fake-data", "FakeData", "Test data", "Made-up people and orders for testing.", Users, "mock dummy lorem csv"),
+  t("dev", "code-image", "CodeImage", "Code to image", "Clean pictures of code to share.", Code, "carbon snippet screenshot", "makers"),
+  t("work", "invoice", "Invoice", "Invoice and quotation", "With GST, your logo and a PDF.", ReceiptText, "bill estimate"),
+  t("work", "gst", "Gst", "GST calculator", "Add or take out GST.", Percent, "tax"),
+  t("work", "price", "Price", "Price calculator", "What to charge for your work.", Calculator, "rate freelance hourly"),
+  t("work", "work-timer", "WorkTimer", "Work timer", "Track hours for each client.", Hourglass, "time tracking billing"),
+  t("work", "money", "Money", "EMI, SIP and bill split", "Loans, savings and shared bills.", Landmark, "loan interest investment"),
+  t("daily", "qr", "Qr", "QR code", "For links, Wi-Fi, UPI and contacts.", QrCode, "upi wifi link"),
+  t("daily", "password", "Password", "Password maker", "Strong ones, made on your device.", Lock, "generate secure"),
+  t("daily", "units", "Units", "Unit converter", "Length, weight, heat, data and more.", Ruler, "convert cm inch kg"),
+  t("daily", "notes", "Notes", "Notes", "Write it down, find it later.", NotebookPen, "write memo"),
+  t("daily", "todo", "Todo", "To-do list", "Tasks with days. They show on your home screen.", ListChecks, "task reminder"),
+];
+export const toolOf = (id) => TOOLS.find((x) => x.id === id);
+export function findTools(q, group = "") {
+  const words = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return TOOLS.filter((x) => !group || x.group === group)
+    .map((x) => { const n = x.name.toLowerCase(), all = `${n} ${x.what} ${x.words} ${GROUPS.find((g) => g[0] === x.group)[1]}`.toLowerCase(); return [x, words.every((w) => all.includes(w)) ? words.reduce((s, w) => s + (n.startsWith(w) ? 4 : n.includes(w) ? 3 : 1), 1) : 0]; })
+    .filter(([, s]) => s).sort((a, b) => (words.length ? b[1] - a[1] : 0)).map(([x]) => x);
+}

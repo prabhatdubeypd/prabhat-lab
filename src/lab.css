@@ -1,7 +1,7 @@
 @import "tailwindcss";
-:root { --paper: #e9edf0; --sheet: #fdfdfb; --line: #cdd5dc; --ink: #1b2a41; --soft: #56657a; --mark: #d94f1e; --on-mark: #fff; --bad: #b3261e; --wash: #dfe5ea; --grid: #1b2a410d;
-  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif; color: var(--ink); background: var(--paper); font-size: 15px; line-height: 1.45; color-scheme: light; }
-:root[data-dark="1"] { --paper: #0f1928; --sheet: #142033; --line: #2b3b54; --ink: #e8edf4; --soft: #9fb0c6; --mark: #ff7a45; --on-mark: #1b1208; --bad: #ff9d92; --wash: #1e2d45; --grid: #ffffff08; color-scheme: dark; }
+:root { --paper: #e4e8dc; --sheet: #ffffff; --line: #d5dac9; --ink: #171b12; --soft: #555c4e; --mark: #5b6e0b; --on-mark: #fff; --bad: #a92a1c; --wash: #eceee4; --grid: #171b120d;
+  font-family: "Inter Variable", system-ui, sans-serif; color: var(--ink); background: var(--paper); font-size: 15px; line-height: 1.45; color-scheme: light; }
+:root[data-dark="1"] { --paper: #0f110c; --sheet: #1b1f16; --line: #363c2d; --ink: #f1f4e6; --soft: #b8bfab; --mark: #dfff4f; --on-mark: #1b2408; --bad: #ff9d8c; --wash: #262b1f; --grid: #ffffff08; color-scheme: dark; }
 html, body, #root { height: 100%; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -118,7 +118,7 @@ button:disabled { opacity: .55; cursor: default; }
 .screen figcaption { font-size: 13px; font-weight: 600; text-align: center; }
 .screen figcaption span { color: var(--soft); font-weight: 400; }
 .fit { flex: 1; min-height: 0; display: grid; place-items: start center; overflow: hidden; }
-.glass { overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 8px 24px -10px #1b2a4155; }
+.glass { overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 8px 24px -10px #171b1255; }
 .s-phone .glass { border-radius: 14px; }
 .glass iframe { border: 0; transform-origin: 0 0; display: block; background: #fff; }
 .held { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: var(--soft); }

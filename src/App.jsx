@@ -1,19 +1,45 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import Home from "./Home.jsx";
-import View from "./View.jsx";
+import { flushSync } from "react-dom";
+import Bar from "./Bar.jsx";
+import Desk, { Directory } from "./Desk.jsx";
+import Tool from "./Tool.jsx";
+import { ready } from "./tools/data.js";
+import { toolOf } from "./tools/list.js";
+import Help from "./Help.jsx";
+import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
-const Studio = lazy(() => import("./Studio.jsx"));
+// Every page is its own small download
+const build = () => import("./Home.jsx");
+const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Studio = lazy(() => import("./Studio.jsx"));
+/** Fetches what the next page needs. It rarely takes longer than the wait below, so most pages open with no skeleton at all. */
+const warm = ([page, id]) => Promise.race([(page === "t" ? Promise.resolve(toolOf(id)?.load()) : page === "build" ? build() : Promise.resolve()).catch(() => {}), new Promise((ok) => setTimeout(ok, 110))]);
 
 const read = () => location.hash.replace(/^#\/?/, "").split("/").map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
+const calm = (p) => !["edit", "view", "gh"].includes(p);
 
 export default function App() {
   const [[page, id, ...rest], set] = useState(read);
+  const [name, setName] = useState(() => localStorage.getItem("lab_name") || "");
+  const [up, setUp] = useState(false), [boot] = useState(() => document.getElementById("boot")?.innerHTML || "");
   useEffect(() => {
-    const go = () => set(read());
+    let was = read()[0], turn = 0;
+    const go = async () => {
+      const mine = ++turn; await warm(read()); if (mine !== turn) return;
+      const next = read(), soft = calm(was) && calm(next[0]) && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      was = next[0];
+      if (soft) document.startViewTransition(() => flushSync(() => set(next))); else set(next);
+    };
     addEventListener("hashchange", go);
+    ready.then(() => setUp(true));
     return () => removeEventListener("hashchange", go);
   }, []);
-  if (page === "edit" && id) return <Suspense fallback={<p className="wait">Opening the editor…</p>}><Studio key={id} id={id} /></Suspense>;
-  if ((page === "view" && id) || (page === "gh" && id && rest[0])) return <View key={location.hash} from={page === "view" ? { packed: id } : { repo: `${id}/${rest[0]}` }} />;
-  return <Home />;
+  if (page === "edit" && id) return <Suspense fallback={<StudioSkel />}><Studio key={id} id={id} /></Suspense>;
+  if ((page === "view" && id) || (page === "gh" && id && rest[0])) return <Suspense fallback={<p className="wait">Opening the project…</p>}><View key={location.hash} from={page === "view" ? { packed: id } : { repo: `${id}/${rest[0]}` }} /></Suspense>;
+  // the same shapes index.html painted, so nothing jumps
+  const still = <div className="lab" aria-hidden="true" dangerouslySetInnerHTML={{ __html: boot }} />;
+  if (!up) return still;
+  const save = (n) => { const x = n || "friend"; try { localStorage.setItem("lab_name", x); } catch { /* storage is off: it lasts for this visit */ } setName(x); };
+  const where = page === "build" ? "build" : page === "tools" || page === "t" ? "tools" : "home";
+  if (where === "home" && !name) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /></div></Suspense>;
+  return <div className="lab"><Bar page={where} name={name} onName={save} />{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}<Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list" }[page] || "Home"} /></div>;
 }

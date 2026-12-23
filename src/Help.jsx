@@ -1,0 +1,9 @@
+import { LifeBuoy, Mail } from "lucide-react";
+import { CopyBtn } from "./tools/kit.jsx";
+import { MAIL, mail, problem } from "./help.js";
+
+/** At the foot of every page. */
+export default function Help({ where }) {
+  return <footer className="help"><div><b>Need help?</b><p>Report a problem, ask a question or suggest a tool. Write to <a href={mail("Hello from the Lab")}>{MAIL}</a></p></div>
+    <div className="row"><a className="b deep" href={problem(where)}><LifeBuoy size={16} />Report a problem</a><a className="b" href={mail("Hello from the Lab")}><Mail size={16} />Send a message</a><CopyBtn text={MAIL}>Copy address</CopyBtn></div></footer>;
+}

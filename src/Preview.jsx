@@ -17,7 +17,7 @@ function Screen({ screen, html, run, turned, bind, open }) {
   const [k, setK] = useState(0.3);
   const [w, h] = turned && screen.id !== "desktop" ? [screen.h, screen.w] : [screen.w, screen.h];
   useEffect(() => {
-    const fit = () => setK(Math.min(1, box.current.clientWidth / w, box.current.clientHeight / h) || 0.1);
+    const fit = () => box.current && setK(Math.min(1, box.current.clientWidth / w, box.current.clientHeight / h) || 0.1);
     const o = new ResizeObserver(fit);
     o.observe(box.current); fit();
     return () => o.disconnect();

@@ -1,6 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { createReadStream, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createHash } from "node:crypto";
 
 // The Lab's own rules. Previews carry stricter ones of their own (src/core/bundle.js).
 // frame-src 'none' is what stops a previewed page from sending its frame to another site.
@@ -10,12 +13,39 @@ const CSP = [
   "worker-src 'self' blob: data:", "frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
 ].join("; ");
 
+// Files the tools fetch by name while they work: fonts for PDFs and the text reader. Served from here, never from another site.
+const HELPERS = Object.fromEntries([
+  ...[["pdf/cmaps", "pdfjs-dist/cmaps", /./], ["pdf/fonts", "pdfjs-dist/standard_fonts", /./], ["pdf/wasm", "pdfjs-dist/wasm", /\.(wasm|js)$/], ["pdf/iccs", "pdfjs-dist/iccs", /./], ["ocr", "tesseract.js/dist", /^worker\.min\.js$/], ["ocr", "tesseract.js-core", /-lstm\.wasm\.js$/], ["ocr", "@tesseract.js-data/eng/4.0.0_best_int", /\.gz$/], ["ocr", "@tesseract.js-data/hin/4.0.0_best_int", /\.gz$/]]
+    .flatMap(([to, from, only]) => readdirSync(join("node_modules", from)).filter((f) => only.test(f)).map((f) => [`helpers/${to}/${f}`, join("node_modules", from, f)])),
+]);
+const helpers = {
+  name: "helpers",
+  configureServer(s) { s.middlewares.use((q, r, next) => { const f = HELPERS[q.url.split("?")[0].slice(1)]; if (!f) return next(); r.setHeader("Content-Type", /\.js$/.test(f) ? "text/javascript" : /\.wasm$/.test(f) ? "application/wasm" : "application/octet-stream"); createReadStream(f).pipe(r); }); },
+  generateBundle() { for (const [fileName, f] of Object.entries(HELPERS)) this.emitFile({ type: "asset", fileName, source: readFileSync(f) }); },
+};
+
+// Makes the Lab work without internet. First the page itself, then quietly every tool. The website editor and the big readers are kept once used.
+const offline = {
+  name: "offline", apply: "build", enforce: "post",
+  generateBundle(_, bundle) {
+    const files = Object.values(bundle), html = files.find((f) => f.fileName === "index.html"), entry = files.find((f) => f.type === "chunk" && f.isEntry), css = [...(entry.viteMetadata?.importedCss || [])];
+    const now = [entry.fileName, ...entry.imports, ...css, ...files.map((f) => f.fileName).filter((n) => /\/(inter|inter-tight)-latin-wght.*\.woff2$/.test(n))];
+    // everything the pages can reach, except through the code editor
+    const seen = new Set(), later = [], walk = (n) => { const f = bundle[n]; if (!f || seen.has(n) || /\/Code-/.test(n)) return; seen.add(n); if (f.type === "chunk") { later.push(n, ...(f.viteMetadata?.importedCss || [])); [...f.imports, ...f.dynamicImports].forEach(walk); } }; walk(entry.fileName);
+    later.push(...files.map((f) => f.fileName).filter((n) => /(pdf|cut)\.worker|\/(jetbrains-mono|fraunces|kalam|caveat)-(latin|devanagari)-(?!ext).*\.woff2$/.test(n)));
+    const code = readFileSync("src/sw.js", "utf8"), sum = (l) => createHash("sha256").update(l.join()).digest("hex").slice(0, 10);
+    this.emitFile({ type: "asset", fileName: "sw.js", source: code.replace("__NOW__", JSON.stringify(["./", ...now])).replace("__LATER__", JSON.stringify([...new Set(later)].filter((n) => !now.includes(n) && !/\/Code-/.test(n)))).replace("__ALL__", JSON.stringify(files.map((f) => f.fileName).filter((n) => n.startsWith("assets/")))).replace("__HELP__", sum(Object.values(HELPERS).map((f) => f + readFileSync(f).length))).replace("__BUILD__", sum([String(html?.source), ...files.map((f) => f.fileName)])) });
+  },
+};
+// The stylesheet comes after the grey shapes, so they are on screen while it loads. The page's code still waits for it.
+const paintFirst = { name: "paint-first", apply: "build", enforce: "post", transformIndexHtml: { order: "post", handler: (h) => { const l = h.match(/ *<link rel="stylesheet"[^>]*>\n?/g) || [], s = h.match(/ *<script type="module"[^>]*><\/script>\n?/g) || []; for (const x of [...l, ...s]) h = h.replace(x, ""); return h.replace("</head>", `${l.map((x) => x.trim().replace('rel="stylesheet"', 'rel="preload" as="style"')).join("")}${s.map((x) => x.trim().replace(/<script type="module"/, '<link rel="modulepreload"').replace(/ src=/, " href=").replace("></script>", ">")).join("")}</head>`).replace("</body>", `${l.map((x) => x.trim()).join("")}${s.map((x) => x.trim()).join("")}</body>`); } } };
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), {
+  plugins: [react(), tailwindcss(), helpers, offline, paintFirst, {
     name: "csp",
     apply: "build",
     transformIndexHtml: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" }],
   }],
-  build: { target: "es2022", chunkSizeWarningLimit: 5000 },
+  build: { modulePreload: { polyfill: false }, target: "es2022", chunkSizeWarningLimit: 5000 },
   worker: { format: "es" },
 });

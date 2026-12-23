@@ -4,6 +4,7 @@ import { fingerprint, unpack } from "./core/share.js";
 import { openRepo } from "./core/github.js";
 import { createProject } from "./core/store.js";
 import Preview from "./Preview.jsx";
+import { MAIL, mail } from "./help.js";
 
 /** Somebody else's project. Nothing runs before a click, and it runs under the strict rules. */
 export default function View({ from }) {
@@ -38,7 +39,7 @@ export default function View({ from }) {
   return (
     <div className="view">
       <div className="bar"><b className="cut">{got.name}</b><span className="quiet">Made by a visitor. Do not type passwords here.</span><span className="grow" />
-        <a className="btn" href="https://prabhatdubey.com/?design=classic#contact" target="_blank" rel="noopener noreferrer" title={`Mention the code ${step}`}><Flag size={14} />Report {step.slice(0, 6)}</a>
+        <a className="btn" href={mail(`Report a shared page: ${step}`, `Why should this page be removed?\n\n\nPage code: ${step}`)} title={`Report this page to ${MAIL}`}><Flag size={14} />Report {step.slice(0, 6)}</a>
         <button className="btn go" onClick={remix}><Pencil size={14} />Edit a copy</button>
         <button className="btn" onClick={() => setRunning(false)}><X size={15} />Close</button></div>
       <Preview id={`view-${step}`} files={got.files} policy="locked" bare />

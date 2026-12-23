@@ -19,8 +19,8 @@ const rules = (light) => (light
   ? [["comment", "6b7a90"], ["keyword", "a8325e"], ["string", "1c6b57"], ["number", "a34a12"], ["tag", "a8325e"], ["attribute.name", "7a4d00"], ["type", "2b4fa3"]]
   : [["comment", "7f8da3"], ["keyword", "ff9a8b"], ["string", "9bd8b4"], ["number", "ffc27a"], ["tag", "ff9a8b"], ["attribute.name", "ffd59a"], ["type", "a3c0ff"]]
 ).map(([token, foreground]) => ({ token, foreground }));
-monaco.editor.defineTheme("lab-light", { base: "vs", inherit: true, rules: rules(true), colors: { "editor.background": "#fdfdfb", "editor.lineHighlightBackground": "#f1f3f1", "editorLineNumber.foreground": "#9aa5b4", "editorCursor.foreground": "#d94f1e" } });
-monaco.editor.defineTheme("lab-dark", { base: "vs-dark", inherit: true, rules: rules(false), colors: { "editor.background": "#142033", "editor.lineHighlightBackground": "#1a2940", "editorLineNumber.foreground": "#5c6d86", "editorCursor.foreground": "#ff7a45" } });
+monaco.editor.defineTheme("lab-light", { base: "vs", inherit: true, rules: rules(true), colors: { "editor.background": "#ffffff", "editor.lineHighlightBackground": "#f2f4ec", "editorLineNumber.foreground": "#939a8c", "editorCursor.foreground": "#5b6e0b" } });
+monaco.editor.defineTheme("lab-dark", { base: "vs-dark", inherit: true, rules: rules(false), colors: { "editor.background": "#1b1f16", "editor.lineHighlightBackground": "#23281c", "editorLineNumber.foreground": "#6f7762", "editorCursor.foreground": "#dfff4f" } });
 
 const uri = (project, path) => monaco.Uri.from({ scheme: "file", path: `/${project}/${path}` });
 const base = { automaticLayout: true, fontFamily: '"JetBrains Mono Variable", monospace', fontSize: 13.5, lineHeight: 21, minimap: { enabled: false }, scrollBeyondLastLine: false, padding: { top: 12 }, smoothScrolling: true, tabSize: 2, fixedOverflowWidgets: true, bracketPairColorization: { enabled: true } };
