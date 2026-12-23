@@ -9,9 +9,12 @@ import "./desk.css";
 import "./install.js";
 import { installed } from "./install.js";
 import App from "./App.jsx";
+import { begin, lang } from "./lang.js";
 import { goodNet, rest } from "./weak.js";
 
-createRoot(document.getElementById("root")).render(<App />);
+// In another language the words come first, so the page does not jump from English.
+const draw = () => createRoot(document.getElementById("root")).render(<App />);
+if (lang === "en") draw(); else begin().finally(draw);
 
 /** All tools for use without internet: only on good internet, and when the person is not in the middle of something. */
 function later(r) {

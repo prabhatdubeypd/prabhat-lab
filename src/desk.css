@@ -289,3 +289,10 @@ html[data-embed] :is(.tool > header > a, .after > div) { display: none; }
 .sad { display: flex; gap: 12px; align-items: flex-start; } .sad i, .joy { flex: none; width: 34px; height: 34px; background: url("./pip.svg") center/contain no-repeat; } .sad i { animation: sad 1.6s var(--out) both; } .sad p > :is(span, a) { display: block; font-weight: 500; color: var(--ink-2); margin-top: 4px; } .joy { animation: joy .7s .2s var(--spring) 2; }
 @keyframes joy { 40% { transform: translateY(-9px) rotate(-7deg) scale(1.04, .97); } } @keyframes sad { to { transform: rotate(9deg) translateY(2px) scaleY(.94); } }
 .order .as-link { text-align: left; }
+/* other languages: their letters are taller and must not be squeezed */
+.tongues { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; } .tongues .b { width: 100%; justify-content: center; min-height: 48px; } .tongues .b[aria-pressed="true"] { background: var(--lime); color: var(--on-lime); }
+html:not([lang="en"]) :is(h1, h2, h3, .big, .logo, b, button, a) { letter-spacing: 0; } html:not([lang="en"]) :is(h1, h2, h3, .big) { line-height: 1.3; }
+.under { gap: 8px; } .is-sets > span { white-space: nowrap; flex: none; }
+@media (max-width: 640px) { .nav [data-dark] { display: none; } html:not([lang="en"]) .nav { flex-wrap: nowrap; } html:not([lang="en"]) .nav nav a { padding: 0 8px; font-size: 12.5px; white-space: nowrap; } }
+@media (max-width: 389px) { html:not([lang="en"]) .nav nav a { padding: 0 6px; font-size: 11.5px; } html:not([lang="en"]) .nav .ib.round { width: 34px; height: 34px; } }
+@media (max-width: 440px) { html:lang(ta) .nav nav a { padding: 0 6px; font-size: 11px; } html:lang(ta) .nav .ib.round { width: 34px; height: 34px; } }

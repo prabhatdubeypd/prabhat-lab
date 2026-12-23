@@ -117,13 +117,15 @@ export const toolOf = (id) => TOOLS.find((x) => x.id === id);
 // how people say it, and the word the tools use
 const SAY = Object.fromEntries(Object.entries({ compress: "chhota chota chhoti choti kam ghatao big large heavy badi bada bhari reduce kb mb size", photo: "foto tasveer pic pics image images picture", pdf: "document kagaz", sign: "dastakhat hastakshar", remove: "hatao hatana mitao delete", background: "bg peeche", join: "jodo jodna milao", cut: "kaato kato katna", scan: "scanner", form: "application bharna", crop: "", convert: "badlo badalna change", text: "likha words", video: "vidio reel reels", bill: "kharcha", loan: "emi karz udhaar", password: "pasword", exam: "rejected reject upload" }).flatMap(([k, l]) => l.split(" ").filter(Boolean).map((w) => [w, k])));
 const SKIP = new Set("karo kare karna karne kaise ko ka ki ke me mein se hai chahiye mera meri a an the to my is too of for in on how i want need make please from and it with do".split(" "));
+/** Names of the tools in the chosen language, so that the search understands them too. */
+export const also = new Map();
 export function findTools(q, group = "") {
   const strict = match(q, group, false); return strict.length || !q.trim() ? strict : match(q, group, true);
 }
 function match(q, group, loose) {
-  let words = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean); if (loose) words = [...new Set(words.filter((w) => !SKIP.has(w)).map((w) => SAY[w] || w))]; if (loose && !words.length) return [];
+  let words = q.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean); if (loose) words = [...new Set(words.filter((w) => !SKIP.has(w)).map((w) => SAY[w] || w))]; if (loose && !words.length) return [];
   const has = (all, w) => (loose ? all.split(/[^\p{L}\p{N}]+/u).some((t) => t === w || (w.length > 4 && t.startsWith(w))) : all.includes(w));
   return TOOLS.filter((x) => !group || x.group === group)
-    .map((x) => { const n = x.name.toLowerCase(), all = `${n} ${x.what} ${x.words} ${GROUPS.find((g) => g[0] === x.group)[1]}`.toLowerCase(); return [x, (loose ? words.some((w) => has(all, w)) : words.every((w) => has(all, w))) ? words.reduce((s, w) => s + (!has(all, w) ? 0 : n.startsWith(w) ? 4 : n.includes(w) ? 3 : 1), 1) : 0]; })
+    .map((x) => { const n = x.name.toLowerCase(), all = `${n} ${x.what} ${x.words} ${also.get(x.id) || ""} ${GROUPS.find((g) => g[0] === x.group)[1]}`.toLowerCase(); return [x, (loose ? words.some((w) => has(all, w)) : words.every((w) => has(all, w))) ? words.reduce((s, w) => s + (!has(all, w) ? 0 : n.startsWith(w) ? 4 : n.includes(w) ? 3 : 1), 1) : 0]; })
     .filter(([, s]) => s).sort((a, b) => (words.length ? b[1] - a[1] : 0)).map(([x]) => x);
 }

@@ -59,7 +59,7 @@ function Road({ now }) {
   const seen = {}; axis.forEach((d, i) => { for (const [id, n] of Object.entries(uses[d] || {})) { const s = (seen[id] ??= { id, a: i, b: i, n: 0 }); s.b = i; s.n += n; } });
   const list = Object.values(seen).filter((s) => toolOf(s.id)).sort((x, y) => y.b - x.b || y.n - x.n).slice(0, 3), top = [...list].sort((x, y) => y.n - x.n)[0]?.id;
   const rows = [...list, ...TRY.filter((id) => !seen[id]).map((id, i) => ({ id, a: i, b: i + 1, n: 0 }))].slice(0, 3);
-  return <section className="c road"><header><h2>Your week in tools</h2><a className="pill" href="#/tools">All {MANY} tools</a></header>
+  return <section className="c road"><header><h2>Your week in tools</h2><a className="pill" href="#/tools">{`All ${MANY} tools`}</a></header>
     <div className="rows"><span className="hatch" aria-hidden="true" /><span className="nowline" aria-hidden="true"><i /></span>
       {rows.map((r, i) => { const t = toolOf(r.id), w = Math.max(46, (r.b - r.a + 1) * 20), s = Math.min(r.a * 20, 100 - w); return <div className="r" key={r.id}><a href={`#/t/${r.id}`} className={r.id === top || (!top && !i) ? "is-lime" : ""} style={{ "--s": `${s}%`, "--w": `${w}%`, "--i": i }} onPointerEnter={() => t.load().catch(() => {})}><b>{t.name}</b><em>{r.n ? `${r.n}×` : "Try it"}</em><u><t.Icon size={16} /></u></a></div>; })}</div>
     <div className="axis" aria-hidden="true">{axis.map((d, i) => <span key={d} data-on={i === 4}>{nice(d, { weekday: "short", day: "numeric" })}</span>)}</div></section>;
@@ -84,7 +84,7 @@ export function Directory({ full }) {
   const flip = (id) => setStars((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   const tabs = [["", "All"], ...(stars.length || group === "stars" ? [["stars", "Favourites"]] : []), ...GROUPS];
   const sections = !q.trim() && !group ? GROUPS.map(([g, n]) => [n, list.filter((t) => t.group === g)]) : [["", list]];
-  return <section className={`dir ${full ? "is-full" : ""}`}>{full ? <h1>{MANY} free tools</h1> : <h2 className="big">{MANY} free tools</h2>}
+  return <section className={`dir ${full ? "is-full" : ""}`}>{full ? <h1>{`${MANY} free tools`}</h1> : <h2 className="big">{`${MANY} free tools`}</h2>}
     <p className="lead">Your files are never uploaded, and what you save stays on your own device.</p>
     <div className="seek"><Search size={19} aria-hidden="true" /><input aria-label="Search the tools" placeholder="Search: pdf, resume, gst, reels…" value={q} spellCheck="false" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && list[0]) location.hash = `#/t/${list[0].id}`; }} /></div>
     <div className="tabs2" role="group" aria-label="Show tools for">{tabs.map(([v, n]) => <button type="button" key={v} aria-pressed={!q.trim() && group === v} onClick={() => { setQ(""); setGroup(v); }}>{n}</button>)}</div>
