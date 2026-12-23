@@ -12,6 +12,7 @@ const NET = [
   "If you say yes to counting visits, Google Analytics and our own database are told which pages and tools you open.",
   "The site itself comes from GitHub Pages. Like any web host, it sees that your device asked for a page.",
   "The background remover, the face finder and the automatic subtitles download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
+  "Citations sends only the ISBN or DOI you typed to Open Library or Crossref, when you press Find.",
   "The website editor loads the code libraries, fonts and pictures that your own project asks for, from the sites that host them.",
   "If you publish a website, open a GitHub project, share a link or write to us, that part goes where you send it. Only when you choose to.",
 ];
