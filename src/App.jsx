@@ -27,7 +27,7 @@ export default function App() {
       const mine = ++turn; await warm(read()); if (mine !== turn) return;
       const next = read(), soft = calm(was) && calm(next[0]) && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
       was = next[0];
-      if (soft) document.startViewTransition(() => flushSync(() => set(next))); else set(next);
+      if (soft) { const v = document.startViewTransition(() => flushSync(() => set(next))); v.ready.catch(() => {}); v.finished.catch(() => {}); } else set(next); // a quick second tap skips the first animation
     };
     addEventListener("hashchange", go);
     ready.then(() => setUp(true));

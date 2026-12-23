@@ -25,7 +25,7 @@ function Page({ doc, n, width = 240, turn = 0, onView, style }) {
     const io = new IntersectionObserver(async ([e]) => { if (!e.isIntersecting) return; io.disconnect(); try { const { canvas: c, view } = await drawPage(doc, n, width, { turn, signal: stop.signal }); if (stop.signal.aborted) return; setRatio(view.height / view.width); c.style.cssText = "width:100%;display:block"; el.replaceChildren(c); tell.current?.(view); } catch { /* it was replaced before it was ready */ } }, { rootMargin: "300px" });
     io.observe(el); return () => { stop.abort(); io.disconnect(); };
   }, [doc, n, width, turn]);
-  return <div style={{ background: "#fff", borderRadius: 10, overflow: "hidden", aspectRatio: `1 / ${ratio}`, boxShadow: "0 0 0 1px var(--rule)", ...style }}><div ref={box} role="img" aria-label={`Page ${n}`} /></div>;
+  return <div style={{ background: "#fff", borderRadius: 10, overflow: "hidden", aspectRatio: `1 / ${ratio}`, boxShadow: "0 0 0 1px var(--rule)", ...style }}><div ref={box} role="img" aria-label={`Page ${n}`} style={{ height: "100%" }}><span className="page-wait" /></div></div>;
 }
 
 export function MergePdf() {
