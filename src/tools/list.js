@@ -1,8 +1,8 @@
-import { Repeat2, SlidersHorizontal, BookOpenText, FilePlus2, Scissors, FileDown, PenLine, FileImage, ScanLine, LayoutPanelTop, Images, Stamp, Shrink, RefreshCcw, Gauge, IdCard, Signature, EyeOff, MapPinOff, Copyright, Grid2x2, Eraser, GraduationCap, CalendarCheck, Timer, Layers, CalendarDays, Quote, ScanText, FileUser, Keyboard, Pencil, BookOpenCheck, Crop, GalleryHorizontal, MessageSquareText, Hash, CalendarRange, RectangleHorizontal, Activity, Contact, ScrollText, Grid3x3, Sparkle, MessageCircle, Palette, Contrast, SquareDashed, Smartphone, AppWindow, FilmIcon, RectangleVertical, Minimize2, Clapperboard, Music, MonitorUp, Mic, Captions, Braces, Regex, KeyRound, Binary, GitCompare, Pipette, Clock, Users, Code, ReceiptText, Percent, Calculator, Hourglass, Landmark, QrCode, Lock, Ruler, NotebookPen, ListChecks } from "lucide-react";
+import { Repeat2, SlidersHorizontal, BookOpenText, FilePlus2, Scissors, FileDown, PenLine, FileImage, ScanLine, LayoutPanelTop, Images, Stamp, Shrink, RefreshCcw, Gauge, IdCard, Signature, EyeOff, MapPinOff, Copyright, Grid2x2, Eraser, GraduationCap, CalendarCheck, Timer, Layers, CalendarDays, Quote, ScanText, FileUser, Keyboard, Pencil, BookOpenCheck, Crop, GalleryHorizontal, MessageSquareText, Hash, CalendarRange, RectangleHorizontal, Activity, Contact, ScrollText, Grid3x3, Sparkle, MessageCircle, Palette, Contrast, SquareDashed, Smartphone, AppWindow, FilmIcon, RectangleVertical, Minimize2, Clapperboard, Music, MonitorUp, Mic, Captions, Braces, Regex, KeyRound, Binary, GitCompare, Pipette, Clock, Users, Code, ReceiptText, Percent, Calculator, Hourglass, Landmark, QrCode, Lock, Ruler, NotebookPen, ListChecks, ClipboardList, FileQuestion, Sigma, Languages, Award, BadgeCheck, IndianRupee, UtensilsCrossed, Tags, NotebookText, HousePlus, Banknote, MailOpen, PartyPopper, HeartHandshake, Plane, Pill, AudioLines, SplitSquareHorizontal, Link2, Laugh, Type, Mail, LoaderPinwheel } from "lucide-react";
 
 export const GROUPS = [["docs", "Documents"], ["photos", "Photos and forms"], ["study", "Students"], ["social", "Creators and social"], ["design", "Designers"], ["media", "Video and audio"], ["dev", "Developers"], ["work", "Money and work"], ["daily", "Everyday"]];
 
-const FROM = Object.fromEntries(Object.entries({ scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), resume: () => import("./resume.jsx"), money: () => import("./money.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), movie: () => import("./movie.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx"), qr: () => import("./qr.jsx"), notes: () => import("./notes.jsx") }).map(([k, get]) => {
+const FROM = Object.fromEntries(Object.entries({ papers: () => import("./papers.jsx"), slips: () => import("./slips.jsx"), house: () => import("./house.jsx"), learn: () => import("./learn.jsx"), clips: () => import("./clips.jsx"), formkit: () => import("./formkit.jsx"), links: () => import("./links.jsx"), scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), resume: () => import("./resume.jsx"), money: () => import("./money.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), movie: () => import("./movie.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx"), qr: () => import("./qr.jsx"), notes: () => import("./notes.jsx") }).map(([k, get]) => {
   // remembers what has arrived, so a tool that is already here opens at once
   let going; const load = () => (going ??= get().then((m) => (load.here = m), (e) => { going = null; throw e; })); return [k, load];
 }));
@@ -30,6 +30,7 @@ export const TOOLS = [
   t("photos", "watermark", "Watermark", "Watermark photos", "Your name or logo on many photos.", Copyright, "logo bulk brand"),
   t("photos", "collage", "Collage", "Collage maker", "Several photos in one picture, heart or number.", Grid2x2, "combine grid"),
   t("photos", "background", "Background", "Background remover", "Cut out people and products, up to 20 photos at once.", Eraser, "transparent cutout remove bg sticker whatsapp white product outline", "cutout"),
+  t("photos", "form-kit", "FormKit", "Form photo kit", "Photo, signature, thumb and declaration in the right sizes.", ClipboardList, "exam form ibps bank ssc kb signature thumb impression declaration upload", "formkit"),
   t("study", "cgpa", "Cgpa", "CGPA and percentage", "Work out SGPA, CGPA and percentage.", GraduationCap, "gpa sgpa marks grade"),
   t("study", "attendance", "Attendance", "Attendance", "See how many classes you can miss.", CalendarCheck, "bunk 75 percent class"),
   t("study", "study-timer", "StudyTimer", "Study timer", "Focus in rounds with breaks.", Timer, "pomodoro focus"),
@@ -41,6 +42,9 @@ export const TOOLS = [
   t("study", "typing", "Typing", "Typing test", "Your speed and accuracy.", Keyboard, "wpm speed", "study2"),
   t("study", "handwriting", "Handwriting", "Text to handwriting", "Typed notes on lined paper.", Pencil, "notebook assignment", "study2"),
   t("study", "exams", "Exams", "Exam planner", "Countdown and a daily study plan.", BookOpenCheck, "countdown revision", "study"),
+  t("study", "mock-test", "MockTest", "Mock test", "Paste questions, then a timed test with minus marks.", FileQuestion, "mcq quiz exam practice negative marking test series", "learn"),
+  t("study", "formulas", "FormulaSheet", "Formula sheet", "Maths, physics and chemistry, on one page to print.", Sigma, "formula maths physics chemistry class 9 10 11 12 revision", "learn"),
+  t("study", "certificate", "Certificate", "Certificate maker", "For your class or event, one or hundreds.", Award, "award participation winner bulk names event", "papers"),
   t("social", "resize", "Resizer", "Resize for social media", "One photo, every platform.", Crop, "instagram youtube linkedin facebook size"),
   t("social", "carousel", "Carousel", "Carousel splitter", "Cut a wide picture into slides, with numbers and arrows.", GalleryHorizontal, "instagram swipe panorama"),
   t("social", "caption", "Caption", "Caption counter", "Length limits, and what shows before “more”.", MessageSquareText, "character count words"),
@@ -53,6 +57,8 @@ export const TOOLS = [
   t("social", "grid", "GridPlanner", "Instagram grid planner", "See how your next posts look together.", Grid3x3, "feed preview"),
   t("social", "quote", "QuotePost", "Quote post maker", "Turn words into pictures, up to 100 at once.", Sparkle, "text image shayari", "makers"),
   t("social", "whatsapp", "WhatsApp", "WhatsApp link", "A chat link, QR code and a poster for your shop.", MessageCircle, "wa.me business"),
+  t("social", "link-page", "LinkPage", "Link in bio page", "All your links on one page that you own.", Link2, "linktree bio website instagram", "links"),
+  t("social", "meme", "Meme", "Meme maker", "Your photo, your joke.", Laugh, "funny caption joke", "clips"),
   t("design", "palette", "PaletteTool", "Colours from a photo", "Pull a palette out of any picture and keep it.", Palette, "color scheme hex"),
   t("design", "contrast", "ContrastTool", "Contrast checker", "Can everyone read this? Get the closest colour that works.", Contrast, "wcag accessibility color"),
   t("design", "gradients", "Gradients", "Gradients and shadows", "Make them by eye, copy the CSS.", SquareDashed, "css box shadow mesh"),
@@ -67,6 +73,9 @@ export const TOOLS = [
   t("media", "screen-recorder", "ScreenRecorder", "Screen recorder", "Your screen, your voice and your face.", MonitorUp, "capture"),
   t("media", "voice-recorder", "VoiceRecorder", "Voice recorder", "Record, mark moments, cut out silence.", Mic, "audio mic"),
   t("media", "subtitles", "Subtitles", "Subtitle editor", "Written for you, word by word, or by hand.", Captions, "srt vtt captions"),
+  t("media", "audiogram", "Audiogram", "Sound to video", "Your voice or song with moving bars, ready to post.", AudioLines, "audiogram podcast waveform audio to video song", "clips"),
+  t("media", "before-after", "BeforeAfter", "Before and after video", "Two photos and a sliding line.", SplitSquareHorizontal, "compare transformation makeover slider", "clips"),
+  t("media", "text-video", "TextVideo", "Moving words video", "Your lines come in one by one.", Type, "animated text kinetic typography quote reel motivation", "clips"),
   t("dev", "json", "JsonTool", "JSON formatter", "Tidy and check JSON, or see it as a table.", Braces, "pretty validate table csv excel"),
   t("dev", "regex", "RegexTool", "Regex tester", "See matches, and what the pattern means.", Regex, "regular expression"),
   t("dev", "jwt", "JwtTool", "JWT reader", "Look inside a token.", KeyRound, "token decode"),
@@ -81,11 +90,26 @@ export const TOOLS = [
   t("work", "price", "Price", "Price calculator", "What to charge for your work.", Calculator, "rate freelance hourly"),
   t("work", "work-timer", "WorkTimer", "Work timer", "Track hours for each client.", Hourglass, "time tracking billing"),
   t("work", "money", "Money", "EMI, SIP and bill split", "Loans, savings goals, and trips shared with friends.", Landmark, "loan interest investment goal prepay trip group upi", "money"),
+  t("work", "khata", "Khata", "Khata book", "Who owes you, and whom you owe.", NotebookText, "udhaar udhar ledger credit account shop len den", "house"),
+  t("work", "rent-receipt", "RentReceipt", "Rent receipt", "For every month at once, ready to sign.", HousePlus, "house rent hra landlord tenant kiraya", "slips"),
+  t("work", "salary-slip", "SalarySlip", "Salary slip", "For small employers who pay staff or helpers.", Banknote, "payslip pay wages staff tankhwah", "slips"),
+  t("work", "upi-poster", "UpiPoster", "UPI payment poster", "A big QR for your shop or counter.", IndianRupee, "qr payment scan pay stand gpay phonepe paytm", "papers"),
+  t("work", "price-tags", "PriceTags", "Price tags and barcodes", "Tags for the whole shop on A4 paper.", Tags, "barcode label sticker mrp code128 ean product", "papers"),
+  t("work", "menu", "MenuCard", "Menu maker", "Type your dishes, print the card.", UtensilsCrossed, "restaurant cafe food card hotel dhaba", "papers"),
+  t("work", "id-cards", "IdCards", "ID card maker", "For your club, class or team, ten on a page.", BadgeCheck, "identity member volunteer staff pvc student", "papers"),
   t("daily", "qr", "Qr", "QR code", "Links, Wi-Fi, UPI, contacts, events, or a whole list.", QrCode, "upi wifi link event calendar bulk many list scan frame", "qr"),
   t("daily", "password", "Password", "Password maker", "Strong ones, and a check for repeated ones.", Lock, "generate secure reuse repeat check"),
   t("daily", "units", "Units", "Unit converter", "Length, weight, bigha, tola, lakh and crore.", Ruler, "convert cm inch kg bigha katha guntha tola lakh crore million"),
   t("daily", "notes", "Notes", "Notes", "Folders, checklists, and a PIN for private ones.", NotebookPen, "write memo folder checklist pin lock private", "notes"),
   t("daily", "todo", "Todo", "To-do list", "Type “rent tomorrow 5 pm”. It repeats and reminds.", ListChecks, "task reminder alarm repeat calendar", "notes"),
+  t("daily", "letters", "Letters", "Letters and applications", "Leave, bank, complaint and more, in English and Hindi.", Mail, "application format leave bank resignation complaint tc bonafide patra avedan chutti", "slips"),
+  t("daily", "hindi-typing", "HindiTyping", "Hindi typing", "Write namaste, get नमस्ते.", Languages, "devanagari transliteration keyboard hinglish", "learn"),
+  t("daily", "greeting", "Greeting", "Festival greetings", "Diwali, Eid, Holi, Christmas and more, with your name.", PartyPopper, "wishes card birthday new year rakhi onam pongal status shubhkamnaye", "papers"),
+  t("daily", "invitation", "Invitation", "Invitation maker", "Weddings, birthdays, housewarmings.", MailOpen, "invite card shaadi wedding birthday griha pravesh", "papers"),
+  t("daily", "biodata", "Biodata", "Marriage biodata", "Three looks, English or Hindi headings.", HeartHandshake, "shaadi rishta matrimony vivah", "slips"),
+  t("daily", "trip", "Trip", "Trip planner", "Days, packing list and money.", Plane, "travel itinerary packing budget holiday tour", "house"),
+  t("daily", "health", "Health", "Medicine and water", "Tick what you took, count your glasses.", Pill, "tablet dawai reminder drink dose", "house"),
+  t("daily", "wheel", "SpinWheel", "Spin the wheel", "Names go in, one comes out. Fair for all.", LoaderPinwheel, "random picker winner lucky draw decide", "house"),
 ];
 export const toolOf = (id) => TOOLS.find((x) => x.id === id);
 // how people say it, and the word the tools use

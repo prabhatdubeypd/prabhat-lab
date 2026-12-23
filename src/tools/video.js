@@ -1,5 +1,5 @@
 // All video and audio work goes through here. It runs on the device: nothing is uploaded.
-import { ALL_FORMATS, AudioSample, BlobSource, BufferTarget, CanvasSink, CanvasSource, Conversion, Input, Mp3OutputFormat, Mp4OutputFormat, Output, WavOutputFormat, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from "mediabunny";
+import { ALL_FORMATS, AudioBufferSource, AudioSample, BlobSource, BufferTarget, CanvasSink, CanvasSource, Conversion, Input, Mp3OutputFormat, Mp4OutputFormat, Output, WavOutputFormat, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from "mediabunny";
 import { clock, phone } from "./use.js";
 export const MOST = () => (phone() ? 500e6 : 2e9);
 export async function look(file) {
@@ -31,9 +31,11 @@ export function fading(len, inn, outt) { return (s) => { const n = s.numberOfFra
 /** Browser recordings have no length inside, so players cannot jump. Writing them again without changing quality adds it. */
 export async function mend(blob, ext) { try { const m = await look(new File([blob], `r.${ext}`, { type: blob.type })); return (await convert(m, { to: ext }, { step: async () => {}, signal: new AbortController().signal })).blob; } catch { return blob; } }
 /** Makes a video from drawings: draw(g, seconds) is called for every picture. */
-export async function drawn({ w, h, secs, fps = 30, bitrate = 4e6, draw }, { step, signal }) {
+export async function drawn({ w, h, secs, fps = 30, bitrate = 4e6, draw, sound }, { step, signal }) {
   const mp4 = await canEncodeVideo("avc", { width: w, height: h, bitrate }), c = new OffscreenCanvas(w, h), g = c.getContext("2d"), output = new Output({ format: mp4 ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat(), target: new BufferTarget() }), src = new CanvasSource(c, { codec: mp4 ? "avc" : "vp9", bitrate }), n = Math.ceil(secs * fps);
-  output.addVideoTrack(src, { frameRate: fps }); await output.start();
-  try { for (let i = 0; i < n; i++) { if (signal.aborted) throw new Error("stopped"); draw(g, i / fps); await src.add(i / fps, 1 / fps); if (i % 15 === 0) await step(i / n, "Making the video…"); } await output.finalize(); } catch (e) { await output.cancel().catch(() => {}); throw e; }
+  output.addVideoTrack(src, { frameRate: fps }); const voice = sound && (mp4 && (await canEncodeAudio("aac")) ? "aac" : (await canEncodeAudio("opus")) ? "opus" : null), snd = voice && new AudioBufferSource({ codec: voice, bitrate: 128e3 }); if (sound && !voice) throw new Error("This browser cannot put sound in a video. Use a new version of Chrome or Edge."); if (snd) output.addAudioTrack(snd); await output.start();
+  const cut = (a, n) => { const len = Math.min(n, sound.length - a), o = new AudioBuffer({ length: len, numberOfChannels: sound.numberOfChannels, sampleRate: sound.sampleRate }); for (let k = 0; k < o.numberOfChannels; k++) o.copyToChannel(sound.getChannelData(k).subarray(a, a + len), k); return o; }, sing = async () => { if (!snd) return; for (let j = 0; j < sound.length; j += sound.sampleRate) { if (signal.aborted) return; await snd.add(cut(j, sound.sampleRate)); } snd.close(); };
+  const show = async () => { for (let i = 0; i < n; i++) { if (signal.aborted) throw new Error("stopped"); draw(g, i / fps); await src.add(i / fps, 1 / fps); if (i % 15 === 0) await step(i / n, "Making the video…"); } src.close(); };
+  try { await Promise.all([show(), sing()]); await output.finalize(); } catch (e) { await output.cancel().catch(() => {}); throw e; }
   return { blob: new Blob([output.target.buffer], { type: mp4 ? "video/mp4" : "video/webm" }), ext: mp4 ? "mp4" : "webm" };
 }

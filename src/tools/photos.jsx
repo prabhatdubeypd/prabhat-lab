@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Download, FolderOpen, ScanFace, Undo2, X } from "lucide-react";
 import { Board, Busy, Drop, Fig, Framer, Num, Order, Pick, Save, Seg, Shot, Slide, Text, Tick, Tint } from "./kit.jsx";
 import { useSaved } from "./data.js";
-import { closeness, heavier } from "./check.js";
+import { closeness, heavier, under } from "./check.js";
 import { faces, known } from "./faces.js";
 import { fits } from "./inbox.js";
 import { place, strip, withDpi } from "./meta.js";
@@ -31,12 +31,6 @@ export function ConvertImage() {
   return <Batch title="Drop your pictures here" stamp={`${q}${side}${type}`} make={(p) => encode(p, type, q / 100, Number(side))} controls={<><Seg label="Change to" value={type} onChange={setType} options={[["image/png", "PNG"], ["image/jpeg", "JPG"], ["image/webp", "WebP"]]} />{type !== "image/png" && <Slide label="Quality" min={30} max={100} value={q} onChange={setQ} show={(v) => `${v}%`} />}<Pick label="Longest side" value={side} onChange={setSide} options={SIDES} /><p className="hush">PNG keeps see-through parts. JPG has none, so they turn white. SVG, GIF, AVIF and BMP can be opened too.</p></>} />;
 }
 
-/** The best looking JPG under a limit: quality first, then fewer pixels. */
-async function under(img, w, h, limit, step) {
-  let k = 1;
-  for (let round = 0; round < 14; round++) { const c = flat(img, w * k, h * k); let a = 0.3, b = 0.95; const low = await toBlob(c, "image/jpeg", a); await step?.(null, "Trying sizes…"); if (low.size <= limit) { let best = low; for (let i = 0; i < 7; i++) { const q = (a + b) / 2, t = await toBlob(c, "image/jpeg", q); if (t.size <= limit) { best = t; a = q; } else b = q; } return { blob: best, w: c.width, h: c.height }; } k *= clamp(Math.sqrt(limit / low.size) * 0.97, 0.4, 0.92); if (w * k < 24) break; }
-  throw new Error("That limit is too small for a picture.");
-}
 // sizes that official notices agree on; every form can still change them
 const FORMS = [["own", "My own numbers"], ["ibps", "Bank exam photo (IBPS): 200 × 230, 20 to 50 KB", 200, 230, 50, 20], ["ibpsign", "Bank exam signature (IBPS): 140 × 60, 10 to 20 KB", 140, 60, 20, 10], ["psk", "Passport Seva photo: 630 × 810, under 250 KB", 630, 810, 250, 0], ["in", "LinkedIn profile: 800 × 800", 800, 800, 2000, 0]];
 export function ExactSize() {

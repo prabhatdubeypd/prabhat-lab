@@ -1,5 +1,5 @@
 // Small checks on finished pictures.
-import { canvas } from "./use.js";
+import { canvas, clamp, flat, toBlob } from "./use.js";
 /** How close a saved picture is to the first one, in dB (PSNR). Looked at half size, so camera grain does not count. Under about 38 people start to see it. */
 export async function closeness(img, blob) {
   const b = await createImageBitmap(blob), W = Math.min(768, b.width) & ~7, H = Math.min(768, b.height) & ~7; if (W < 16 || H < 16) return 99;
@@ -12,4 +12,10 @@ export async function heavier(blob, least) {
   const b = new Uint8Array(await blob.arrayBuffer()); let need = least - b.length; if (need <= 0) return blob; const at = b[2] === 0xff && b[3] === 0xe0 ? 4 + ((b[4] << 8) | b[5]) : 2, add = [];
   while (need > 0) { const n = Math.min(65000, Math.max(8, need)), p = new Uint8Array(n).fill(32); p[0] = 0xff; p[1] = 0xfe; p[2] = (n - 2) >> 8; p[3] = (n - 2) & 255; add.push(p); need -= n; }
   return new Blob([b.subarray(0, at), ...add, b.subarray(at)], { type: "image/jpeg" });
+}
+/** The best looking JPG under a limit: quality first, then fewer pixels. */
+export async function under(img, w, h, limit, step) {
+  let k = 1;
+  for (let round = 0; round < 14; round++) { const c = flat(img, w * k, h * k); let a = 0.3, b = 0.95; const low = await toBlob(c, "image/jpeg", a); await step?.(null, "Trying sizes…"); if (low.size <= limit) { let best = low; for (let i = 0; i < 7; i++) { const q = (a + b) / 2, t = await toBlob(c, "image/jpeg", q); if (t.size <= limit) { best = t; a = q; } else b = q; } return { blob: best, w: c.width, h: c.height }; } k *= clamp(Math.sqrt(limit / low.size) * 0.97, 0.4, 0.92); if (w * k < 24) break; }
+  throw new Error("That limit is too small for a picture.");
 }

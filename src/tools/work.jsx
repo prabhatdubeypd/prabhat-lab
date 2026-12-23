@@ -3,19 +3,13 @@ import { Download, Pause, Play, Plus, Repeat, Trash2, X } from "lucide-react";
 import { Area, Busy, CopyBtn, Drop, Field, Fig, Num, Pick, Print, Seg, Sure, Text, Tick, Tint } from "./kit.jsx";
 import { dayOf, get, nice, plus, put, uid, useSaved } from "./data.js";
 import { CHECKED, GOODS } from "./gstlist.js";
-import { upiLink, upiOk } from "./pay.js";
+import { inWords, upiLink, upiOk } from "./pay.js";
 import { QrMark } from "./qrs.jsx";
 import { asData, clamp, clock, download, money, num, picture, shrink, toBlob, useNow, useTask } from "./use.js";
 
 const EMPTY = [];
 const STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar", "Chandigarh", "Dadra, Nagar Haveli, Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
 
-/** Whole rupees in Indian words. */
-function inWords(n) {
-  const a = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"], b = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-  const two = (x) => (x < 20 ? a[x] : `${b[Math.floor(x / 10)]}${x % 10 ? ` ${a[x % 10]}` : ""}`), up = (x) => { const o = []; if (x >= 1e7) { o.push(up(Math.floor(x / 1e7)), "crore"); x %= 1e7; } if (x >= 1e5) { o.push(two(Math.floor(x / 1e5)), "lakh"); x %= 1e5; } if (x >= 1000) { o.push(two(Math.floor(x / 1000)), "thousand"); x %= 1000; } if (x >= 100) { o.push(a[Math.floor(x / 100)], "hundred"); x %= 100; } if (x) o.push(two(x)); return o.join(" "); };
-  const paise = Math.round(n * 100), r = Math.floor(paise / 100), p = paise % 100, s = `${r ? up(r) : "zero"} rupees${p ? ` and ${two(p)} paise` : ""} only`; return s[0].toUpperCase() + s.slice(1);
-}
 const blankBill = (n = 1) => ({ id: uid(), kind: "Invoice", no: `INV-${String(n).padStart(3, "0")}`, day: dayOf(), due: plus(dayOf(), 15), to: "", toAddress: "", toGst: "", place: "", items: [{ id: uid(), what: "", hsn: "", qty: "1", rate: "", gst: "18" }], off: "", note: "", cur: "₹", tax: true, round: false });
 function sums(x, me) {
   const rows = x.items.map((i) => ({ ...i, net: num(i.qty) * num(i.rate) })), gross = rows.reduce((a, i) => a + i.net, 0), off = clamp(num(x.off), 0, gross), k = gross ? (gross - off) / gross : 1, by = {};
