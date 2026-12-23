@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { createReadStream, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
+import { GUIDES } from "./src/guides.js";
 
 // The Lab's own rules. Previews carry stricter ones of their own (src/core/bundle.js).
 // frame-src 'none' is what stops a previewed page from sending its frame to another site.
@@ -50,11 +51,27 @@ const facts = {
     this.emitFile({ type: "asset", fileName: "facts.json", source: JSON.stringify({ built: new Date().toISOString(), commit: (process.env.GITHUB_SHA || "").slice(0, 7), files: files.length, bytes: files.reduce((n, f) => n + size(f), 0), groups, tools, progress: JSON.parse(readFileSync("progress.json", "utf8")) }) });
   },
 };
+// A page of its own for every tool and guide: the same app, with its own title, words for search engines and a card for WhatsApp.
+const pages = {
+  name: "pages", apply: "build", enforce: "post",
+  generateBundle(_, bundle) {
+    const html = String(Object.values(bundle).find((f) => f.fileName === "index.html").source), home = "https://lab.prabhatdubey.com/", list = readFileSync("src/tools/list.js", "utf8"), str = '"((?:[^"\\\\]|\\\\.)*)"', safe = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    const tools = [...list.matchAll(new RegExp(`^ *t\\(${str}, ${str}, ${str}, ${str}, ${str}`, "gm"))].map((m) => ({ group: m[1], id: m[2], name: m[4], what: m[5] })), urls = [home], swap = (h, re, to) => { if (!re.test(h)) this.error(`pages: ${re} is not in index.html`); return h.replace(re, () => to); };
+    const make = (path, title, what, body) => {
+      const url = home + path; let h = html; urls.push(url);
+      h = swap(h, /<title>[^<]*<\/title>/, `<title>${safe(title)} | Pip Lab</title>`); h = swap(h, /<meta name="description"[^>]*>/, `<meta name="description" content="${safe(what)}" />`); h = swap(h, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${safe(title)}" />`); h = swap(h, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${safe(what)}" />`); h = swap(h, /<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}" />`); h = swap(h, /<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}" />`);
+      this.emitFile({ type: "asset", fileName: `${path}index.html`, source: h.replace("</body>", `<noscript>${body}<p>Pip Lab needs JavaScript, because all the work happens in your own browser.</p></noscript></body>`) });
+    };
+    for (const t of tools) make(`t/${t.id}/`, `${t.name}, free and private`, `${t.what} Free, no account, and your files stay on your device.`, `<h1>${safe(t.name)}</h1><p>${safe(t.what)}</p><ul>${tools.filter((x) => x.group === t.group && x !== t).map((x) => `<li><a href="/t/${x.id}/">${safe(x.name)}</a></li>`).join("")}</ul>`);
+    for (const [id, title, tool, line, steps, note] of GUIDES) { if (!tools.some((t) => t.id === tool)) this.error(`pages: guide ${id} needs a tool that is not there`); make(`how/${id}/`, title, `${line} ${steps.join(" ")}`.slice(0, 300), `<h1>${safe(title)}</h1><p>${safe(line)}</p><ol>${steps.map((s) => `<li>${safe(s)}</li>`).join("")}</ol><p>${safe(note)}</p><p><a href="/t/${tool}/">Open the tool</a></p>`); }
+    this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n` });
+  },
+};
 // The stylesheet comes after the grey shapes, so they are on screen while it loads. The page's code still waits for it.
 const paintFirst = { name: "paint-first", apply: "build", enforce: "post", transformIndexHtml: { order: "post", handler: (h) => { const l = h.match(/ *<link rel="stylesheet"[^>]*>\n?/g) || [], s = h.match(/ *<script type="module"[^>]*><\/script>\n?/g) || []; for (const x of [...l, ...s]) h = h.replace(x, ""); return h.replace("</head>", `${l.map((x) => x.trim().replace('rel="stylesheet"', 'rel="preload" as="style"')).join("")}${s.map((x) => x.trim().replace(/<script type="module"/, '<link rel="modulepreload"').replace(/ src=/, " href=").replace("></script>", ">")).join("")}</head>`).replace("</body>", `${l.map((x) => x.trim()).join("")}${s.map((x) => x.trim()).join("")}</body>`); } } };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), helpers, offline, facts, paintFirst, {
+  plugins: [react(), tailwindcss(), helpers, offline, facts, pages, paintFirst, {
     name: "csp",
     apply: "build",
     transformIndexHtml: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" }],

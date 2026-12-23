@@ -16,6 +16,7 @@
   ["Creator, developer and design tools", "done", "Many quotes, 3 media kits, video list preview, colour scales, mesh gradients, 4 phones, JSON table, regex in words"],
   ["24 new tools", "done", "Mock test, formula sheet, certificates, ID cards, khata, rent receipts, menus, barcodes, greetings, biodata, letters, Hindi typing and more"],
   ["PDF to Word that reads scans", "done", "Real tables, columns, lists, headings, pictures, links, headers and Hindi. Words it is not sure of are marked"],
-  ["Own page and share button for each tool, saved settings, recent files, guides", "next", ""],
+  ["A page and share button for each tool, guides, ready sets, whats new", "done", "Every tool has its own address for Google and WhatsApp, and can be put on another website"],
+  ["Undo, recent files, examples, voice typing, many steps at once", "next", ""],
   ["10 languages", "todo", ""]
 ]

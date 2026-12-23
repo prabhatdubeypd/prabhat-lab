@@ -23,5 +23,5 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method === "POST" && new URL(e.request.url).pathname === new URL(at("share")).pathname) return e.respondWith(shared(e.request).catch(() => Response.redirect(at("./#/open"), 303)));
   const q = e.request, u = new URL(q.url); if (q.method !== "GET" || !q.url.startsWith(self.registration.scope) || q.headers.has("range")) return;
   const p = q.url.slice(self.registration.scope.length).split(/[?#]/)[0];
-  if (q.mode === "navigate" && (p === "" || p === "index.html")) e.respondWith(page(q)); else if (p.startsWith("assets/")) e.respondWith(file(q, FILES)); else if (p.startsWith("helpers/") && !u.search) e.respondWith(file(q, HELP));
+  if (q.mode === "navigate" && (p === "" || p === "index.html")) e.respondWith(page(q)); else if (q.mode === "navigate" && /^(t|how)\//.test(p)) e.respondWith(fetch(q).catch(async () => (await (await caches.open(PAGE)).match(at("./"))) || Response.error())); else if (p.startsWith("assets/")) e.respondWith(file(q, FILES)); else if (p.startsWith("helpers/") && !u.search) e.respondWith(file(q, HELP));
 });

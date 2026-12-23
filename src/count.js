@@ -10,7 +10,7 @@ const ID = "G-79EYYX5E0P", KEY = "lab_may", WHO = "lab_visit", HOME = "https://l
 // Our own database. This key is made to be public: with it one can only add a visit, never read one.
 const OWN = "lab_seen", DOOR = "https://enznuulufmkoivtmfynj.supabase.co/rest/v1/rpc/track_visit", PUBLIC = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuem51dWx1Zm1rb2l2dG1meW5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3ODc4MzMsImV4cCI6MjEwOTM2MzgzM30.Ne4fsUq6lJhobHONMEbMPX6VQSSrFVMUHjZggOaRKR8";
 const here = import.meta.env.PROD && location.hostname === "lab.prabhatdubey.com";
-const PAGES = { "": "Home", tools: "All tools", build: "Website editor", edit: "Editing a project", view: "Shared project", gh: "GitHub project", open: "Open a file", privacy: "Your data" };
+const PAGES = { "": "Home", tools: "All tools", build: "Website editor", edit: "Editing a project", view: "Shared project", gh: "GitHub project", open: "Open a file", privacy: "Your data", how: "Guides", new: "What’s new" };
 const get = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* storage is off: it lasts for this visit */ } };
 // a yes from before our own database was added does not cover it, so those people are asked again
 if (get("lab_count")) { if (get("lab_count") === "no" && !get(KEY)) put(KEY, "no"); put("lab_count", ""); }

@@ -14,13 +14,14 @@ import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
 // Every page is its own small download
 const build = () => import("./Home.jsx");
-const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Inbox = lazy(() => import("./Inbox.jsx")), Privacy = lazy(() => import("./Privacy.jsx")), Studio = lazy(() => import("./Studio.jsx"));
+const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Inbox = lazy(() => import("./Inbox.jsx")), Privacy = lazy(() => import("./Privacy.jsx")), Guides = lazy(() => import("./Guides.jsx")), News = lazy(() => import("./News.jsx")), Studio = lazy(() => import("./Studio.jsx"));
 /** Fetches what the next page needs. It rarely takes longer than the wait below, so most pages open with no skeleton at all. */
 const warm = ([page, id]) => Promise.race([(page === "t" ? Promise.resolve(toolOf(id)?.load()) : page === "build" ? build() : Promise.resolve()).catch(() => {}), new Promise((ok) => setTimeout(ok, 110))]);
 
 /** Shared from WhatsApp or another app. One PDF opens for reading at once; anything else asks what to do. */
 async function fetchShared() { const l = await collect().catch(() => null); if (l?.length === 1 && isPdf(l[0])) { hand(l); location.replace("#/t/read-pdf"); } }
 const read = () => location.hash.replace(/^#\/?/, "").split("/").map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
+const embed = new URLSearchParams(location.search).has("embed"); // inside somebody else's website: only the tool
 const calm = (p) => !["edit", "view", "gh"].includes(p);
 
 export default function App() {
@@ -53,7 +54,7 @@ export default function App() {
   const still = <div className="lab" aria-hidden="true" dangerouslySetInnerHTML={{ __html: boot }} />;
   if (!up) return still;
   const save = (n) => { const x = n || "friend"; try { localStorage.setItem("lab_name", x); } catch { /* storage is off: it lasts for this visit */ } setName(x); };
-  const where = page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" ? "tools" : "home";
-  if (where === "home" && !name) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Ask /></div></Suspense>;
-  return <div className="lab" data-page={page === "t" ? "tool" : undefined}><Bar page={where} name={name} onName={save} />{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "privacy" ? <Suspense fallback={null}><Privacy /></Suspense> : page === "open" ? <Suspense fallback={null}><Inbox /></Suspense> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}<Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list", open: "Open a file", privacy: "Your data" }[page] || "Home"} /><Ask /><Done key={page === "t" ? id : page} id={page === "t" ? id : ""} /></div>;
+  const where = page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" || page === "how" || page === "new" ? "tools" : "home";
+  if (where === "home" && !name && !embed) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Ask /></div></Suspense>;
+  return <div className="lab" data-page={page === "t" ? "tool" : undefined}>{embed ? <a className="by-pip" href={`${location.origin}/${location.hash}`} target="_blank" rel="noopener noreferrer">Pip Lab</a> : <Bar page={where} name={name} onName={save} />}{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "privacy" ? <Suspense fallback={null}><Privacy /></Suspense> : page === "how" ? <Suspense fallback={null}><Guides id={id} /></Suspense> : page === "new" ? <Suspense fallback={null}><News /></Suspense> : page === "open" ? <Suspense fallback={null}><Inbox /></Suspense> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}{!embed && <><Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list", open: "Open a file", privacy: "Your data", how: "Guides", new: "What’s new" }[page] || "Home"} /><Ask /></>}<Done key={page === "t" ? id : page} id={page === "t" ? id : ""} /></div>;
 }

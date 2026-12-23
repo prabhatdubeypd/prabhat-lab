@@ -5,7 +5,8 @@ import { answer, greeting, today } from "./tools/ask.js";
 import { dayOf, nice, plus, uid, useSaved } from "./tools/data.js";
 import { GROUPS, TOOLS, findTools, toolOf } from "./tools/list.js";
 import { useNow } from "./tools/use.js";
-const MANY = `${Math.floor(TOOLS.length / 25) * 25}+`;
+import { SETS } from "./sets.js";
+const MANY = "75+"; // chosen by the owner, and still true
 
 // Pip is drawn in 3D: it comes after the page can be used
 const PipFigure = lazy(() => import("./Pip.jsx").then((m) => ({ default: m.PipFigure })));
@@ -79,7 +80,7 @@ function Active({ now }) {
 
 export function Directory({ full }) {
   const [q, setQ] = useState(""), [group, setGroup] = useSaved("group", ""), [stars, setStars] = useSaved("stars", EMPTY);
-  const list = useMemo(() => { const l = findTools(q, q.trim() || group === "stars" ? "" : group); return group === "stars" && !q.trim() ? l.filter((t) => stars.includes(t.id)) : l; }, [q, group, stars]);
+  const list = useMemo(() => { const l = findTools(q, q.trim() || group === "stars" || group.startsWith("set-") ? "" : group), set = !q.trim() && SETS.find((s) => `set-${s[0]}` === group); if (set) return set[2].map(toolOf).filter(Boolean); return group === "stars" && !q.trim() ? l.filter((t) => stars.includes(t.id)) : l; }, [q, group, stars]);
   const flip = (id) => setStars((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   const tabs = [["", "All"], ...(stars.length || group === "stars" ? [["stars", "Favourites"]] : []), ...GROUPS];
   const sections = !q.trim() && !group ? GROUPS.map(([g, n]) => [n, list.filter((t) => t.group === g)]) : [["", list]];
@@ -87,6 +88,7 @@ export function Directory({ full }) {
     <p className="lead">Your files are never uploaded, and what you save stays on your own device.</p>
     <div className="seek"><Search size={19} aria-hidden="true" /><input aria-label="Search the tools" placeholder="Search: pdf, resume, gst, reels…" value={q} spellCheck="false" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && list[0]) location.hash = `#/t/${list[0].id}`; }} /></div>
     <div className="tabs2" role="group" aria-label="Show tools for">{tabs.map(([v, n]) => <button type="button" key={v} aria-pressed={!q.trim() && group === v} onClick={() => { setQ(""); setGroup(v); }}>{n}</button>)}</div>
+    <div className="tabs2 is-sets" role="group" aria-label="Tools for one job"><span>For</span>{SETS.map(([v, n]) => <button type="button" key={v} aria-pressed={!q.trim() && group === `set-${v}`} onClick={() => { setQ(""); setGroup((g) => (g === `set-${v}` ? "" : `set-${v}`)); }}>{n}</button>)}</div>
     {sections.map(([n, l]) => l.length > 0 && <div key={n || "all"} className="grp">{n && <h3>{n}</h3>}<ul className="cards">{l.map((t) => <li key={t.id}><a href={`#/t/${t.id}`} onPointerEnter={() => t.load().catch(() => {})} onFocus={() => t.load().catch(() => {})}><span className="ic"><t.Icon size={20} /></span><b>{t.name}</b><span className="w">{t.what}</span></a><button type="button" className="star" aria-pressed={stars.includes(t.id)} aria-label={`${stars.includes(t.id) ? "Remove" : "Add"} ${t.name} ${stars.includes(t.id) ? "from" : "to"} favourites`} onClick={() => flip(t.id)}><Star size={16} /></button></li>)}</ul></div>)}
     {!list.length && <p className="none">{group === "stars" && !q.trim() ? "No favourites yet. Press the star on a tool." : `Nothing matches “${q}”. Try one word, like “pdf” or “photo”.`}</p>}</section>;
 }

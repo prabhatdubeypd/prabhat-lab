@@ -1,0 +1,7 @@
+/** What was added, newest first. */
+export const NEWS = [
+  ["2026-12-24", [["PDF to Word", "Tables, lists and pictures stay. Scans and Hindi are read too.", "pdf-to-word"], ["A page for every tool", "Share one tool with a friend, or put it on your own website.", ""], ["24 new tools", "Mock tests, certificates, khata, rent receipts, biodata, Hindi typing and more.", ""], ["Video editor", "Clips, music, words and automatic subtitles.", "video-editor"], ["Better resume and invoice", "Match a job advert, make a cover letter, repeat invoices.", "resume"], ["Notes and to-do", "Folders, a PIN, and “rent tomorrow 5 pm”.", "todo"], ["Photo editor", "Templates, one part at a time, and one look for many photos.", "edit-photo"]]],
+  ["2026-12-23", [["Document scanner", "Finds the edges, takes away shadows, many pages in one PDF.", "scanner"], ["Background remover", "Up to 20 photos at once, with a fine brush for hair.", "background"], ["Teleprompter", "Records you while you read, without the words in the video.", "teleprompter"], ["Sign PDF", "Saved signatures, initials, stamps and forms.", "sign-pdf"], ["Compress PDF", "Type the size you need and see it before you save.", "compress-pdf"], ["Faster", "Pages open sooner, also on slow internet and small phones.", ""]]],
+];
+/** Ideas people can ask for by mail. */
+export const IDEAS = ["PDF to PowerPoint", "PDF table to Excel", "An Android app", "Read handwriting", "Shared shopping list", "Voice notes to text", "Family budget", "More languages"];
