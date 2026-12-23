@@ -5,6 +5,7 @@ import { download, say } from "./tools/use.js";
 import { findTools, TOOLS } from "./tools/list.js";
 import { Sure } from "./tools/kit.jsx";
 import { useDark } from "./dark.js";
+import Install from "./Install.jsx";
 import { MAIL, mail } from "./help.js";
 
 export function Sheet({ label, close, children, className = "" }) {
@@ -34,6 +35,7 @@ export function YourData({ close, name, onName }) {
       <Sure ask="Delete all saved tool data" onYes={async () => { await wipe(); setNote("Everything saved in the tools is gone."); }}>Delete it all</Sure></div>
     <input ref={file} hidden type="file" accept=".json,application/json" onChange={async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const n = await restore(f); onName(localStorage.getItem("lab_name") || name); setNote(`Brought back ${n} saved ${n === 1 ? "list" : "lists"}.`); } catch (x) { setNote(say(x)); } }} />
     {note && <p role="status" className="ok">{note}</p>}
+    <Install />
     <p>Need help? Write to <a className="as-link" href={mail("Hello from Pip Lab")}>{MAIL}</a></p>
   </Sheet>;
 }
@@ -47,7 +49,7 @@ export default function Bar({ page, name, onName }) {
   return <>
     <header className="nav"><a className="logo" href="#/" aria-label="Pip Lab, home"><i aria-hidden="true" />Pip Lab</a>
       <nav aria-label="Main"><a href="#/" aria-current={page === "home" ? "page" : undefined}>Home</a><a href="#/tools" aria-current={page === "tools" ? "page" : undefined}>Tools</a><a href="#/build" aria-current={page === "build" ? "page" : undefined}>Code</a></nav>
-      <span className="grow" /><a className="by" href="https://prabhatdubey.com">By Prabhat Dubey</a>
+      <span className="grow" /><a className="by" href="https://www.instagram.com/prabhatcreatives/" target="_blank" rel="noopener noreferrer" title="Prabhatcreatives on Instagram">By Prabhatcreatives</a>
       <button type="button" className="ib round" aria-label="Find a tool" title="Find a tool (Ctrl K)" onClick={() => setOpen("find")}><Search size={18} /></button>
       <button type="button" className="ib round" aria-label={dark ? "Light colours" : "Dark colours"} onClick={() => setDark(!dark)}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
       <button type="button" className="ib round" aria-label="You and your data" onClick={() => setOpen("data")}><Settings2 size={18} /></button></header>

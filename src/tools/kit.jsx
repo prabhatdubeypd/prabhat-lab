@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Copy, Download, FolderOpen, Share2, X } from "lucide-react";
+import { claim, fits } from "./inbox.js";
 import { canShare, download, size, toBlob, useUrl } from "./use.js";
 
 /** Takes files by button, by dropping them anywhere on it, or by pasting. */
@@ -7,12 +8,13 @@ export function Drop({ onFiles, accept = "image/*", many, title, hint, small, ca
   const input = useRef(null), cam = useRef(null), [over, setOver] = useState(false), [bad, setBad] = useState("");
   const latest = useRef(null);
   const take = (list) => {
-    const kinds = accept.split(",").map((a) => a.trim());
-    const ok = [...list].filter((f) => kinds.some((k) => (k.startsWith(".") ? f.name.toLowerCase().endsWith(k) : k.endsWith("/*") ? f.type.startsWith(k.slice(0, -1)) || (k === "image/*" && /\.(heic|heif)$/i.test(f.name)) : f.type === k)));
+    const ok = [...list].filter((f) => fits(accept, f));
     setBad(!ok.length && list.length ? "That kind of file does not work here." : "");
     if (ok.length) onFiles(many ? ok : ok.slice(0, 1));
   };
   useEffect(() => { latest.current = take; });
+  // a file that was sent to this tool from another app or tool
+  useEffect(() => { const l = claim((f) => fits(accept, f)); if (l.length) latest.current(l); }, [accept]);
   useEffect(() => {
     const paste = (e) => { const l = e.clipboardData?.files; if (l?.length) { e.preventDefault(); latest.current(l); } };
     addEventListener("paste", paste); return () => removeEventListener("paste", paste);

@@ -31,7 +31,7 @@ export default function View({ from }) {
   if (!running) return (
     <div className="view"><div className="gate">
       <h1>{got.name}</h1>
-      <p>Someone shared this project with you. It was not made or checked by Prabhat Dubey. {repo && `The code is from github.com/${repo}.`}</p>
+      <p>Someone shared this project with you. It was not made or checked by Pip Lab. {repo && `The code is from github.com/${repo}.`}</p>
       <p className="quiet">It runs in a locked frame that cannot use the internet. Do not type passwords or personal details into it.</p>
       <div className="row"><button className="btn go" onClick={() => setRunning(true)}><Play size={16} />Run it</button><button className="btn" onClick={remix}><Pencil size={15} />Open a copy in the editor</button><a className="btn" href="#/"><X size={15} />Close</a></div>
     </div></div>

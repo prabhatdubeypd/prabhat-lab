@@ -9,9 +9,9 @@ const root = new URL("helpers/pdf/", document.baseURI).href;
 export { PDFDocument, degrees };
 
 /** Opens a PDF for looking at and keeps its bytes for changing it. */
-export async function openPdf(file) {
+export async function openPdf(file, password) {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const task = pdfjs.getDocument({ data: bytes.slice(), cMapUrl: `${root}cmaps/`, standardFontDataUrl: `${root}fonts/`, wasmUrl: `${root}wasm/`, iccUrl: `${root}iccs/`, isEvalSupported: false });
+  const task = pdfjs.getDocument({ data: bytes.slice(), password, cMapUrl: `${root}cmaps/`, standardFontDataUrl: `${root}fonts/`, wasmUrl: `${root}wasm/`, iccUrl: `${root}iccs/`, isEvalSupported: false });
   const doc = await task.promise;
   return { doc, bytes, n: doc.numPages, name: base(file.name), size: file.size, id: crypto.randomUUID(), close: () => task.destroy() };
 }
@@ -27,6 +27,20 @@ export async function drawPage(doc, n, width, { turn = 0, scale, signal } = {}) 
   signal?.addEventListener("abort", stop);
   try { await job.promise; } finally { signal?.removeEventListener("abort", stop); page.cleanup(); }
   return { canvas: c, view: one };
+}
+/** Lays the page's own words and links over its picture, so they can be selected and pressed. */
+export async function words(doc, n, width, layer, go) {
+  const page = await doc.getPage(n), v = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
+  layer.style.setProperty("--total-scale-factor", v.scale);
+  await new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: layer, viewport: v }).render();
+  for (const a of await page.getAnnotations()) {
+    if (a.subtype !== "Link" || (!a.dest && !/^(https?|mailto|tel):/i.test(a.url || ""))) continue;
+    const [x1, y1] = v.convertToViewportPoint(a.rect[0], a.rect[1]), [x2, y2] = v.convertToViewportPoint(a.rect[2], a.rect[3]), l = document.createElement("a");
+    l.className = "go-to"; l.style.cssText = `left:${Math.min(x1, x2)}px;top:${Math.min(y1, y2)}px;width:${Math.abs(x2 - x1)}px;height:${Math.abs(y2 - y1)}px`;
+    if (a.url) { l.href = a.url; l.target = "_blank"; l.rel = "noopener noreferrer"; l.title = a.url.slice(0, 200); l.ariaLabel = a.url.slice(0, 200); }
+    else { l.href = location.hash || "#"; l.ariaLabel = "Go to that place in the PDF"; l.onclick = async (e) => { e.preventDefault(); const d = typeof a.dest === "string" ? await doc.getDestination(a.dest) : a.dest; if (d) go((typeof d[0] === "number" ? d[0] : await doc.getPageIndex(d[0])) + 1); }; }
+    layer.parentElement?.append(l);
+  }
 }
 /** Puts something on a page where it is seen, whatever way the page is turned. x, y: top left, in points as shown. */
 export function spot(view, x, y, h) {

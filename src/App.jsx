@@ -4,13 +4,14 @@ import Bar from "./Bar.jsx";
 import Desk, { Directory } from "./Desk.jsx";
 import Tool from "./Tool.jsx";
 import { ready } from "./tools/data.js";
+import { collect } from "./tools/inbox.js";
 import { toolOf } from "./tools/list.js";
 import Help from "./Help.jsx";
 import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
 // Every page is its own small download
 const build = () => import("./Home.jsx");
-const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Studio = lazy(() => import("./Studio.jsx"));
+const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Inbox = lazy(() => import("./Inbox.jsx")), Privacy = lazy(() => import("./Privacy.jsx")), Studio = lazy(() => import("./Studio.jsx"));
 /** Fetches what the next page needs. It rarely takes longer than the wait below, so most pages open with no skeleton at all. */
 const warm = ([page, id]) => Promise.race([(page === "t" ? Promise.resolve(toolOf(id)?.load()) : page === "build" ? build() : Promise.resolve()).catch(() => {}), new Promise((ok) => setTimeout(ok, 110))]);
 
@@ -24,13 +25,13 @@ export default function App() {
   useEffect(() => {
     let was = read()[0], turn = 0;
     const go = async () => {
-      const mine = ++turn; await warm(read()); if (mine !== turn) return;
+      const mine = ++turn; await warm(read()); if (read()[0] === "open") await collect().catch(() => {}); if (mine !== turn) return;
       const next = read(), soft = calm(was) && calm(next[0]) && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
       was = next[0];
       if (soft) { const v = document.startViewTransition(() => flushSync(() => set(next))); v.ready.catch(() => {}); v.finished.catch(() => {}); } else set(next); // a quick second tap skips the first animation
     };
     addEventListener("hashchange", go);
-    ready.then(() => setUp(true));
+    ready.then(() => setUp(true)); if (read()[0] === "open") collect().catch(() => {});
     return () => removeEventListener("hashchange", go);
   }, []);
   if (page === "edit" && id) return <Suspense fallback={<StudioSkel />}><Studio key={id} id={id} /></Suspense>;
@@ -39,7 +40,7 @@ export default function App() {
   const still = <div className="lab" aria-hidden="true" dangerouslySetInnerHTML={{ __html: boot }} />;
   if (!up) return still;
   const save = (n) => { const x = n || "friend"; try { localStorage.setItem("lab_name", x); } catch { /* storage is off: it lasts for this visit */ } setName(x); };
-  const where = page === "build" ? "build" : page === "tools" || page === "t" ? "tools" : "home";
+  const where = page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" ? "tools" : "home";
   if (where === "home" && !name) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /></div></Suspense>;
-  return <div className="lab"><Bar page={where} name={name} onName={save} />{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}<Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list" }[page] || "Home"} /></div>;
+  return <div className="lab"><Bar page={where} name={name} onName={save} />{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "privacy" ? <Suspense fallback={null}><Privacy /></Suspense> : page === "open" ? <Suspense fallback={null}><Inbox /></Suspense> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}<Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list", open: "Open a file", privacy: "Your data" }[page] || "Home"} /></div>;
 }

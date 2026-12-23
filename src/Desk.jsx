@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, CalendarDays, Check, Clock, Plus, Search, Send, Star } from "lucide-react";
+import Install from "./Install.jsx";
 import { answer, greeting, today } from "./tools/ask.js";
 import { dayOf, nice, plus, uid, useSaved } from "./tools/data.js";
 import { GROUPS, TOOLS, findTools, toolOf } from "./tools/list.js";
@@ -82,7 +83,7 @@ export function Directory({ full }) {
   const tabs = [["", "All"], ...(stars.length || group === "stars" ? [["stars", "Favourites"]] : []), ...GROUPS];
   const sections = !q.trim() && !group ? GROUPS.map(([g, n]) => [n, list.filter((t) => t.group === g)]) : [["", list]];
   return <section className={`dir ${full ? "is-full" : ""}`}>{full ? <h1>{TOOLS.length} free tools</h1> : <h2 className="big">{TOOLS.length} free tools</h2>}
-    <p className="lead">They all run on your device. Your files are never uploaded.</p>
+    <p className="lead">We do not take your data. Your files are never uploaded, and what you save stays on your own device.</p>
     <div className="seek"><Search size={19} aria-hidden="true" /><input aria-label="Search the tools" placeholder="Search: pdf, resume, gst, reels…" value={q} spellCheck="false" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && list[0]) location.hash = `#/t/${list[0].id}`; }} /></div>
     <div className="tabs2" role="group" aria-label="Show tools for">{tabs.map(([v, n]) => <button type="button" key={v} aria-pressed={!q.trim() && group === v} onClick={() => { setQ(""); setGroup(v); }}>{n}</button>)}</div>
     {sections.map(([n, l]) => l.length > 0 && <div key={n || "all"} className="grp">{n && <h3>{n}</h3>}<ul className="cards">{l.map((t) => <li key={t.id}><a href={`#/t/${t.id}`} onPointerEnter={() => t.load().catch(() => {})} onFocus={() => t.load().catch(() => {})}><span className="ic"><t.Icon size={20} /></span><b>{t.name}</b><span className="w">{t.what}</span></a><button type="button" className="star" aria-pressed={stars.includes(t.id)} aria-label={`${stars.includes(t.id) ? "Remove" : "Add"} ${t.name} ${stars.includes(t.id) ? "from" : "to"} favourites`} onClick={() => flip(t.id)}><Star size={16} /></button></li>)}</ul></div>)}
@@ -91,11 +92,12 @@ export function Directory({ full }) {
 
 export default function Desk({ name, onName }) {
   const ms = useNow(20000), now = new Date(ms), day = dayOf(now);
-  useEffect(() => { document.title = "Pip Lab by Prabhat Dubey"; }, []);
+  useEffect(() => { document.title = "Pip Lab"; }, []);
   // names first: the date tile reads "Tue, January"
   return <main className="desk"><div className="bento"><Hello now={now} name={name} onName={onName} /><Week now={now} /><Road now={now} />
     <section className="c date"><b>{Number(day.slice(8))}</b><span><i>{nice(day, { weekday: "long" })},</i> {nice(day, { month: "long" })}</span><time>{now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</time></section>
     <Focus now={now} /><Active now={now} />
     <a className="c code" href="#/build"><Suspense fallback={<span className="pip is-coming" />}><PipFigure className="in-tile" /></Suspense><span className="arrow"><ArrowUpRight size={18} /></span><b>Build a<br /><strong>website</strong><br />here</b></a></div>
+    <Install strip />
     <Directory /></main>;
 }

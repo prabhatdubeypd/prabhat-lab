@@ -49,6 +49,6 @@ export default function Welcome({ onName }) {
   return <main ref={root} className="pp hi" data-asleep={asleep}><h1 className="pp-title">Hi, I’m Pip.</h1><Stage canvas={canvas} />
     <form onSubmit={(e) => { e.preventDefault(); onName(name.trim().slice(0, 40) || "friend"); }}><label htmlFor="who">What should I call you?</label>
       <div className="hi-line"><input id="who" autoFocus autoComplete="given-name" maxLength={40} placeholder="Your name" value={name} onChange={type} /><button className="go" aria-label="Go in"><Send size={20} /></button></div>
-      <p aria-live="polite">{asleep ? "Shh. Pip is napping. Move to wake it." : <>No account. Your name stays in this browser. <button type="button" className="as-link" onClick={() => onName("friend")}>Skip</button></>}</p></form>
+      <p aria-live="polite">{asleep ? "Shh. Pip is napping. Move to wake it." : <>No account, and we do not take your data. Your name stays on this device. <button type="button" className="as-link" onClick={() => onName("friend")}>Skip</button></>}</p></form>
     <div className="pp-ui" role="group" aria-label="Make your own Pip"><Row label="Shape" items={SHAPES} value={saved.shape} set={set("shape")} /><Row label="Eyes" items={EYES} value={saved.eyes} set={set("eyes")} /><Row label="Finish" items={FINISHES} value={saved.finish} set={set("finish")} /><Row label="Colour" items={COLOURS} value={saved.colour} set={set("colour")} /></div></main>;
 }

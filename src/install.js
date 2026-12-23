@@ -1,0 +1,19 @@
+import { useSyncExternalStore } from "react";
+import { hand, isPdf, receive } from "./tools/inbox.js";
+
+let ask = null; const subs = new Set(), tell = () => subs.forEach((f) => f());
+export const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const now = () => (installed() ? "" : ask ? "ask" : apple ? "apple" : "");
+/** "ask": this browser can install it now. "apple": the person has to do it in the Share menu. "": installed, or not possible. */
+export const useInstall = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, now);
+export async function install() { const e = ask; if (!e) return; ask = null; await e.prompt(); await e.userChoice; tell(); }
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; tell(); });
+addEventListener("appinstalled", () => { ask = null; tell(); navigator.serviceWorker?.ready.then((r) => r.active?.postMessage("reader")); });
+
+// "Open with Pip Lab" on a computer
+window.launchQueue?.setConsumer(async (p) => {
+  if (!p.files?.length) return;
+  const l = await Promise.all(p.files.map((h) => h.getFile())); receive(l); hand(l);
+  location.hash = l.length === 1 && isPdf(l[0]) ? "#/t/read-pdf" : "#/open";
+});
