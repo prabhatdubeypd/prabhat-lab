@@ -74,7 +74,7 @@ button:disabled { opacity: .55; cursor: default; }
 .studio.has-side { grid-template: "head head head head" auto "note note note note" auto "rail side work view" minmax(0, 1fr) / 48px 230px minmax(0, 1fr) minmax(0, .92fr); }
 .bar { display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 4px 10px; border-bottom: 1px solid var(--line); min-width: 0; }
 .bar h2 { font-weight: 650; }
-.bar select { max-width: 45%; min-height: 30px; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); padding: 0 6px; }
+.bar select { max-width: 45%; min-width: 0; flex: 0 1 auto; text-overflow: ellipsis; min-height: 30px; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); padding: 0 6px; }
 .head { grid-area: head; min-height: 50px; background: var(--paper); }
 .head .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 40px; display: block; }
 .banner { grid-area: note; margin: 0; max-width: none; display: flex; align-items: center; justify-content: space-between; }
