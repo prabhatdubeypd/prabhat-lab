@@ -33,7 +33,7 @@ const offline = {
     // everything the pages can reach, except through the code editor
     const seen = new Set(), later = [], walk = (n) => { const f = bundle[n]; if (!f || seen.has(n) || /\/Code-/.test(n)) return; seen.add(n); if (f.type === "chunk") { later.push(n, ...(f.viteMetadata?.importedCss || [])); [...f.imports, ...f.dynamicImports].forEach(walk); } }; walk(entry.fileName);
     later.push(...files.map((f) => f.fileName).filter((n) => /(pdf|cut)\.worker|\/(jetbrains-mono|fraunces|kalam|caveat)-(latin|devanagari)-(?!ext).*\.woff2$/.test(n)));
-    const code = readFileSync("src/sw.js", "utf8"), sum = (l) => createHash("sha256").update(l.join()).digest("hex").slice(0, 10);
+    const code = readFileSync("src/sw.js", "utf8").replace(/^\/\* global.*\r?\n/, ""), sum = (l) => createHash("sha256").update(l.join()).digest("hex").slice(0, 10);
     this.emitFile({ type: "asset", fileName: "sw.js", source: code.replace("__NOW__", JSON.stringify(["./", ...now])).replace("__LATER__", JSON.stringify([...new Set(later)].filter((n) => !now.includes(n) && !/\/Code-/.test(n)))).replace("__ALL__", JSON.stringify(files.map((f) => f.fileName).filter((n) => n.startsWith("assets/")))).replace("__HELP__", sum(Object.values(HELPERS).map((f) => f + readFileSync(f).length))).replace("__BUILD__", sum([String(html?.source), ...files.map((f) => f.fileName)])) });
   },
 };
