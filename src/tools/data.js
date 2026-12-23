@@ -83,4 +83,4 @@ export async function restore(file) {
   if (typeof got.name === "string" && got.name) localStorage.setItem("lab_name", got.name.slice(0, 40));
   await flush(); return n;
 }
-export async function wipe() { for (const k of [...mem.keys()]) put(k, undefined); await flush(); }
+export async function wipe() { await import("./projects.js").then((m) => m.forgetAll()).catch(() => {}); for (const k of [...mem.keys()]) put(k, undefined); await flush(); }

@@ -12,7 +12,8 @@ export function place(w, h, d, width) {
   return { m, W: Math.max(1, Math.round(width)), H: Math.max(1, Math.round(rh * c.h * s)) };
 }
 export const natural = (w, h, d) => (d.turn % 2 ? h : w) * d.crop.w;
-export function lay(img, d, width) { const { m, W, H } = place(img.width, img.height, d, width), c = canvas(W, H), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.setTransform(m); g.drawImage(img, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); return c; }
+/** w, h: the photo's size, when what is laid is a smaller mask of it. */
+export function lay(img, d, width, w = img.width, h = img.height) { const { m, W, H } = place(w, h, d, width), c = canvas(W, H), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.setTransform(m); g.drawImage(img, 0, 0, w, h); g.setTransform(1, 0, 0, 1, 0, 0); return c; }
 
 export function colour(c, a) {
   const v = (k) => (a[k] || 0) / 100, W = c.width, H = c.height; if (!Object.values(a).some((x) => (Array.isArray(x) ? x.some(Boolean) : x))) return c;
@@ -21,6 +22,41 @@ export function colour(c, a) {
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { let r = T[0][D[i]], e = T[1][D[i + 1]], b = T[2][D[i + 2]]; const l = r * 0.2126 + e * 0.7152 + b * 0.0722; r = l + (r - l) * sat; e = l + (e - l) * sat; b = l + (b - l) * sat; if (lo || hi) { const q = Math.max(0, Math.min(1, l / 255)), p = 1 - q; r += (lo?.[0] || 0) * p + (hi?.[0] || 0) * q; e += (lo?.[1] || 0) * p + (hi?.[1] || 0) * q; b += (lo?.[2] || 0) * p + (hi?.[2] || 0) * q; } if (dark) { const u = ((x - W / 2) ** 2 + (y - H / 2) ** 2) / R2, k = 1 - dark * 0.85 * u * u ** 0.4; r *= k; e *= k; b *= k; } if (grain) { seed = (seed * 16807) % 2147483647; const n = (seed / 2147483647 - 0.5) * grain; r += n; e += n; b += n; } D[i] = r; D[i + 1] = e; D[i + 2] = b; }
   if (v("sharp") > 0) { const S = new Uint8ClampedArray(D), k = v("sharp") * 0.9, w4 = W * 4; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = (y * W + x) * 4; for (let q = i; q < i + 3; q++) D[q] = S[q] + k * (S[q] * 4 - S[q - 4] - S[q + 4] - S[q - w4] - S[q + w4]) * 0.5; } }
   g.putImageData(im, 0, 0); return out;
+}
+/* ---- one part, the background, and skin ---- */
+const CAN_BLUR = "filter" in CanvasRenderingContext2D.prototype;
+/** A blur that also works where the browser has none of its own (iPhone). */
+export function soften(c, r) {
+  const out = canvas(c.width, c.height), g = out.getContext("2d", { willReadFrequently: true }); if (r < 0.4) { g.drawImage(c, 0, 0); return out; }
+  if (CAN_BLUR) { g.filter = `blur(${r}px)`; g.drawImage(c, 0, 0); return out; }
+  let a = c; for (let k = Math.max(1, r * 0.9); k > 1; k /= 2) { const s = canvas(a.width / Math.min(2, k), a.height / Math.min(2, k)), q = s.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(a, 0, 0, s.width, s.height); a = s; } g.imageSmoothingQuality = "high"; g.drawImage(a, 0, 0, out.width, out.height); return out;
+}
+/** Evens out skin. Edges, eyes, hair and lips differ too much from what is around them, so they stay sharp. */
+function smooth(c, amount, mask) {
+  const W = c.width, H = c.height, b = soften(c, Math.max(1.2, Math.min(W, H) * 0.0075)).getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, out = canvas(W, H), g = out.getContext("2d", { willReadFrequently: true }); g.drawImage(c, 0, 0); const im = g.getImageData(0, 0, W, H), D = im.data, M = mask?.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, k = amount / 100;
+  for (let i = 0; i < D.length; i += 4) {
+    const r = b[i], e = b[i + 1], u = b[i + 2], y = 0.299 * r + 0.587 * e + 0.114 * u, cb = 128 + (u - y) * 0.564, cr = 128 + (r - y) * 0.713, s = Math.max(0, 1 - Math.max(0, Math.abs(cr - 152) - 13) / 7) * Math.max(0, 1 - Math.max(0, Math.abs(cb - 106) - 17) / 8) * Math.min(1, Math.max(0, (y - 38) / 25)); if (s <= 0) continue;
+    const far = Math.abs(D[i] - r) + Math.abs(D[i + 1] - e) + Math.abs(D[i + 2] - u), t = k * s * Math.max(0, 1 - Math.max(0, far - 34) / 44) * (M ? M[i + 3] / 255 : 1); D[i] += (r - D[i]) * t; D[i + 1] += (e - D[i + 1]) * t; D[i + 2] += (u - D[i + 2]) * t;
+  }
+  g.putImageData(im, 0, 0); return out;
+}
+/** Where one part is, on a picture this wide. Strokes are kept in the photo's own space, so a new crop does not move them. */
+export function partMask(p, d, geo, width) {
+  const iw = d.img.width, ih = d.img.height, { m, W, H } = place(iw, ih, geo, width), c = canvas(W, H), g = c.getContext("2d");
+  if (p.kind !== "paint" && d.mask) { if (p.kind === "back") { g.fillRect(0, 0, W, H); g.globalCompositeOperation = "destination-out"; } g.drawImage(lay(d.mask, geo, width, iw, ih), 0, 0); }
+  g.setTransform(m); g.lineCap = g.lineJoin = "round"; for (const s of p.strokes) { g.globalCompositeOperation = s.out ? "destination-out" : "source-over"; g.lineWidth = s.size * iw; g.beginPath(); s.pts.forEach(([x, y], i) => (i ? g.lineTo(x * iw, y * ih) : (g.moveTo(x * iw, y * ih), g.lineTo(x * iw + 0.01, y * ih)))); g.stroke(); }
+  return p.strokes.length ? soften(c, W * 0.006) : c;
+}
+/** Skin, parts and the background, before the light and the filter of the whole photo. */
+export function retouch(c, d, geo) {
+  const on = d.parts.filter((p) => p.blur || Object.values(p.adj).some(Boolean)); if (!d.skin && !d.behind && !on.length) return c; const W = c.width, H = c.height, who = d.mask ? lay(d.mask, geo, W, d.img.width, d.img.height) : null; let now = c;
+  const put = (layer, mask) => { const g = layer.getContext("2d"); g.globalCompositeOperation = "destination-in"; g.drawImage(mask, 0, 0); g.globalCompositeOperation = "source-over"; const o = canvas(W, H), q = o.getContext("2d", { willReadFrequently: true }); q.drawImage(now, 0, 0); q.drawImage(layer, 0, 0); now = o; }, copy = (x) => { const o = canvas(W, H); o.getContext("2d", { willReadFrequently: true }).drawImage(x, 0, 0); return o; };
+  if (d.skin) now = smooth(now, d.skin, who);
+  for (const p of on) { let l = colour(now, p.adj); if (p.blur) l = soften(l, (p.blur / 100) * W * 0.03); put(l === now ? copy(l) : l, partMask(p, d, geo, W)); }
+  if (d.behind && who) { // the subject is taken out first, so its colour does not glow around it
+    const r = (d.behind / 100) * Math.max(W, H) * 0.028, hole = copy(now), h = hole.getContext("2d"); h.globalCompositeOperation = "destination-out"; for (let i = 0; i < 8; i++) h.drawImage(who, Math.cos((i / 8) * 6.283) * W * 0.004, Math.sin((i / 8) * 6.283) * W * 0.004); const b = soften(now, r), q = b.getContext("2d"), s = soften(hole, r); q.filter = "none"; for (let i = 0; i < 4; i++) q.drawImage(s, 0, 0); q.globalCompositeOperation = "source-over"; const top = copy(now), t = top.getContext("2d"); t.globalCompositeOperation = "destination-in"; t.drawImage(who, 0, 0); q.drawImage(top, 0, 0); now = b;
+  }
+  return now;
 }
 /** Good light and contrast, read from the photo itself. */
 export function auto(c) {
@@ -37,7 +73,7 @@ function shape(g, o, W, paint = true) {
   if (o.type === "text") { g.font = (FONTS[o.font] || FONTS.bold)[1].replace("{}", s); const rows = (o.text || " ").split("\n"), w = Math.max(...rows.map((r) => g.measureText(r).width)), h = rows.length * s * 1.16; if (paint) { const pad = s * 0.28; if (o.back === "box") { g.fillStyle = o.color2; g.beginPath(); g.roundRect(-w / 2 - pad, -h / 2 - pad * 0.45, w + pad * 2, h + pad * 0.9, s * 0.24); g.fill(); } g.textBaseline = "middle"; g.textAlign = "center"; g.lineJoin = "round"; if (o.back === "shadow") { g.shadowColor = "#000b"; g.shadowBlur = s * 0.22; g.shadowOffsetY = s * 0.05; } rows.forEach((r, i) => { const y = (i - (rows.length - 1) / 2) * s * 1.16; if (o.back === "line") { g.strokeStyle = o.color2; g.lineWidth = s * 0.17; g.strokeText(r, 0, y); } g.fillStyle = o.color; g.fillText(r, 0, y); }); } return [w, h]; }
   if (o.type === "emoji") { if (paint) { g.font = `${s}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000"; g.fillText(o.text, 0, s * 0.05); } return [s * 1.15, s * 1.15]; }
   if (o.type === "pic") { const h = (s * o.img.height) / o.img.width; if (paint) { g.imageSmoothingQuality = "high"; g.drawImage(o.img, -s / 2, -h / 2, s, h); } return [s, h]; }
-  const flat = o.kind === "arrow" || o.kind === "line", h = flat ? s * 0.36 : s; if (paint) { g.fillStyle = g.strokeStyle = o.color; g.lineWidth = s * 0.055; g.lineCap = g.lineJoin = "round"; g.beginPath(); if (o.kind === "circle") { g.arc(0, 0, s * 0.47, 0, 7); g.stroke(); } else if (o.kind === "square") { g.roundRect(-s * 0.47, -s * 0.47, s * 0.94, s * 0.94, s * 0.05); g.stroke(); } else if (o.kind === "block") g.fillRect(-s / 2, -s / 2, s, s); else if (flat) { g.moveTo(-s * 0.46, 0); g.lineTo(s * 0.46, 0); if (o.kind === "arrow") { g.moveTo(s * 0.28, -s * 0.15); g.lineTo(s * 0.46, 0); g.lineTo(s * 0.28, s * 0.15); } g.stroke(); } else { g.scale(s, s); g.fill({ heart: HEART, star: STAR, talk: TALK }[o.kind]); } } return [s, h];
+  const flat = o.kind === "arrow" || o.kind === "line", h = flat ? s * 0.36 : s * (o.tall || 1); if (paint) { g.fillStyle = g.strokeStyle = o.color; g.lineWidth = s * 0.055; g.lineCap = g.lineJoin = "round"; g.beginPath(); if (o.kind === "circle") { g.arc(0, 0, s * 0.47, 0, 7); g.stroke(); } else if (o.kind === "square") { g.roundRect(-s * 0.47, -s * 0.47, s * 0.94, s * 0.94, s * 0.05); g.stroke(); } else if (o.kind === "block") g.fillRect(-s / 2, -h / 2, s, h); else if (o.kind === "shade") { const f = g.createLinearGradient(0, -h / 2, 0, h / 2); f.addColorStop(0, `${o.color}00`); f.addColorStop(0.75, o.color); g.fillStyle = f; g.fillRect(-s / 2, -h / 2, s, h); } else if (flat) { g.moveTo(-s * 0.46, 0); g.lineTo(s * 0.46, 0); if (o.kind === "arrow") { g.moveTo(s * 0.28, -s * 0.15); g.lineTo(s * 0.46, 0); g.lineTo(s * 0.28, s * 0.15); } g.stroke(); } else { g.scale(s, s); g.fill({ heart: HEART, star: STAR, talk: TALK }[o.kind]); } } return [s, h];
 }
 export const reach = (g, o, W) => { g.save(); const r = shape(g, o, W, false); g.restore(); return r; };
 export function top(g, items, W, H) {

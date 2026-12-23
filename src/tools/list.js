@@ -19,7 +19,7 @@ export const TOOLS = [
   t("docs", "organise-pdf", "OrganisePdf", "Organise PDF pages", "Move, turn or delete pages.", LayoutPanelTop, "rotate reorder delete organize"),
   t("docs", "pdf-to-images", "PdfToImages", "PDF to images", "Save every page as a picture.", Images, "jpg png convert"),
   t("docs", "number-pdf", "NumberPdf", "PDF numbers and watermark", "Add page numbers or your name on every page.", Stamp, "page number watermark"),
-  t("photos", "edit-photo", "PhotoEditor", "Photo editor", "Crop, filters, words, stickers and erase.", SlidersHorizontal, "edit crop rotate filter text draw sticker erase object remove brightness canva photoshop frame", "editor"),
+  t("photos", "edit-photo", "PhotoEditor", "Photo editor", "Designs, filters, blur background, smooth skin, erase.", SlidersHorizontal, "edit crop rotate filter text draw sticker erase object remove brightness canva photoshop frame template design blur background portrait smooth skin beauty preset", "editor"),
   t("photos", "compress-image", "CompressImage", "Compress images", "Make photos lighter, many at once.", Shrink, "reduce smaller jpg"),
   t("photos", "convert-image", "ConvertImage", "Convert images", "Change to JPG, PNG or WebP.", RefreshCcw, "format jpg png webp"),
   t("photos", "exact-size", "ExactSize", "Photo to exact size", "Under 20 KB, 50 KB or any limit a form asks for.", Gauge, "kb exam form resize"),
