@@ -25,7 +25,7 @@ export async function collect() {
 export function toolsFor(l) {
   if (!l.length) return [];
   if (l.every(isPdf)) return l.length > 1 ? ["merge-pdf", "read-pdf"] : ["read-pdf", "sign-pdf", "compress-pdf", "split-pdf", "organise-pdf", "pdf-to-images", "number-pdf", "merge-pdf"];
-  if (l.every((f) => fits("image/*", f))) return l.length > 1 ? ["images-to-pdf", "compress-image", "convert-image", "watermark", "collage", "grid"] : ["compress-image", "images-to-pdf", "exact-size", "photo-to-text", "background", "resize", "passport", "convert-image", "hide", "photo-info", "scanner", "signature"];
+  if (l.every((f) => fits("image/*", f))) return l.length > 1 ? ["images-to-pdf", "compress-image", "convert-image", "watermark", "collage", "grid"] : ["edit-photo", "compress-image", "images-to-pdf", "exact-size", "photo-to-text", "background", "resize", "passport", "convert-image", "hide", "photo-info", "scanner", "signature"];
   if (l.every((f) => fits("video/*", f))) return ["trim-video", "compress-video", "vertical-video", "gif", "extract-audio", "subtitles"];
   if (l.every((f) => fits("audio/*", f))) return ["extract-audio"];
   if (l.every((f) => fits("application/json,.json", f))) return ["json"];

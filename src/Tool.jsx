@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ShieldCheck, Star } from "lucide-react";
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowLeft, ShieldCheck, Star } from "lucide-react";
 import { used, useSaved } from "./tools/data.js";
 import { TOOLS, toolOf } from "./tools/list.js";
 import { say } from "./tools/use.js";
@@ -19,14 +19,32 @@ class Net extends Component {
 /** Chosen once: swapping the part while it is open would lose what was typed. */
 function Open({ t }) { const [Part] = useState(() => t.load.here?.[t.C] || PARTS[t.id]); return <Part />; }
 
+/** On a phone the picture stays on screen while its options move under it, and a button says when more options are below. */
+function useFits(box, id) {
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = box.current; if (!el) return; let f = 0;
+    const look = () => { f = 0; const H = innerHeight, small = innerWidth <= 900;
+      for (const l of el.querySelectorAll(".split > .live")) { const pin = small && H > 520 && l.offsetHeight <= H * 0.58 && l.parentElement.offsetHeight - l.offsetHeight > 120; if (("pin" in l.dataset) !== pin) l.toggleAttribute("data-pin", pin); }
+      const last = [...el.querySelectorAll(".pane")].filter((p) => !p.matches(".live")).at(-1), end = last && last.querySelector("button, input, select, textarea") ? last.getBoundingClientRect().bottom : 0;
+      setMore(small && end > H + 56); };
+    const soon = () => { f ||= requestAnimationFrame(look); }, size = new ResizeObserver(soon), kids = new MutationObserver(soon);
+    size.observe(el); kids.observe(el, { childList: true, subtree: true }); addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); soon();
+    return () => { cancelAnimationFrame(f); size.disconnect(); kids.disconnect(); removeEventListener("scroll", soon); removeEventListener("resize", soon); };
+  }, [box, id]);
+  return more;
+}
+
 export default function Tool({ id }) {
+  const box = useRef(null), more = useFits(box, id);
   const t = toolOf(id), [stars, setStars] = useSaved("stars", EMPTY);
   useEffect(() => { if (!t) return; document.title = `${t.name} | Pip Lab`; used(t.id); scrollTo(0, 0); }, [t]);
   const near = useMemo(() => (t ? TOOLS.filter((x) => x.group === t.group && x.id !== t.id).slice(0, 6) : []), [t]);
   if (!t) return <main className="tool"><div className="c pane"><h1>There is no tool here</h1><p>The link may be old.</p><div className="row"><a className="b deep" href="#/tools">See all tools</a></div></div></main>;
   const on = stars.includes(t.id);
-  return <main className="tool"><header><a className="ib round" href="#/tools" aria-label="All tools"><ArrowLeft size={18} /></a><span className="ic"><t.Icon size={24} /></span><div><h1>{t.name}</h1><p>{t.what}</p></div>
+  return <main className="tool" ref={box}><header><a className="ib round" href="#/tools" aria-label="All tools"><ArrowLeft size={18} /></a><span className="ic"><t.Icon size={24} /></span><div><h1>{t.name}</h1><p>{t.what}</p></div>
     <span className="grow" /><span className="safe"><ShieldCheck size={15} />Stays on your device</span><button type="button" className="star" aria-pressed={on} aria-label={on ? "Remove from favourites" : "Add to favourites"} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={18} /></button></header>
     <Net key={t.id} name={t.name}><Suspense fallback={<ToolSkel />}><Open t={t} /></Suspense></Net>
+    <button type="button" className="more" data-on={more} tabIndex={more ? 0 : -1} aria-hidden={!more} onClick={() => scrollBy({ top: innerHeight * 0.45, behavior: "smooth" })}>More options<ArrowDown size={16} /></button>
     <nav className="near" aria-label="More tools">{near.map((x) => <a key={x.id} href={`#/t/${x.id}`} onPointerEnter={() => x.load().catch(() => {})}><x.Icon size={16} />{x.name}</a>)}</nav></main>;
 }
