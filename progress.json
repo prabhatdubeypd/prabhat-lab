@@ -1,0 +1,20 @@
+[
+  ["Speed, and never getting stuck", "done", "Loads light, shows time left, works offline"],
+  ["Open with Pip Lab", "part", "Share a photo or PDF to it on Android. The \"Open with\" list needs a real Android app"],
+  ["Teleprompter", "part", "Left: second phone as a remote, joining takes"],
+  ["Sign PDF", "done", ""],
+  ["Compress PDF", "done", ""],
+  ["Document scanner", "done", ""],
+  ["Background remover", "done", ""],
+  ["Photo editor", "done", ""],
+  ["PDF tools", "done", "Highlights, contents page, smart split, one long picture"],
+  ["Photo tools", "done", "Faces, form sizes, text and tables from photos"],
+  ["Video tools", "done", "Video editor, auto subtitles, follow the face, face circle"],
+  ["Study tools", "next", "Typing weak keys, exam timetable, CGPA target, own handwriting"],
+  ["Work tools", "todo", "Resume match, invoices with UPI, GST list, work timer"],
+  ["Everyday tools", "todo", "QR styles, notes with repeats, bigha and tola, meeting times"],
+  ["Creator, developer and design tools", "todo", "Carousel, media kit, planner, colour scales, mockups"],
+  ["24 new tools", "todo", "Mock test, certificate, ID card, khata, rent receipt, biodata and more"],
+  ["PDF to Word that reads scans", "todo", ""],
+  ["10 languages, own page and share button for each tool", "todo", ""]
+]

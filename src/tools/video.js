@@ -1,5 +1,5 @@
 // All video and audio work goes through here. It runs on the device: nothing is uploaded.
-import { ALL_FORMATS, BlobSource, BufferTarget, CanvasSink, CanvasSource, Conversion, Input, Mp3OutputFormat, Mp4OutputFormat, Output, WavOutputFormat, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from "mediabunny";
+import { ALL_FORMATS, AudioSample, BlobSource, BufferTarget, CanvasSink, CanvasSource, Conversion, Input, Mp3OutputFormat, Mp4OutputFormat, Output, WavOutputFormat, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from "mediabunny";
 import { clock, phone } from "./use.js";
 export const MOST = () => (phone() ? 500e6 : 2e9);
 export async function look(file) {
@@ -26,6 +26,8 @@ export async function convert(m, { to = "mp4", video, audio, trim, copy, note = 
 }
 /** Still pictures from a video, one after another. */
 export async function* frames(m, times, width) { const input = new Input({ source: new BlobSource(m.file), formats: ALL_FORMATS }); try { const v = await input.getPrimaryVideoTrack(); for await (const f of new CanvasSink(v, { width, poolSize: 2 }).canvasesAtTimestamps(times)) if (f) yield f.canvas; } finally { input.dispose?.(); } }
+/** The sound of a part, with soft ends. */
+export function fading(len, inn, outt) { return (s) => { const n = s.numberOfFrames, c = s.numberOfChannels, d = new Float32Array(n * c); s.copyTo(d, { planeIndex: 0, format: "f32" }); for (let i = 0; i < n; i++) { const t = s.timestamp + i / s.sampleRate, g = Math.max(0, Math.min(1, inn ? t / inn : 1, outt ? (len - t) / outt : 1)); for (let k = 0; k < c; k++) d[i * c + k] *= g; } return new AudioSample({ data: d, format: "f32", numberOfChannels: c, sampleRate: s.sampleRate, timestamp: s.timestamp }); }; }
 /** Browser recordings have no length inside, so players cannot jump. Writing them again without changing quality adds it. */
 export async function mend(blob, ext) { try { const m = await look(new File([blob], `r.${ext}`, { type: blob.type })); return (await convert(m, { to: ext }, { step: async () => {}, signal: new AbortController().signal })).blob; } catch { return blob; } }
 /** Makes a video from drawings: draw(g, seconds) is called for every picture. */

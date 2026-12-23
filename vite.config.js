@@ -1,3 +1,5 @@
+import { Buffer } from "node:buffer";
+import process from "node:process";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -37,11 +39,22 @@ const offline = {
     this.emitFile({ type: "asset", fileName: "sw.js", source: code.replace("__NOW__", JSON.stringify(["./", ...now])).replace("__LATER__", JSON.stringify([...new Set(later)].filter((n) => !now.includes(n) && !/\/Code-/.test(n)))).replace("__READER__", JSON.stringify(Object.keys(HELPERS).filter((n) => n.startsWith("helpers/pdf/")))).replace("__ALL__", JSON.stringify(files.map((f) => f.fileName).filter((n) => n.startsWith("assets/")))).replace("__HELP__", sum(Object.values(HELPERS).map((f) => f + readFileSync(f).length))).replace("__BUILD__", sum([String(html?.source), ...files.map((f) => f.fileName)])) });
   },
 };
+// Facts about this build for the owner's admin page: the tools, their sizes and what is done. Nothing about visitors.
+const facts = {
+  name: "facts", apply: "build", enforce: "post",
+  generateBundle(_, bundle) {
+    const list = readFileSync("src/tools/list.js", "utf8"), str = '"((?:[^"\\\\]|\\\\.)*)"', files = Object.values(bundle), size = (f) => Buffer.byteLength(f.code ?? f.source ?? "");
+    const groups = JSON.parse(list.match(/GROUPS = (\[\[.*?\]\]);/)[1]), from = Object.fromEntries([...list.matchAll(/(\w+): \(\) => import\("\.\/([\w-]+\.jsx)"\)/g)].map((m) => [m[1], m[2]]));
+    const tools = [...list.matchAll(new RegExp(`\\bt\\(${str}, ${str}, ${str}, ${str}, ${str}, \\w+, ${str}(?:, ${str})?\\)`, "g"))].map((m) => { const file = from[m[7] || m[1]], code = files.find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith(`/tools/${file}`)); return { group: m[1], id: m[2], name: m[4], what: m[5], file, bytes: code ? size(code) : null }; });
+    if (tools.length !== (list.match(/^ *t\("/gm) || []).length) this.error("facts: some tools were not read from list.js");
+    this.emitFile({ type: "asset", fileName: "facts.json", source: JSON.stringify({ built: new Date().toISOString(), commit: (process.env.GITHUB_SHA || "").slice(0, 7), files: files.length, bytes: files.reduce((n, f) => n + size(f), 0), groups, tools, progress: JSON.parse(readFileSync("progress.json", "utf8")) }) });
+  },
+};
 // The stylesheet comes after the grey shapes, so they are on screen while it loads. The page's code still waits for it.
 const paintFirst = { name: "paint-first", apply: "build", enforce: "post", transformIndexHtml: { order: "post", handler: (h) => { const l = h.match(/ *<link rel="stylesheet"[^>]*>\n?/g) || [], s = h.match(/ *<script type="module"[^>]*><\/script>\n?/g) || []; for (const x of [...l, ...s]) h = h.replace(x, ""); return h.replace("</head>", `${l.map((x) => x.trim().replace('rel="stylesheet"', 'rel="preload" as="style"')).join("")}${s.map((x) => x.trim().replace(/<script type="module"/, '<link rel="modulepreload"').replace(/ src=/, " href=").replace("></script>", ">")).join("")}</head>`).replace("</body>", `${l.map((x) => x.trim()).join("")}${s.map((x) => x.trim()).join("")}</body>`); } } };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), helpers, offline, paintFirst, {
+  plugins: [react(), tailwindcss(), helpers, offline, facts, paintFirst, {
     name: "csp",
     apply: "build",
     transformIndexHtml: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" }],

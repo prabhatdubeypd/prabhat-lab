@@ -1,8 +1,8 @@
-import { SlidersHorizontal, BookOpenText, FilePlus2, Scissors, FileDown, PenLine, FileImage, ScanLine, LayoutPanelTop, Images, Stamp, Shrink, RefreshCcw, Gauge, IdCard, Signature, EyeOff, MapPinOff, Copyright, Grid2x2, Eraser, GraduationCap, CalendarCheck, Timer, Layers, CalendarDays, Quote, ScanText, FileUser, Keyboard, Pencil, BookOpenCheck, Crop, GalleryHorizontal, MessageSquareText, Hash, CalendarRange, RectangleHorizontal, Activity, Contact, ScrollText, Grid3x3, Sparkle, MessageCircle, Palette, Contrast, SquareDashed, Smartphone, AppWindow, FilmIcon, RectangleVertical, Minimize2, Clapperboard, Music, MonitorUp, Mic, Captions, Braces, Regex, KeyRound, Binary, GitCompare, Pipette, Clock, Users, Code, ReceiptText, Percent, Calculator, Hourglass, Landmark, QrCode, Lock, Ruler, NotebookPen, ListChecks } from "lucide-react";
+import { Repeat2, SlidersHorizontal, BookOpenText, FilePlus2, Scissors, FileDown, PenLine, FileImage, ScanLine, LayoutPanelTop, Images, Stamp, Shrink, RefreshCcw, Gauge, IdCard, Signature, EyeOff, MapPinOff, Copyright, Grid2x2, Eraser, GraduationCap, CalendarCheck, Timer, Layers, CalendarDays, Quote, ScanText, FileUser, Keyboard, Pencil, BookOpenCheck, Crop, GalleryHorizontal, MessageSquareText, Hash, CalendarRange, RectangleHorizontal, Activity, Contact, ScrollText, Grid3x3, Sparkle, MessageCircle, Palette, Contrast, SquareDashed, Smartphone, AppWindow, FilmIcon, RectangleVertical, Minimize2, Clapperboard, Music, MonitorUp, Mic, Captions, Braces, Regex, KeyRound, Binary, GitCompare, Pipette, Clock, Users, Code, ReceiptText, Percent, Calculator, Hourglass, Landmark, QrCode, Lock, Ruler, NotebookPen, ListChecks } from "lucide-react";
 
 export const GROUPS = [["docs", "Documents"], ["photos", "Photos and forms"], ["study", "Students"], ["social", "Creators and social"], ["design", "Designers"], ["media", "Video and audio"], ["dev", "Developers"], ["work", "Money and work"], ["daily", "Everyday"]];
 
-const FROM = Object.fromEntries(Object.entries({ scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
+const FROM = Object.fromEntries(Object.entries({ scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), movie: () => import("./movie.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
   // remembers what has arrived, so a tool that is already here opens at once
   let going; const load = () => (going ??= get().then((m) => (load.here = m), (e) => { going = null; throw e; })); return [k, load];
 }));
@@ -58,14 +58,15 @@ export const TOOLS = [
   t("design", "gradients", "Gradients", "Gradients and shadows", "Make them by eye, copy the CSS.", SquareDashed, "css box shadow"),
   t("design", "mockup", "Mockup", "Device mockup", "Put a screenshot in a phone or laptop.", Smartphone, "frame screenshot"),
   t("design", "favicon", "Favicon", "Favicon maker", "Every icon size a website needs.", AppWindow, "icon ico"),
+  t("media", "video-editor", "VideoEditor", "Video editor", "Join clips, add words, music and subtitles.", Clapperboard, "edit reel capcut merge join music text speed subtitles auto captions status", "movie"),
   t("media", "trim-video", "TrimVideo", "Trim video", "Keep only the part you want.", FilmIcon, "cut mp4"),
-  t("media", "vertical-video", "VerticalVideo", "Crop video to 9:16", "Make it fit Reels, Shorts and Stories.", RectangleVertical, "reels shorts vertical square"),
-  t("media", "compress-video", "CompressVideo", "Compress video", "Small enough to send.", Minimize2, "whatsapp reduce size mp4"),
-  t("media", "gif", "GifMaker", "Video to GIF", "A short loop from any video.", Clapperboard, "animation"),
-  t("media", "extract-audio", "ExtractAudio", "Audio from video", "Save the sound as MP3 or WAV.", Music, "mp3 extract song"),
-  t("media", "screen-recorder", "ScreenRecorder", "Screen recorder", "Record your screen with your voice.", MonitorUp, "capture"),
-  t("media", "voice-recorder", "VoiceRecorder", "Voice recorder", "Record, listen and save.", Mic, "audio mic"),
-  t("media", "subtitles", "Subtitles", "Subtitle editor", "Write and time subtitles, save SRT.", Captions, "srt vtt captions"),
+  t("media", "vertical-video", "VerticalVideo", "Crop video to 9:16", "Fit Reels and Shorts. It can follow a face.", RectangleVertical, "reels shorts vertical square"),
+  t("media", "compress-video", "CompressVideo", "Compress video", "Small enough to send. Several at once.", Minimize2, "whatsapp reduce size mp4"),
+  t("media", "gif", "GifMaker", "Video to GIF", "A short loop, also back and forth.", Repeat2, "animation"),
+  t("media", "extract-audio", "ExtractAudio", "Audio from video", "MP3, WAV or a ringtone, with soft ends.", Music, "mp3 extract song"),
+  t("media", "screen-recorder", "ScreenRecorder", "Screen recorder", "Your screen, your voice and your face.", MonitorUp, "capture"),
+  t("media", "voice-recorder", "VoiceRecorder", "Voice recorder", "Record, mark moments, cut out silence.", Mic, "audio mic"),
+  t("media", "subtitles", "Subtitles", "Subtitle editor", "Written for you, word by word, or by hand.", Captions, "srt vtt captions"),
   t("dev", "json", "JsonTool", "JSON formatter", "Tidy, check and shrink JSON.", Braces, "pretty validate"),
   t("dev", "regex", "RegexTool", "Regex tester", "See matches while you type.", Regex, "regular expression"),
   t("dev", "jwt", "JwtTool", "JWT reader", "Look inside a token.", KeyRound, "token decode"),
