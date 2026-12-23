@@ -2,7 +2,7 @@ import { Repeat2, SlidersHorizontal, BookOpenText, FilePlus2, Scissors, FileDown
 
 export const GROUPS = [["docs", "Documents"], ["photos", "Photos and forms"], ["study", "Students"], ["social", "Creators and social"], ["design", "Designers"], ["media", "Video and audio"], ["dev", "Developers"], ["work", "Money and work"], ["daily", "Everyday"]];
 
-const FROM = Object.fromEntries(Object.entries({ scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), movie: () => import("./movie.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
+const FROM = Object.fromEntries(Object.entries({ scanner: () => import("./scanner.jsx"), cutout: () => import("./cutout.jsx"), compress: () => import("./compress.jsx"), sign: () => import("./sign.jsx"), prompter: () => import("./prompter.jsx"), docs: () => import("./docs.jsx"), reader: () => import("./reader.jsx"), photos: () => import("./photos.jsx"), editor: () => import("./editor.jsx"), study: () => import("./study.jsx"), study2: () => import("./study2.jsx"), resume: () => import("./resume.jsx"), money: () => import("./money.jsx"), social: () => import("./social.jsx"), makers: () => import("./makers.jsx"), design: () => import("./design.jsx"), media: () => import("./media.jsx"), movie: () => import("./movie.jsx"), dev: () => import("./dev.jsx"), work: () => import("./work.jsx"), daily: () => import("./daily.jsx") }).map(([k, get]) => {
   // remembers what has arrived, so a tool that is already here opens at once
   let going; const load = () => (going ??= get().then((m) => (load.here = m), (e) => { going = null; throw e; })); return [k, load];
 }));
@@ -37,7 +37,7 @@ export const TOOLS = [
   t("study", "timetable", "Timetable", "Timetable", "Your week of classes, ready to print.", CalendarDays, "schedule class"),
   t("study", "citations", "Citations", "Citations", "APA, MLA, Chicago and Harvard.", Quote, "reference bibliography", "study2"),
   t("study", "photo-to-text", "PhotoToText", "Text from a photo", "Read English or Hindi text and tables in photos.", ScanText, "ocr extract copy", "study2"),
-  t("study", "resume", "Resume", "Resume maker", "Fill it in, choose a look, save as PDF.", FileUser, "cv job biodata", "study2"),
+  t("study", "resume", "Resume", "Resume maker", "Fill it in, choose a look, save as PDF.", FileUser, "cv job biodata", "resume"),
   t("study", "typing", "Typing", "Typing test", "Your speed and accuracy.", Keyboard, "wpm speed", "study2"),
   t("study", "handwriting", "Handwriting", "Text to handwriting", "Typed notes on lined paper.", Pencil, "notebook assignment", "study2"),
   t("study", "exams", "Exams", "Exam planner", "Countdown and a daily study plan.", BookOpenCheck, "countdown revision", "study"),
@@ -80,7 +80,7 @@ export const TOOLS = [
   t("work", "gst", "Gst", "GST calculator", "Add or take out GST.", Percent, "tax"),
   t("work", "price", "Price", "Price calculator", "What to charge for your work.", Calculator, "rate freelance hourly"),
   t("work", "work-timer", "WorkTimer", "Work timer", "Track hours for each client.", Hourglass, "time tracking billing"),
-  t("work", "money", "Money", "EMI, SIP and bill split", "Loans, savings and shared bills.", Landmark, "loan interest investment"),
+  t("work", "money", "Money", "EMI, SIP and bill split", "Loans, savings goals, and trips shared with friends.", Landmark, "loan interest investment goal prepay trip group upi", "money"),
   t("daily", "qr", "Qr", "QR code", "For links, Wi-Fi, UPI and contacts.", QrCode, "upi wifi link"),
   t("daily", "password", "Password", "Password maker", "Strong ones, made on your device.", Lock, "generate secure"),
   t("daily", "units", "Units", "Unit converter", "Length, weight, heat, data and more.", Ruler, "convert cm inch kg"),

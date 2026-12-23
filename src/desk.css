@@ -216,7 +216,7 @@
   .tool .f { gap: 4px; font-size: 13.5px; } .f input:not([type="range"], [type="color"]), .f select { min-height: 42px; padding: 7px 13px; border-radius: 14px; } .f textarea { padding: 9px 13px; border-radius: 16px; } .tint input[type="color"] { width: 42px; height: 42px; border-radius: 14px; }
   .opts { border-radius: 20px; padding: 3px; gap: 2px; } .opts button { min-height: 36px; padding: 0 12px; font-size: 13.5px; } .slide input { height: 26px; } .ticks { min-height: 38px; font-size: 14px; }
   .put { padding: 26px 16px; border-radius: 20px; } .put.is-small { padding: 0; } .put > b { font-size: 1.25rem; }
-  .figs { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 7px; } .fig { padding: 10px 13px; border-radius: 17px; } .fig span { font-size: 12.5px; } .fig b { font-size: 21px; }
+  .figs { display: flex; flex-wrap: wrap; gap: 7px; } .figs > .fig { flex: 1 1 92px; min-width: min-content; max-width: 100%; } .fig b { overflow-wrap: break-word; } .fig { padding: 10px 13px; border-radius: 17px; } .fig span { font-size: 12.5px; } .fig b { font-size: 21px; }
   .live .board > .row { flex-wrap: nowrap; max-width: 100%; } .live .board > .row .b { padding: 0 12px; font-size: 13.5px; gap: 6px; } .live[data-pin] > .hush { font-size: 12px; line-height: 1.35; }
   .order li { padding: 5px 4px 5px 10px; gap: 4px; border-radius: 16px; min-width: 0; } .order .what .b { min-width: 0; flex: 0 1 auto; display: block; overflow: hidden; text-overflow: ellipsis; padding: 0 12px; } .order .ib { width: 36px; height: 36px; }
   .near { margin-top: 18px; gap: 6px; } .near a { min-height: 38px; padding: 0 13px; font-size: 13.5px; } .lab[data-page="tool"] { padding-bottom: 84px; }
