@@ -24,7 +24,7 @@ button:disabled { opacity: .55; cursor: default; }
 .note { padding: 9px 12px; border-left: 3px solid var(--mark); background: var(--sheet); margin: 12px 0 0; max-width: 70ch; }
 .note.bad { border-color: var(--bad); }
 .mark { display: inline-flex; align-items: center; gap: 9px; font-weight: 750; font-size: 20px; letter-spacing: -.02em; }
-.mark i { width: 24px; height: 20px; background: linear-gradient(var(--mark) 0 0) 0 0/8px 100% no-repeat, linear-gradient(var(--mark) 0 0) 10px 100%/7px 68% no-repeat, linear-gradient(var(--mark) 0 0) 100% 100%/5px 38% no-repeat; }
+.mark i { width: 30px; height: 30px; flex: none; background: url("./pip.svg") center/contain no-repeat; }
 .wait { padding: 32px; display: grid; gap: 14px; justify-items: start; align-content: start; color: var(--soft); max-width: 60ch; }
 .wait img { max-width: 100%; max-height: 50vh; }
 .field { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--sheet); }
