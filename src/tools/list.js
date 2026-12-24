@@ -47,7 +47,7 @@ export const TOOLS = [
   t("photos", "photo-info", "PhotoInfo", "Remove hidden photo info", "Delete location and camera details.", MapPinOff, "exif gps metadata privacy"),
   t("photos", "watermark", "Watermark", "Watermark photos", "Your name or logo on many photos.", Copyright, "logo bulk brand"),
   t("photos", "collage", "Collage", "Collage maker", "Several photos in one picture, heart or number.", Grid2x2, "combine grid"),
-  t("photos", "background", "Background", "Background remover", "Cut out people and products, up to 20 photos at once.", Eraser, "transparent cutout remove bg sticker whatsapp white product outline", "cutout"),
+  t("photos", "background", "Background", "Background remover", "Cut out people, products and logos, up to 20 photos at once.", Eraser, "transparent cutout remove bg sticker whatsapp white product outline logo signature stamp drawing png hair", "cutout"),
   t("photos", "form-kit", "FormKit", "Form photo kit", "Photo, signature, thumb and declaration in the right sizes.", ClipboardList, "exam form ibps bank ssc kb signature thumb impression declaration upload", "formkit"),
   t("study", "cgpa", "Cgpa", "CGPA and percentage", "Work out SGPA, CGPA and percentage.", GraduationCap, "gpa sgpa marks grade"),
   t("study", "attendance", "Attendance", "Attendance", "See how many classes you can miss.", CalendarCheck, "bunk 75 percent class"),

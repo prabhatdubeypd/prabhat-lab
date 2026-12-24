@@ -5,7 +5,7 @@
   ["Sign PDF", "done", ""],
   ["Compress PDF", "done", ""],
   ["Document scanner", "done", ""],
-  ["Background remover", "done", ""],
+  ["Background remover", "done", "Stronger cut-out with sharp edges, logos and signatures"],
   ["Photo editor", "done", ""],
   ["PDF tools", "done", "Highlights, contents page, smart split, one long picture"],
   ["Photo tools", "done", "Faces, form sizes, text and tables from photos"],
