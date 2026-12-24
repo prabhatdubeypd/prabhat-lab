@@ -11,6 +11,11 @@ export async function install() { const e = ask; if (!e) return; ask = null; awa
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; tell(); });
 addEventListener("appinstalled", () => { ask = null; tell(); navigator.serviceWorker?.ready.then((r) => r.active?.postMessage("reader")); });
 
+/** The Android app was opened with a file, but this page was never here before and cannot take files yet. When it can, it calls the app back. */
+export const firstFile = /[?&]app=first\b/.test(location.search);
+export const callApp = () => { location.href = "intent://ready#Intent;scheme=piplab;package=com.prabhatdubey.piplab;end"; };
+export const canTake = () => navigator.serviceWorker?.ready ?? new Promise(() => {});
+
 // "Open with Pip Lab" on a computer
 window.launchQueue?.setConsumer(async (p) => {
   if (!p.files?.length) return;

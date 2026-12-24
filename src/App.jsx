@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import Tool from "./Tool.jsx";
 import { ready } from "./tools/data.js";
-import { collect, hand, isPdf, receive } from "./tools/inbox.js";
+import { collect, hand, isPdf, receive, toolsFor } from "./tools/inbox.js";
 import { toolOf } from "./tools/list.js";
 import Ask from "./Ask.jsx";
 import Done from "./Done.jsx";
@@ -19,7 +19,7 @@ const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = laz
 const warm = ([page, id]) => Promise.race([(page === "t" ? Promise.resolve(toolOf(id)?.load()) : page === "build" ? build() : Promise.resolve()).catch(() => {}), new Promise((ok) => setTimeout(ok, 110))]);
 
 /** Shared from WhatsApp or another app. One PDF opens for reading at once; anything else asks what to do. */
-async function fetchShared() { const l = await collect().catch(() => null); if (l?.length === 1 && isPdf(l[0])) { hand(l); location.replace("#/t/read-pdf"); } }
+async function fetchShared() { const l = await collect().catch(() => null); if (l?.length !== 1) return; const to = isPdf(l[0]) ? ["read-pdf"] : toolsFor(l); if (to.length === 1) { hand(l); location.replace(`#/t/${to[0]}`); } }
 const read = () => location.hash.replace(/^#\/?/, "").split("/").map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
 const embed = new URLSearchParams(location.search).has("embed"); // inside somebody else's website: only the tool
 const TABS = ["", "tools", "saved", "me"];
