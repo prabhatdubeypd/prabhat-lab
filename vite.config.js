@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { Buffer } from "node:buffer";
 import process from "node:process";
 import { defineConfig } from "vite";
@@ -28,6 +29,9 @@ const helpers = {
 };
 
 // Makes the Lab work without internet. First the page itself, then quietly every tool. The website editor and the big readers are kept once used.
+const HELPNAME = (h) => `lab-help-${h}`;
+// word-breaking rules for languages that nobody asked for here
+const STRANGE = /\/(?!(?:en|hi|bn|gu|mr|pa|ta|te|ml|kn|or|as|sa)-)[a-z]{2,3}(?:-[a-z0-9]+)*-[\w-]{8}-[\w-]{8}\.js$/;
 const offline = {
   name: "offline", apply: "build", enforce: "post",
   generateBundle(_, bundle) {
@@ -37,6 +41,11 @@ const offline = {
     const seen = new Set(), later = [], walk = (n) => { const f = bundle[n]; if (!f || seen.has(n) || /\/(Code|WordEdit|ExcelEdit|SlideEdit|xlsx)-/.test(n)) return; seen.add(n); if (f.type === "chunk") { later.push(n, ...(f.viteMetadata?.importedCss || [])); [...f.imports, ...f.dynamicImports].forEach(walk); } }; walk(entry.fileName);
     later.push(...files.map((f) => f.fileName).filter((n) => /(pdf|cut)\.worker|\/(jetbrains-mono|fraunces|kalam|caveat)-(latin|devanagari)-(?!ext).*\.woff2$/.test(n)));
     const code = readFileSync("src/sw.js", "utf8").replace(/^\/\* global.*\r?\n/, ""), sum = (l) => createHash("sha256").update(l.join()).digest("hex").slice(0, 10);
+    // the parts a person can keep on the device, with the size they have on the way (src/ready.js)
+    const names = files.map((f) => f.fileName), body = (n) => bundle[n]?.code ?? bundle[n]?.source ?? "", way = (l) => [...new Set(l)].filter((n) => bundle[n]).map((n) => [n, /\.(js|mjs|css|json|txt)$/.test(n) ? gzipSync(body(n), { level: 6 }).length : Buffer.byteLength(body(n))]);
+    const reach = (...starts) => { const got = new Set(), go = (n) => { const f = bundle[n]; if (!f || got.has(n) || STRANGE.test(n)) return; got.add(n); if (f.type === "chunk") { (f.viteMetadata?.importedCss || []).forEach((c) => got.add(c)); [...f.imports, ...f.dynamicImports].forEach(go); } }; starts.forEach(go); return [...got]; }, starts = (re) => names.filter((n) => re.test(n));
+    const small = [...now, ...later, ...starts(/(?<!\/(?:ts|css|html|json|editor))\.worker[.-]|(qpdf|zxing_reader)-[^/]*\.wasm$|-(latin|devanagari)-(?!ext)[^/]*\.woff2$|\/sound-[^/]*\.js$/), ...Object.keys(HELPERS).filter((n) => n.startsWith("helpers/pdf/"))], has = new Set(small), extra = (l) => l.filter((n) => !has.has(n));
+    this.emitFile({ type: "asset", fileName: "offline.json", source: JSON.stringify({ help: HELPNAME(sum(Object.values(HELPERS).map((f) => f + readFileSync(f).length))), parts: { tools: way(small), office: way(extra(reach(...starts(/\/(WordEdit|ExcelEdit|SlideEdit|xlsx)-[^/]*\.js$/)))), read: way(Object.keys(HELPERS).filter((n) => n.startsWith("helpers/ocr/"))), hand: [["helpers/hand/words.txt", gzipSync(readFileSync("public/helpers/hand/words.txt"), { level: 6 }).length]], code: way([...extra(reach(...starts(/\/(Code|Preview)-[^/]*\.js$/))), ...starts(/(ts|css|html|json|editor)\.worker-|\/codicon-/)]), brain: way(starts(/ort-wasm-simd-threaded-[^/]*\.(wasm|js)$/)), strong: way(starts(/ort-wasm-simd-threaded\.asyncify-/)) } }) });
     this.emitFile({ type: "asset", fileName: "sw.js", source: code.replace("__NOW__", JSON.stringify(["./", ...now])).replace("__LATER__", JSON.stringify([...new Set(later)].filter((n) => !now.includes(n) && !/\/(Code|WordEdit|ExcelEdit|SlideEdit|xlsx)-/.test(n)))).replace("__READER__", JSON.stringify(Object.keys(HELPERS).filter((n) => n.startsWith("helpers/pdf/")))).replace("__ALL__", JSON.stringify(files.map((f) => f.fileName).filter((n) => n.startsWith("assets/")))).replace("__HELP__", sum(Object.values(HELPERS).map((f) => f + readFileSync(f).length))).replace("__BUILD__", sum([String(html?.source), ...files.map((f) => f.fileName)])) });
   },
 };

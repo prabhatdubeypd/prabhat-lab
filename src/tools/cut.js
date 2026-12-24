@@ -6,7 +6,7 @@ import { weak } from "../weak.js";
 
 // clear: BiRefNet lite, MIT. One exact version, and its fingerprint is checked, so nobody can swap it.
 const PRINT = "2290313b335cfdb867eefac47b46aa2b225793fc3deb4da8dbc86e71e9cff2d7";
-export const MODELS = { clear: ["https://huggingface.co/wonfy/BiRefNet_lite-ONNX-webgpu/resolve/c40eaa22fb1af9edcf75c7b79d25ed8a8e901140/onnx/model_fp16.onnx", 123210389], best: ["https://huggingface.co/onnx-community/ormbg-ONNX/resolve/main/onnx/model_quantized.onnx", 44e6], fast: ["https://huggingface.co/Xenova/modnet/resolve/main/onnx/model_quantized.onnx", 6632188] };
+export const MODELS = { clear: ["https://huggingface.co/wonfy/BiRefNet_lite-ONNX-webgpu/resolve/c40eaa22fb1af9edcf75c7b79d25ed8a8e901140/onnx/model_fp16.onnx", 123210389, PRINT], best: ["https://huggingface.co/onnx-community/ormbg-ONNX/resolve/main/onnx/model_quantized.onnx", 44315205], fast: ["https://huggingface.co/Xenova/modnet/resolve/main/onnx/model_quantized.onnx", 6632188] };
 let helper, holds = "", busy = 0;
 /* ---- the strong model needs a graphics chip the browser can use. If it ever fails or closes the page, the small one does the work from then on. ---- */
 // While it works, this page holds a lock. If the note says "busy" and nobody holds the lock, the browser closed the page in the middle.

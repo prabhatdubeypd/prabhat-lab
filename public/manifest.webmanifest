@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Pip Lab",
   "short_name": "Pip Lab",
-  "description": "A PDF reader and 75+ free tools. Your files stay on your device.",
+  "description": "Free PDF, Word, Excel, photo and video tools. 75+ of them, and your files stay on your device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -34,12 +34,16 @@
   ],
   "shortcuts": [
     {
-      "name": "Read a PDF",
-      "url": "/#/t/read-pdf"
+      "name": "My documents",
+      "url": "/#/t/my-documents"
     },
     {
       "name": "Scan a document",
       "url": "/#/t/scanner"
+    },
+    {
+      "name": "Scan a QR code",
+      "url": "/#/t/scan-qr"
     },
     {
       "name": "All tools",
@@ -54,6 +58,9 @@
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
       "files": [
         {
           "name": "files",
@@ -63,17 +70,49 @@
             "image/*",
             "video/*",
             "audio/*",
-            "application/json",
-            ".json",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             ".docx",
+            "application/msword",
+            ".doc",
+            "application/vnd.oasis.opendocument.text",
+            ".odt",
+            "application/rtf",
+            ".rtf",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             ".xlsx",
+            "application/vnd.ms-excel",
+            ".xls",
+            "application/vnd.ms-excel.sheet.macroEnabled.12",
+            ".xlsm",
+            "application/vnd.oasis.opendocument.spreadsheet",
+            ".ods",
+            "text/csv",
+            ".csv",
             "application/vnd.openxmlformats-officedocument.presentationml.presentation",
             ".pptx",
+            "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+            ".ppsx",
+            "application/vnd.ms-powerpoint",
+            ".ppt",
+            ".pps",
+            "application/vnd.oasis.opendocument.presentation",
+            ".odp",
+            "application/json",
+            ".json",
             "text/html",
             ".html",
-            ".htm"
+            ".htm",
+            "text/plain",
+            ".txt",
+            ".log",
+            ".srt",
+            ".sql",
+            "text/markdown",
+            ".md",
+            "text/vcard",
+            ".vcf",
+            "text/calendar",
+            ".ics"
           ]
         }
       ]
@@ -90,20 +129,87 @@
           ".jpg",
           ".jpeg",
           ".png",
-          ".webp"
+          ".webp",
+          ".heic",
+          ".gif",
+          ".bmp",
+          ".avif"
+        ],
+        "video/*": [
+          ".mp4",
+          ".mov",
+          ".webm",
+          ".mkv"
+        ],
+        "audio/*": [
+          ".mp3",
+          ".m4a",
+          ".wav",
+          ".ogg",
+          ".aac",
+          ".opus"
         ],
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
           ".docx"
         ],
+        "application/msword": [
+          ".doc"
+        ],
+        "application/vnd.oasis.opendocument.text": [
+          ".odt"
+        ],
+        "application/rtf": [
+          ".rtf"
+        ],
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
           ".xlsx"
+        ],
+        "application/vnd.ms-excel": [
+          ".xls"
+        ],
+        "application/vnd.ms-excel.sheet.macroEnabled.12": [
+          ".xlsm"
+        ],
+        "application/vnd.oasis.opendocument.spreadsheet": [
+          ".ods"
+        ],
+        "text/csv": [
+          ".csv"
         ],
         "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
           ".pptx"
         ],
+        "application/vnd.openxmlformats-officedocument.presentationml.slideshow": [
+          ".ppsx"
+        ],
+        "application/vnd.ms-powerpoint": [
+          ".ppt",
+          ".pps"
+        ],
+        "application/vnd.oasis.opendocument.presentation": [
+          ".odp"
+        ],
+        "application/json": [
+          ".json"
+        ],
         "text/html": [
           ".html",
           ".htm"
+        ],
+        "text/plain": [
+          ".txt",
+          ".log",
+          ".srt",
+          ".sql"
+        ],
+        "text/markdown": [
+          ".md"
+        ],
+        "text/vcard": [
+          ".vcf"
+        ],
+        "text/calendar": [
+          ".ics"
         ]
       }
     }

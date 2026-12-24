@@ -15,7 +15,9 @@ async function page(q) { const c = await caches.open(PAGE), old = await c.match(
 async function file(q, name) { const c = await caches.open(name), old = await c.match(q.url); if (old) return old; const r = await fetch(q); if (r.status === 200) c.put(q.url, r.clone()).catch(() => {}); return r; }
 // A file shared from another app, for example WhatsApp. It is kept on the device for the page to pick up, and sent nowhere.
 async function shared(q) {
-  await caches.delete("lab-in"); const c = await caches.open("lab-in"), l = (await q.formData()).getAll("files").filter((f) => f instanceof File && f.size); let i = 0;
+  await caches.delete("lab-in"); const c = await caches.open("lab-in"), d = await q.formData(), l = d.getAll("files").filter((f) => f instanceof File && f.size); let i = 0;
+  // only words, for example a message: they become a small text file
+  const words = [...new Set(["title", "text", "url"].map((k) => String(d.get(k) || "").trim()).filter(Boolean))].join("\n"); if (!l.length && words) l.push(new File([words], "Shared text.txt", { type: "text/plain" }));
   for (const f of l) await c.put(at(`shared/${i++}`), new Response(f, { headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(f.name.slice(0, 180)) } }));
   return Response.redirect(at(`./?shared=${Date.now()}#/open`), 303);
 }

@@ -54,6 +54,7 @@ export function YourData({ close, name, onName }) {
     {note && <p role="status" className="ok">{note}</p>}
     <Tick label="Dark colours" value={dark} onChange={setDark} />
     <div><Tick label="Keep the last files I open, to open them again" value={keeps} onChange={setKeeps} /><p className="hush">{keeps ? `${old.length} kept on this device, at most 12. Turning it off deletes them.` : "Off. Leave it off on a computer that others use too."}</p></div>
+    <p><a className="as-link" href="#/offline" onClick={close}>Use Pip Lab without internet</a></p>
     <Install />
     <p>Need help? Write to <a className="as-link" href={mail("Hello from Pip Lab")}>{MAIL}</a></p>
   </Sheet>;

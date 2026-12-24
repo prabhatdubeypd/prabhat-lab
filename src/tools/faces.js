@@ -2,6 +2,7 @@
 import ortWasm from "onnxruntime-web/ort-wasm-simd-threaded.wasm?url";
 import { canvas } from "./use.js";
 
+export const FACE = ["https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx", 232589];
 const MODEL = "https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx", SIZE = 232589, SIDE = 640;
 let helper = null, turn = Promise.resolve();
 async function getModel() {

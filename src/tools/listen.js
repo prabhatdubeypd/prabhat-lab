@@ -3,6 +3,8 @@ import { speaking } from "./sound.js";
 import ortWasm from "onnxruntime-web/ort-wasm-simd-threaded.wasm?url";
 const at = (n) => `https://huggingface.co/onnx-community/whisper-${n}/resolve/main/`;
 export const HEARS = { tiny: ["Fast, 41 MB", 40844231], base: ["Better, 77 MB", 76894629] };
+/** The files of one reader, for keeping it on the device. */
+export const hearParts = (n) => [["onnx/encoder_model_quantized.onnx", 10124990], ["onnx/decoder_model_merged_quantized.onnx", 30719241], ["vocab.json", 1036584], ["generation_config.json", 3772]].map(([f, s]) => [at(n) + f, s]);
 export const TONGUES = [["0", "Find it for me"], ["50259", "English"], ["50276", "Hindi"], ["50302", "Bengali"], ["50320", "Marathi"], ["50299", "Telugu"], ["50287", "Tamil"], ["50333", "Gujarati"], ["50290", "Urdu"], ["50306", "Kannada"], ["50321", "Punjabi"], ["50262", "Spanish"]];
 let helper = null, holds = "";
 async function get(url, on) {

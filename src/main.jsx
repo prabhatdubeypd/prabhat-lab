@@ -26,7 +26,7 @@ function later(r) {
 if (import.meta.env.PROD) {
   // An old open page can ask for a file that a new version replaced: load the new version, once.
   addEventListener("vite:preloadError", () => { const last = Number(sessionStorage.getItem("lab_again") || 0); if (navigator.onLine && Date.now() - last > 60000) { sessionStorage.setItem("lab_again", String(Date.now())); location.reload(); } });
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(() => navigator.serviceWorker.ready).then((r) => { if (installed()) setTimeout(() => r.active?.postMessage("reader"), 9000); later(r); }).catch(() => {}));
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(() => navigator.serviceWorker.ready).then((r) => { if (installed()) setTimeout(() => r.active?.postMessage("reader"), 9000); later(r); setTimeout(() => { if (installed() || goodNet()) import("./ready.js").then((m) => m.again(installed() && goodNet())); }, 25000); }).catch(() => {}));
 }
 
 // Last of all, when the page is ready and resting: Pip in the tab.

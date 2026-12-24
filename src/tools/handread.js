@@ -6,7 +6,7 @@ import { weak } from "../weak.js";
 // One exact version of each part. The fingerprint is checked, so nobody can swap it.
 const HF = "https://huggingface.co/", TR = `${HF}Xenova/trocr-small-handwritten/resolve/02bea33ca09a70e2e2d91140a7e6e1a729606a5b/onnx/`;
 const PARTS = { lines: [`${HF}PaddlePaddle/PP-OCRv5_mobile_det_onnx/resolve/e6f4fa85f00e168c862bc462aebca69eef9b3d3d/inference.onnx`, 4826518, "a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d"], eyes: [`${TR}encoder_model_fp16.onnx`, 43954313, "a6dfefa49aa9ec400f08a526e8c43b7ceb028bd6de14ac40f79250af8319cfda"], pen: [`${TR}decoder_model_merged_quantized.onnx`, 40527613, "51076aa396ab5939c4668db9de901ad51765094b4c05c4c8c1f8ae2012ba1e08"] };
-export const HAND_MB = 89;
+export const HAND_MB = 89, HAND_PARTS = Object.values(PARTS);
 const room = () => caches.open("lab-models").catch(() => null);
 export const hasHand = async () => { try { const s = await room(); return (await Promise.all(Object.values(PARTS).map(([u]) => s.match(u)))).every(Boolean); } catch { return false; } };
 /** Fetches what is missing, once. step(0..1) */

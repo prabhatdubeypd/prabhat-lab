@@ -14,7 +14,7 @@ import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
 // Every page is its own small download
 const build = () => import("./Home.jsx");
-const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Inbox = lazy(() => import("./Inbox.jsx")), Privacy = lazy(() => import("./Privacy.jsx")), Guides = lazy(() => import("./Guides.jsx")), News = lazy(() => import("./News.jsx")), Studio = lazy(() => import("./Studio.jsx"));
+const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Inbox = lazy(() => import("./Inbox.jsx")), Privacy = lazy(() => import("./Privacy.jsx")), Ready = lazy(() => import("./Ready.jsx")), Guides = lazy(() => import("./Guides.jsx")), News = lazy(() => import("./News.jsx")), Studio = lazy(() => import("./Studio.jsx"));
 /** Fetches what the next page needs. It rarely takes longer than the wait below, so most pages open with no skeleton at all. */
 const warm = ([page, id]) => Promise.race([(page === "t" ? Promise.resolve(toolOf(id)?.load()) : page === "build" ? build() : Promise.resolve()).catch(() => {}), new Promise((ok) => setTimeout(ok, 110))]);
 
@@ -58,11 +58,11 @@ export default function App() {
   const still = <div className="lab" aria-hidden="true" dangerouslySetInnerHTML={{ __html: boot }} />;
   if (!up) return still;
   const save = (n) => { const x = n || "friend"; try { localStorage.setItem("lab_name", x); } catch { /* storage is off: it lasts for this visit */ } setName(x); };
-  const where = page === "saved" || page === "me" ? page : page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" || page === "how" || page === "new" ? "tools" : "home";
+  const where = page === "saved" || page === "me" ? page : page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" || page === "offline" || page === "how" || page === "new" ? "tools" : "home";
   if (where === "home" && !name && !embed) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Ask /></div></Suspense>;
   if (ui) {
-    const tab = TABS.includes(page), tool = page === "t", side = tool && ui !== "phone" && wide, on = tab ? page : tool || page === "open" ? "tools" : page === "build" || !["how", "new", "privacy"].includes(page) ? "" : "me";
-    const body = tool ? <Tool id={id} /> : page === "tools" ? <Shelf /> : page === "saved" ? <Saved /> : page === "me" ? <Me name={name} onName={save} /> : page === "build" ? <><Up title="Build a website" /><Suspense fallback={<BuildSkel />}><Home /></Suspense></> : ["privacy", "how", "new", "open"].includes(page) ? <><Up /><Suspense fallback={null}>{page === "privacy" ? <Privacy /> : page === "how" ? <Guides id={id} /> : page === "new" ? <News /> : <Inbox />}</Suspense></> : <Start name={name} onName={save} />;
+    const tab = TABS.includes(page), tool = page === "t", side = tool && ui !== "phone" && wide, on = tab ? page : tool || page === "open" ? "tools" : page === "build" || !["how", "new", "privacy", "offline"].includes(page) ? "" : "me";
+    const body = tool ? <Tool id={id} /> : page === "tools" ? <Shelf /> : page === "saved" ? <Saved /> : page === "me" ? <Me name={name} onName={save} /> : page === "build" ? <><Up title="Build a website" /><Suspense fallback={<BuildSkel />}><Home /></Suspense></> : ["privacy", "offline", "how", "new", "open"].includes(page) ? <><Up /><Suspense fallback={null}>{page === "privacy" ? <Privacy /> : page === "offline" ? <Ready /> : page === "how" ? <Guides id={id} /> : page === "new" ? <News /> : <Inbox />}</Suspense></> : <Start name={name} onName={save} />;
     return <div className="lab is-app" data-page={tool ? "tool" : undefined} data-side={side || undefined}><Dock page={on} name={name} onName={save} hidden={tool && ui === "phone"} />{side && <Shelf at={id} />}{body}<Ask /><Done key={tool ? id : page} id={tool ? id : ""} /><Undo /></div>;
   }
   return <div className="lab" data-page={page === "t" ? "tool" : undefined}><a className="by-pip" href={`${location.origin}/${location.hash}`} target="_blank" rel="noopener noreferrer">Pip Lab</a>{page === "t" ? <Tool id={id} /> : <Shelf />}<Done key={id} id={page === "t" ? id : ""} /><Undo /></div>;
