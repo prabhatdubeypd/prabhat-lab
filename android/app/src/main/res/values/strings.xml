@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://lab.prabhatdubey.com\"}}]</string>
+    <!-- the same list as share_target in public/manifest.webmanifest -->
+    <string name="share_target" translatable="false">{\"action\": \"https://lab.prabhatdubey.com/share\", \"method\": \"POST\", \"enctype\": \"multipart/form-data\", \"params\": {\"files\": [{\"name\": \"files\", \"accept\": [\"application/pdf\", \".pdf\", \"image/*\", \"video/*\", \"audio/*\", \"application/json\", \".json\", \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\", \".docx\", \"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\", \".xlsx\", \"application/vnd.openxmlformats-officedocument.presentationml.presentation\", \".pptx\", \"text/html\", \".html\", \".htm\"]}]}}</string>
+</resources>

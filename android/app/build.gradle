@@ -1,0 +1,32 @@
+plugins { id "com.android.application" }
+
+// The key that signs the app is never in this folder. Its place and passwords are in a key.properties file outside the project.
+def keyFile = file(System.getenv("PIPLAB_KEY") ?: "${System.getProperty('user.home')}/pip-lab-key/key.properties")
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace "com.prabhatdubey.piplab"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.prabhatdubey.piplab"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        if (key["file"]) release { storeFile file(key["file"]); storePassword key["password"]; keyAlias key["alias"]; keyPassword key["password"] }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (key["file"]) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0" }
