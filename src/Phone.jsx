@@ -9,7 +9,7 @@ import { mail, problem } from "./help.js";
 import { LANGS, lang } from "./lang.js";
 import { SETS } from "./sets.js";
 import { ago } from "./core/ago.js";
-import { greeting, today } from "./tools/ask.js";
+import { answer, greeting, today } from "./tools/ask.js";
 import { dayOf, uid, useSaved, useTrouble } from "./tools/data.js";
 import { hand, receive } from "./tools/inbox.js";
 import { GROUPS, findTools, TOOLS, toolOf } from "./tools/list.js";
@@ -81,12 +81,22 @@ function Today({ day }) {
     {list.length > 0 && <ul className="things">{list.slice(0, 4).map((x) => <li key={x.id} data-done={!!x.done}><button type="button" className="dot" aria-label={x.done ? `Mark ${x.text} as not done` : `Mark ${x.text} as done`} onClick={() => setTodo((l) => l.map((y) => (y.id === x.id ? { ...y, done: y.done ? "" : day } : y)))}>{x.done && <Check size={13} />}</button><span>{x.text}</span>{x.day < day && !x.done && <em>Late</em>}</li>)}</ul>}
     <form className="quick" onSubmit={add}><input aria-label="Add something for today" placeholder="Add something for today" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" /><button aria-label="Add"><Plus size={18} /></button></form></section>;
 }
-export function Start({ name }) {
+const TRY = ["18% of 4500", "Time in Dubai", "5 feet in cm", "What is due today?"];
+/** Pip answers sums, times, units, dates and the visitor's own lists, on the device. */
+function AskPip({ onName }) {
+  const [q, setQ] = useState(""), [said, setSaid] = useState(null), tool = said?.go && toolOf(said.go);
+  const reply = (text) => { const a = answer(text); if (!a) return; if (a.name) onName?.(a.name.slice(0, 40)); setSaid({ ...a, q: text.trim() }); setQ(""); };
+  return <section className="c askc" aria-label="Ask Pip"><i aria-hidden="true" /><div><h2>Ask Pip</h2><div role="status">{said && <p key={said.q}><em>{said.q}</em>{said.say} {tool && <a href={`#/t/${tool.id}`}>Open {tool.name}</a>}</p>}</div></div>
+    <form className="quick" onSubmit={(e) => { e.preventDefault(); reply(q); }}><input aria-label="Ask Pip" placeholder="A sum, a time, a date…" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} enterKeyHint="send" /><button aria-label="Ask"><ArrowRight size={18} /></button></form>
+    {!said && <div className="chips" role="group" aria-label="Examples">{TRY.map((t) => <button type="button" key={t} onClick={() => reply(t)}>{t}</button>)}</div>}</section>;
+}
+export function Start({ name, onName }) {
   const ui = useUi(), ms = useNow(60000), now = new Date(ms), day = dayOf(now), [uses] = useSaved("uses", NONE), [, setGroup] = useSaved("group", ""), [, , old] = useRecent(), sites = useProjects();
   useEffect(() => { document.title = "Pip Lab"; }, []);
   const mine = useMemo(() => { const n = {}; for (const d of Object.values(uses)) for (const [id, k] of Object.entries(d || {})) n[id] = (n[id] || 0) + k; return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), ...FIRST])].map(toolOf).filter(Boolean).slice(0, 7); }, [uses]);
   const goOn = [...old.slice(0, 3).map((x) => ({ at: x.at, name: x.name, note: `${size(x.size)}, ${ago(x.at)}`, Icon: /pdf/.test(x.type) ? FileText : Image, go: () => { receive([again(x)]); location.hash = "#/open"; } })), ...sites.slice(0, 2).map((p) => ({ at: p.changed, name: p.name, note: `Changed ${ago(p.changed)}`, Icon: Globe, href: `#/edit/${p.id}` }))].sort((a, b) => b.at - a.at).slice(0, 3);
   return <main className="ap ap-home"><header className="hey"><div><h1>{greeting(now, name)}</h1><p>{today(now)}</p></div><a className="me-dot" href="#/me" aria-label="Me"><i aria-hidden="true" /></a></header>
+    <AskPip onName={onName} />
     <button type="button" className="find-b" onClick={() => sheet("find")}><Search size={18} aria-hidden="true" /><span>What do you need to do?</span></button>
     <section className="c quickc"><div className="tls">{mine.map((t) => <Tile key={t.id} t={t} />)}<a className="tl" href="#/tools" onClick={() => setGroup("")}><span className="gi is-all"><LayoutGrid size={21} strokeWidth={1.9} /></span><b>All tools</b></a></div></section>
     {goOn.length > 0 && <section className="c goon"><header><h2>Continue</h2></header><ul className="its">{goOn.map((x) => <Item key={x.name + x.at} Icon={x.Icon} name={x.name} note={x.note} href={x.href} onClick={x.go} />)}</ul></section>}
