@@ -5,6 +5,7 @@ import { again, remember, useRecent } from "./recent.js";
 import { example, kindOf } from "./sample.js";
 import Speak, { canHear } from "./Speak.jsx";
 import { problem } from "../help.js";
+import { useUi } from "../ui.js";
 import { canShare, download, finished, size, toBlob, useUrl } from "./use.js";
 
 /** Takes files by button, by dropping them anywhere on it, or by pasting. aside: a second place, such as a logo, that leaves pasted and shared files to the main one. */
@@ -27,10 +28,12 @@ export function Drop({ onFiles, accept = "image/*", many, title, hint, small, ca
     addEventListener("paste", paste); return () => removeEventListener("paste", paste);
   }, [aside]);
   const pick = (e) => { const l = [...e.target.files]; e.target.value = ""; if (l.length) take(l); };
-  return <div className={`put ${small ? "is-small" : ""} ${over ? "is-over" : ""}`}
+  // nobody drops a file on a phone: there the whole box is a button
+  const ui = useUi(), app = (ui === "phone" || ui === "tablet") && !small, head = title || (many ? "Drop your files here" : "Drop a file here");
+  return <div data-tap={app ? "" : undefined} onClick={app ? (e) => { if (!e.target.closest("button, a, input")) (camera ? cam : input).current.click(); } : undefined} className={`put ${small ? "is-small" : ""} ${over ? "is-over" : ""}`}
     onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); }}
     onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
-    {!small && <b>{over ? "Let go" : title || (many ? "Drop your files here" : "Drop a file here")}</b>}
+    {!small && <b>{over ? "Let go" : app ? head.replace(/^Drop (.+?)( here)?$/, "Add $1") : head}</b>}
     {!small && hint && <p>{hint}</p>}
     <div className="row">
       {camera && <button type="button" className="b lime" onClick={() => cam.current.click()}>{camera}</button>}
@@ -133,8 +136,15 @@ export function Framer({ img, ratio, at, onChange, round, guide }) {
     onKeyDown={(e) => { const d = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key]; if (d) { e.preventDefault(); onChange({ ...at, x: Math.min(1, Math.max(0, at.x + d[0])), y: Math.min(1, Math.max(0, at.y + d[1])) }); } }} />
     <p id={id} className="hush">Drag the picture to move it.</p><Slide label="Zoom" min={1} max={Math.max(4, Math.ceil(at.zoom))} step={0.02} value={at.zoom} show={(v) => `${v.toFixed(1)}×`} onChange={(zoom) => onChange({ ...at, zoom })} /></div>;
 }
+/** Shrinks the paper so the whole width shows. */
+function fitPaper(el) {
+  if (!el) return undefined;
+  const o = new ResizeObserver(() => { const w = el.clientWidth - 36, p = el.firstElementChild; if (w > 0 && p) p.style.setProperty("--fit", Math.min(1, w / 760).toFixed(3)); });
+  o.observe(el); return () => o.disconnect();
+}
+
 /** Prints only what is inside, which is also how to save a PDF with real text. */
 export function Print({ children, title, page = "A4" }) {
   const go = () => { const was = document.title; document.title = title || was; document.documentElement.dataset.print = "1"; const back = () => { delete document.documentElement.dataset.print; document.title = was; removeEventListener("afterprint", back); finished(); }; addEventListener("afterprint", back); setTimeout(() => window.print(), 60); };
-  return <div className="printer"><style>{`@page { size: ${page}; margin: 12mm; }`}</style><div className="row no-print"><button type="button" className="b lime" onClick={go}><Download size={16} />Save as PDF or print</button><span className="hush">Choose “Save as PDF” in the window that opens.</span></div><div className="sheet-wrap"><div className="sheet">{children}</div></div></div>;
+  return <div className="printer"><style>{`@page { size: ${page}; margin: 12mm; }`}</style><div className="row no-print"><button type="button" className="b lime" onClick={go}><Download size={16} />Save as PDF or print</button><span className="hush">Choose “Save as PDF” in the window that opens.</span></div><div className="sheet-wrap" ref={fitPaper}><div className="sheet">{children}</div></div></div>;
 }

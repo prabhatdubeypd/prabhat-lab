@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { toolOf } from "./tools/list.js";
+import { preview } from "./ui.js";
 
 /* Counts visits in Google Analytics and in our own database, and only after a yes.
    Google's own script is not used: it starts by itself, sends the real address and can look for emails and phone numbers on the page.
@@ -9,8 +10,8 @@ import { toolOf } from "./tools/list.js";
 const ID = "G-79EYYX5E0P", KEY = "lab_may", WHO = "lab_visit", HOME = "https://lab.prabhatdubey.com", HALF_HOUR = 1800000;
 // Our own database. This key is made to be public: with it one can only add a visit, never read one.
 const OWN = "lab_seen", DOOR = "https://enznuulufmkoivtmfynj.supabase.co/rest/v1/rpc/track_visit", PUBLIC = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuem51dWx1Zm1rb2l2dG1meW5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3ODc4MzMsImV4cCI6MjEwOTM2MzgzM30.Ne4fsUq6lJhobHONMEbMPX6VQSSrFVMUHjZggOaRKR8";
-const here = import.meta.env.PROD && location.hostname === "lab.prabhatdubey.com";
-const PAGES = { "": "Home", tools: "All tools", build: "Website editor", edit: "Editing a project", view: "Shared project", gh: "GitHub project", open: "Open a file", privacy: "Your data", how: "Guides", new: "What’s new" };
+const here = import.meta.env.PROD && location.hostname === "lab.prabhatdubey.com" && !preview; // the owner looking at it from the admin page is not a visit
+const PAGES = { "": "Home", tools: "All tools", saved: "Saved", me: "Me", build: "Website editor", edit: "Editing a project", view: "Shared project", gh: "GitHub project", open: "Open a file", privacy: "Your data", how: "Guides", new: "What’s new" };
 const get = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* storage is off: it lasts for this visit */ } };
 // a yes from before our own database was added does not cover it, so those people are asked again
 if (get("lab_count")) { if (get("lab_count") === "no" && !get(KEY)) put(KEY, "no"); put("lab_count", ""); }
@@ -72,5 +73,5 @@ export function choose(v) {
 }
 const hear = (f) => { heard.add(f); return () => heard.delete(f); };
 /** "yes", "no", or "" when nobody has answered yet. */
-export const useCount = () => useSyncExternalStore(hear, () => choice);
+export const useCount = () => useSyncExternalStore(hear, () => (preview ? "no" : choice));
 begin();

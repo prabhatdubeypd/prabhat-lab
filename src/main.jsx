@@ -6,6 +6,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/fraunces/full.css";
 import "./lab.css";
 import "./desk.css";
+import "./phone.css";
 import "./install.js";
 import { installed } from "./install.js";
 import App from "./App.jsx";

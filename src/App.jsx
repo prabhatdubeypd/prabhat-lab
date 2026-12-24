@@ -1,16 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import Bar from "./Bar.jsx";
-import Desk, { Directory } from "./Desk.jsx";
 import Tool from "./Tool.jsx";
 import { ready } from "./tools/data.js";
 import { collect, hand, isPdf, receive } from "./tools/inbox.js";
 import { toolOf } from "./tools/list.js";
-import Help from "./Help.jsx";
 import Ask from "./Ask.jsx";
 import Done from "./Done.jsx";
 import Undo from "./Undo.jsx";
 import { weak } from "./weak.js";
+import { Dock, Me, Saved, Shelf, Start, Up } from "./Phone.jsx";
+import { preview, useUi, useWide, way } from "./ui.js";
 import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
 // Every page is its own small download
@@ -23,17 +22,21 @@ const warm = ([page, id]) => Promise.race([(page === "t" ? Promise.resolve(toolO
 async function fetchShared() { const l = await collect().catch(() => null); if (l?.length === 1 && isPdf(l[0])) { hand(l); location.replace("#/t/read-pdf"); } }
 const read = () => location.hash.replace(/^#\/?/, "").split("/").map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
 const embed = new URLSearchParams(location.search).has("embed"); // inside somebody else's website: only the tool
+const TABS = ["", "tools", "saved", "me"];
 const calm = (p) => !["edit", "view", "gh"].includes(p);
 
 export default function App() {
   const [[page, id, ...rest], set] = useState(read);
-  const [name, setName] = useState(() => localStorage.getItem("lab_name") || "");
+  const [name, setName] = useState(() => localStorage.getItem("lab_name") || (preview ? "friend" : ""));
+  const ui = useUi(), wide = useWide();
   const [up, setUp] = useState(false), [boot] = useState(() => document.getElementById("boot")?.innerHTML || "");
   useEffect(() => {
     let was = read()[0], turn = 0;
     const go = async () => {
       const mine = ++turn; await warm(read()); if (read()[0] === "open") await fetchShared(); if (mine !== turn) return;
       const next = read(), soft = calm(was) && calm(next[0]) && !weak && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // like an app: going into something slides in, coming back slides out, and the menu's own pages only fade
+      document.documentElement.dataset.go = TABS.includes(was) && TABS.includes(next[0]) ? "tab" : way() < 0 ? "out" : "in";
       was = next[0];
       if (soft) { const v = document.startViewTransition(() => flushSync(() => set(next))); v.ready.catch(() => {}); v.finished.catch(() => {}); } else set(next); // a quick second tap skips the first animation
     };
@@ -55,7 +58,12 @@ export default function App() {
   const still = <div className="lab" aria-hidden="true" dangerouslySetInnerHTML={{ __html: boot }} />;
   if (!up) return still;
   const save = (n) => { const x = n || "friend"; try { localStorage.setItem("lab_name", x); } catch { /* storage is off: it lasts for this visit */ } setName(x); };
-  const where = page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" || page === "how" || page === "new" ? "tools" : "home";
+  const where = page === "saved" || page === "me" ? page : page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" || page === "how" || page === "new" ? "tools" : "home";
   if (where === "home" && !name && !embed) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Ask /></div></Suspense>;
-  return <div className="lab" data-page={page === "t" ? "tool" : undefined}>{embed ? <a className="by-pip" href={`${location.origin}/${location.hash}`} target="_blank" rel="noopener noreferrer">Pip Lab</a> : <Bar page={where} name={name} onName={save} />}{page === "build" ? <Suspense fallback={<BuildSkel />}><Home /></Suspense> : page === "t" ? <Tool id={id} /> : page === "privacy" ? <Suspense fallback={null}><Privacy /></Suspense> : page === "how" ? <Suspense fallback={null}><Guides id={id} /></Suspense> : page === "new" ? <Suspense fallback={null}><News /></Suspense> : page === "open" ? <Suspense fallback={null}><Inbox /></Suspense> : page === "tools" ? <main className="desk"><Directory full /></main> : <Desk name={name} onName={save} />}{!embed && <><Help where={(page === "t" && toolOf(id)?.name) || { build: "Website editor", tools: "Tools list", open: "Open a file", privacy: "Your data", how: "Guides", new: "What’s new" }[page] || "Home"} /><Ask /></>}<Done key={page === "t" ? id : page} id={page === "t" ? id : ""} /><Undo /></div>;
+  if (ui) {
+    const tab = TABS.includes(page), tool = page === "t", side = tool && ui !== "phone" && wide, on = tab ? page : tool || page === "open" ? "tools" : page === "build" || !["how", "new", "privacy"].includes(page) ? "" : "me";
+    const body = tool ? <Tool id={id} /> : page === "tools" ? <Shelf /> : page === "saved" ? <Saved /> : page === "me" ? <Me name={name} onName={save} /> : page === "build" ? <><Up title="Build a website" /><Suspense fallback={<BuildSkel />}><Home /></Suspense></> : ["privacy", "how", "new", "open"].includes(page) ? <><Up /><Suspense fallback={null}>{page === "privacy" ? <Privacy /> : page === "how" ? <Guides id={id} /> : page === "new" ? <News /> : <Inbox />}</Suspense></> : <Start name={name} />;
+    return <div className="lab is-app" data-page={tool ? "tool" : undefined} data-side={side || undefined}><Dock page={on} name={name} onName={save} hidden={tool && ui === "phone"} />{side && <Shelf at={id} />}{body}<Ask /><Done key={tool ? id : page} id={tool ? id : ""} /><Undo /></div>;
+  }
+  return <div className="lab" data-page={page === "t" ? "tool" : undefined}><a className="by-pip" href={`${location.origin}/${location.hash}`} target="_blank" rel="noopener noreferrer">Pip Lab</a>{page === "t" ? <Tool id={id} /> : <Shelf />}<Done key={id} id={page === "t" ? id : ""} /><Undo /></div>;
 }

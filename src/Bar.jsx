@@ -1,30 +1,44 @@
 import { useEffect, useRef, useState } from "react";
-import { Languages, Moon, Search, Settings2, Sun, X } from "lucide-react";
-import { backup, restore, useTrouble, wipe, dayOf } from "./tools/data.js";
+import { Search, X } from "lucide-react";
+import { backup, restore, wipe, dayOf } from "./tools/data.js";
 import { useRecent } from "./tools/recent.js";
 import { download, say } from "./tools/use.js";
-import { findTools, TOOLS } from "./tools/list.js";
+import { findTools, TOOLS, toolOf } from "./tools/list.js";
+import { answer } from "./tools/ask.js";
 import { Sure, Tick } from "./tools/kit.jsx";
 import { lang, LANGS, speak } from "./lang.js";
 import { useDark } from "./dark.js";
 import Install from "./Install.jsx";
 import { MAIL, mail } from "./help.js";
 
-export function Sheet({ label, close, children, className = "" }) {
-  const box = useRef(null);
-  useEffect(() => { box.current.showModal(); }, []);
-  return <dialog ref={box} className={`pop ${className}`} aria-label={label} onClose={close} onClick={(e) => e.target === box.current && close()}><div className="lid"><h2>{label}</h2><button type="button" className="ib" aria-label="Close" onClick={close}><X size={18} /></button></div>{children}</dialog>;
+/** On a phone and a tablet a panel is pulled down to close it. */
+function usePull(close) {
+  const from = useRef(null), panel = (e) => e.currentTarget.closest("dialog");
+  const down = (e) => { if (!/phone|tablet/.test(document.documentElement.dataset.ui) || e.target.closest("button, a, input")) return; from.current = e.clientY; panel(e).style.setProperty("transition", "none"); e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = (e) => { if (from.current !== null) panel(e).style.setProperty("translate", `0 ${Math.max(0, e.clientY - from.current)}px`); };
+  const end = (e) => { if (from.current === null) return; const d = e.clientY - from.current, st = panel(e).style; from.current = null; st.setProperty("transition", "translate .24s cubic-bezier(.16,1,.3,1)"); if (d > 90 && e.type === "pointerup") { st.setProperty("translate", "0 100%"); setTimeout(close, 180); } else st.removeProperty("translate"); };
+  return { onPointerDown: down, onPointerMove: move, onPointerUp: end, onPointerCancel: end };
 }
 
-function Finder({ close }) {
+export function Sheet({ label, close, children, className = "" }) {
+  const box = useRef(null), pull = usePull(close);
+  useEffect(() => { box.current.showModal(); }, []);
+  return <dialog ref={box} className={`pop ${className}`} aria-label={label} onClose={close} onClick={(e) => e.target === box.current && close()}><div className="lid" {...pull}><h2>{label}</h2><button type="button" className="ib" aria-label="Close" onClick={close}><X size={18} /></button></div>{children}</dialog>;
+}
+
+/** ask: the same field also answers sums, dates and "remind me", on Enter or with its own row. */
+export function Finder({ close, ask, onName }) {
+  const [said, setSaid] = useState(null);
   const box = useRef(null), [q, setQ] = useState(""), [at, setAt] = useState(0);
   useEffect(() => { box.current.showModal(); }, []);
   const list = (q.trim() ? findTools(q) : TOOLS).slice(0, 40);
   const go = (t) => { close(); if (t) location.hash = `#/t/${t.id}`; };
+  const reply = () => { const a = answer(q); if (!a) return; if (a.name) onName?.(a.name.slice(0, 40)); setSaid(a); };
   return <dialog ref={box} className="pop finder" aria-label="Find a tool" onClose={close} onClick={(e) => e.target === box.current && close()}>
-    <div className="find"><Search size={18} aria-hidden="true" /><input autoFocus aria-label="Find a tool" placeholder="What do you need to do?" value={q} spellCheck="false" onChange={(e) => { setQ(e.target.value); setAt(0); }} onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + list.length) % Math.max(1, list.length)); } if (e.key === "Enter") { e.preventDefault(); go(list[at]); } }} /><button type="button" className="ib" aria-label="Close" onClick={close}><X size={18} /></button></div>
+    <div className="find"><Search size={18} aria-hidden="true" /><input autoFocus aria-label="Find a tool" placeholder="What do you need to do?" value={q} spellCheck="false" enterKeyHint="search" onChange={(e) => { setQ(e.target.value); setAt(0); setSaid(null); }} onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + list.length) % Math.max(1, list.length)); } if (e.key === "Enter") { e.preventDefault(); if (ask && q.trim() && (!list.length || /^(add|remind|todo|note)\b|\d/i.test(q.trim()))) reply(); else go(list[at]); } }} /><button type="button" className="ib" aria-label="Close" onClick={close}><X size={18} /></button></div>
+    {ask && q.trim() && (said ? <p className="said" role="status">{said.say} {toolOf(said.go) && <a href={`#/t/${said.go}`} onClick={close}>Open {toolOf(said.go).name}</a>}</p> : <button type="button" className="askp" onClick={reply}><i aria-hidden="true" /><span>Ask Pip: <b>{q.trim()}</b></span></button>)}
     <ul>{list.map((t, i) => <li key={t.id}><a href={`#/t/${t.id}`} aria-current={i === at || undefined} ref={(n) => { if (i === at) n?.scrollIntoView({ block: "nearest" }); }} onClick={close} onPointerEnter={() => t.load().catch(() => {})}><t.Icon size={18} /><b>{t.name}</b><span>{t.what}</span></a></li>)}</ul>
-    {!list.length && <p className="hush pad">No tool does that yet. Try one word, like “pdf” or “photo”.</p>}
+    {!list.length && !said && <p className="hush pad">No tool does that yet. Try one word, like “pdf” or “photo”.</p>}
   </dialog>;
 }
 
@@ -45,27 +59,7 @@ export function YourData({ close, name, onName }) {
   </Sheet>;
 }
 
-function Tongue({ close }) {
+export function Tongue({ close }) {
   return <Sheet label="Language" close={close}><ul className="tongues" data-as-is>{LANGS.map(([v, n]) => <li key={v}><button type="button" className="b" lang={v} aria-pressed={v === lang} onClick={() => (v === lang ? close() : speak(v))}>{n}</button></li>)}</ul><p className="hush">Names, menus and the main buttons change. Many words inside the tools are still in English. The translations were made by AI, so <a className="as-link" href={mail("A better translation")}>tell us</a> if a word is wrong.</p></Sheet>;
 }
 
-export default function Bar({ page, name, onName }) {
-  const [dark, setDark] = useDark(), [open, setOpen] = useState(""), trouble = useTrouble();
-  useEffect(() => {
-    const k = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen("find"); } };
-    addEventListener("keydown", k); return () => removeEventListener("keydown", k);
-  }, []);
-  return <>
-    <header className="nav"><a className="logo" href="#/" aria-label="Pip Lab, home"><i aria-hidden="true" />Pip Lab</a>
-      <nav aria-label="Main"><a href="#/" aria-current={page === "home" ? "page" : undefined}>Home</a><a href="#/tools" aria-current={page === "tools" ? "page" : undefined}>Tools</a><a href="#/build" aria-current={page === "build" ? "page" : undefined}>Code</a></nav>
-      <span className="grow" /><a className="by" href="https://www.instagram.com/prabhatcreatives/" target="_blank" rel="noopener noreferrer" title="Prabhatcreatives on Instagram">By Prabhatcreatives</a>
-      <button type="button" className="ib round" aria-label="Find a tool" title="Find a tool (Ctrl K)" onClick={() => setOpen("find")}><Search size={18} /></button>
-      <button type="button" className="ib round" aria-label="Language" title="Language" onClick={() => setOpen("tongue")}><Languages size={18} /></button>
-      <button type="button" className="ib round" data-dark aria-label={dark ? "Light colours" : "Dark colours"} onClick={() => setDark(!dark)}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
-      <button type="button" className="ib round" aria-label="You and your data" onClick={() => setOpen("data")}><Settings2 size={18} /></button></header>
-    {trouble && <p role="alert" className="oops wide">{trouble}</p>}
-    {open === "find" && <Finder close={() => setOpen("")} />}
-    {open === "tongue" && <Tongue close={() => setOpen("")} />}
-    {open === "data" && <YourData close={() => setOpen("")} name={name} onName={onName} />}
-  </>;
-}

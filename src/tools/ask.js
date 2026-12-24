@@ -61,7 +61,7 @@ export function answer(q) {
   if ((m = q.trim().match(/^(?:call me|my name is|i am called)\s+(.{1,40}?)[.!]*$/i))) return { say: `Nice to meet you, ${m[1]}.`, name: m[1] };
   if (/^(hi+|hey+|hello|namaste|hlo|yo)\b/.test(t) && t.length < 20) return { say: "Hello. Ask me a sum, a date, a unit, the time somewhere, or what is on your list." };
   if (/^(thanks|thank you|thx|shukriya|dhanyavaad)/.test(t)) return { say: "Any time." };
-  if (/\b(report|support|contact|complain|complaint|bug|feedback|not working|broken)\b/.test(t) && t.length < 60 && !/^(add|remind|todo)/.test(t)) return { say: `Write to ${MAIL}. The Report a problem button at the foot of this page starts the email for you.` };
+  if (/\b(report|support|contact|complain|complaint|bug|feedback|not working|broken)\b/.test(t) && t.length < 60 && !/^(add|remind|todo)/.test(t)) return { say: `Write to ${MAIL}. Report a problem on the Me page starts the email for you.` };
   if (/(what can you do|help|who are you|how do you work)/.test(t) && t.length < 40) return { say: "I know the clock, sums, units, dates and your own lists, and I can find any tool. I am not an AI, and nothing you type leaves this device. Try “18% of 4500”, “5 feet in cm” or “add task call Ravi tomorrow”." };
   if ((m = q.trim().match(/^(?:add (?:a )?(?:task|todo|to-do)|remind me to|todo:?)\s+(.+)$/i))) {
     const w = when(m[1], today), day = w.day || dateIn(m[1]) || today; const text = w.day || w.time || w.again ? w.text : m[1].replace(/\s*\b(?:on\s+)?(today|tomorrow|day after tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day|in \d+ (?:day|week)s?|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+\d{4})?)\s*$/i, "").trim() || m[1];
