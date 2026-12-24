@@ -22,6 +22,7 @@ import java.util.ArrayList;
 public class OpenActivity extends LauncherActivity {
     private static final int READ = Intent.FLAG_GRANT_READ_URI_PERMISSION;
     private static final int TASK = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NEW_DOCUMENT;
+    private static final int MOST = 200000;
     private static final Uri FIRST = Uri.parse("https://lab.prabhatdubey.com/?app=first#/open");
 
     @Override
@@ -37,6 +38,7 @@ public class OpenActivity extends LauncherActivity {
             } else if (!prefs().getBoolean("ready", false) && i.getComponent() != null) {
                 ArrayList<Uri> l = shared(i);
                 if (!l.isEmpty()) give(l, i.getType(), i.getFlags());
+                else if (Intent.ACTION_SEND.equals(i.getAction())) keepWords(i);
             }
         }
         super.onCreate(state);
@@ -78,8 +80,20 @@ public class OpenActivity extends LauncherActivity {
             }
             kept.add(u.toString());
         }
-        prefs().edit().putString("files", TextUtils.join("\n", kept)).putString("type", type).putLong("at", System.currentTimeMillis()).apply();
+        prefs().edit().remove("text").putString("files", TextUtils.join("\n", kept)).putString("type", type).putLong("at", System.currentTimeMillis()).apply();
         setIntent(new Intent(Intent.ACTION_VIEW, FIRST).setClass(this, OpenActivity.class).setFlags(flags & TASK));
+    }
+
+    /** Words from another app, for example a message. Before the page was ever here, the website itself would refuse them, so they wait like a file does. */
+    private void keepWords(Intent i) {
+        CharSequence text = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (TextUtils.isEmpty(text) || text.length() > MOST) return;
+        prefs().edit().remove("files").putString("text", text.toString()).putString("type", "text/plain").putLong("at", System.currentTimeMillis()).apply();
+        setIntent(new Intent(Intent.ACTION_VIEW, FIRST).setClass(this, OpenActivity.class).setFlags(i.getFlags() & TASK));
+    }
+
+    static Intent words(Context c, String text) {
+        return new Intent(Intent.ACTION_SEND).setClass(c, OpenActivity.class).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
     }
 
     static Intent share(Context c, ArrayList<Uri> l, String type, int flags) {

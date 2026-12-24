@@ -10,7 +10,7 @@ import android.os.Bundle;
 import java.util.ArrayList;
 
 /**
- * The page calls this once (piplab://ready), when it can take files for the first time. The file that is waiting is handed over now.
+ * The page calls this once (piplab://ready), when it can take files for the first time. The file or the words that are waiting are handed over now.
  * Any page could call it, so it does nothing unless this person tapped a file a moment ago.
  */
 public class ReadyActivity extends Activity {
@@ -20,12 +20,12 @@ public class ReadyActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         SharedPreferences p = getSharedPreferences("pip", MODE_PRIVATE);
-        String files = p.getString("files", "");
-        if (!files.isEmpty() && System.currentTimeMillis() - p.getLong("at", 0) < KEEP) {
+        String files = p.getString("files", ""), text = p.getString("text", "");
+        if (!(files.isEmpty() && text.isEmpty()) && System.currentTimeMillis() - p.getLong("at", 0) < KEEP) {
             ArrayList<Uri> l = new ArrayList<>();
-            for (String s : files.split("\n")) l.add(Uri.parse(s));
-            Intent go = OpenActivity.share(this, l, p.getString("type", "*/*"), 0);
-            p.edit().putBoolean("ready", true).remove("files").remove("type").remove("at").apply();
+            if (!files.isEmpty()) for (String s : files.split("\n")) l.add(Uri.parse(s));
+            Intent go = l.isEmpty() ? OpenActivity.words(this, text) : OpenActivity.share(this, l, p.getString("type", "*/*"), 0);
+            p.edit().putBoolean("ready", true).remove("files").remove("text").remove("type").remove("at").apply();
             // the empty first window is not needed any more
             for (ActivityManager.AppTask t : getSystemService(ActivityManager.class).getAppTasks()) {
                 ActivityManager.RecentTaskInfo info = t.getTaskInfo();
