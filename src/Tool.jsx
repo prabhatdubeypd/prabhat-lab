@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, Ellipsis, Share2, ShieldCheck, Star } from "lucide-react";
+import { ArrowDown, ArrowLeft, AtSign, Droplet, Ellipsis, GraduationCap, ImagePlus, ListChecks, Palette, PanelsTopLeft, Settings2, Share2, ShieldCheck, SlidersHorizontal, Sparkle, Star, Type, UserRound, UsersRound, Wallet } from "lucide-react";
+import { useFrame } from "./frame.js";
 import { Sheet } from "./Bar.jsx";
 import { back, typeInto, useUi } from "./ui.js";
 import { used, useSaved } from "./tools/data.js";
@@ -29,33 +30,9 @@ function Slow() {
 /** Chosen once: swapping the part while it is open would lose what was typed. */
 function Open({ t }) { const [Part] = useState(() => t.load.here?.[t.C] || PARTS[t.id]); return <Part />; }
 
-const shown = (b) => b.offsetParent && !b.disabled && !b.closest(".put, .busy, .rowsy, .order, .oops, .cues, dialog, .act-bar");
-/** The one button this tool is about right now: save if there is something to save, else the green one, else the dark one. */
-const main = (el) => { const of = (s) => [...el.querySelectorAll(s)].filter(shown); return of(".save .b.lime, .board .b.lime")[0] || of(".pane .b.lime").at(-1) || of(".pane .b.deep").at(-1); };
-/** Is there a real picture in it? A list with thumbnails or a form is not one. */
-const pictured = (live) => [...live.querySelectorAll("canvas, img, video")].some((x) => x.offsetWidth >= 120 && !x.closest(".sheet, .order"));
-
-/** Phone and tablet: the picture stays on screen, its options sit in a panel that can be pulled up, and the main button never scrolls away. */
-function useFits(box, id, ui) {
-  const [more, setMore] = useState(false), [go, setGo] = useState(null);
-  useEffect(() => {
-    const el = box.current; if (!el || ui === "" || ui === "desk") return; let f = 0;
-    const look = () => { f = 0; const H = innerHeight, small = innerWidth <= 900, splits = el.querySelectorAll(".split");
-      const s = splits[0], live = s?.querySelector(":scope > .live"), panel = live && [...s.children].find((x) => x !== live);
-      const stage = ui === "phone" && H > 520 && splits.length === 1 && s.parentElement === el && s.children.length === 2 && !!live && pictured(live) && ![...el.children].some((x) => x !== s && x.matches(".pane, .split, .stack, .c"));
-      if (el.hasAttribute("data-stage") !== stage) { el.toggleAttribute("data-stage", stage); if (stage) scrollTo(0, 0); }
-      if (stage) { size.observe(panel); el.style.setProperty("--ph", `${panel.offsetHeight}px`); }
-      for (const l of el.querySelectorAll(".split > .live")) { const pin = !stage && small && H > 520 && l.offsetHeight <= H * 0.58 && l.parentElement.offsetHeight - l.offsetHeight > 120; if (("pin" in l.dataset) !== pin) l.toggleAttribute("data-pin", pin); }
-      const last = [...el.querySelectorAll(".pane")].filter((p) => !p.matches(".live")).at(-1), end = !stage && last && last.querySelector("button, input, select, textarea") ? last.getBoundingClientRect().bottom : 0;
-      setMore(small && end > H + 56);
-      const b = main(el), r = b?.getBoundingClientRect(), hold = stage && b?.closest(".live, .pane")?.getBoundingClientRect(), low = hold ? Math.min(hold.bottom, H) : H, gone = !!b && (r.bottom > low - 4 || r.top < Math.max(50, hold ? hold.top : 0)), text = gone ? b.innerHTML : "";
-      setGo((o) => (gone ? (o?.b === b && o.text === text ? o : { b, text }) : null)); };
-    const soon = () => { f ||= requestAnimationFrame(look); }, size = new ResizeObserver(soon), kids = new MutationObserver((l) => { if (l.some((m) => !m.target.closest?.(".act-bar"))) soon(); });
-    size.observe(el); kids.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] }); addEventListener("scroll", soon, { passive: true, capture: true }); addEventListener("resize", soon); soon();
-    return () => { cancelAnimationFrame(f); size.disconnect(); kids.disconnect(); removeEventListener("scroll", soon, { capture: true }); removeEventListener("resize", soon); el.removeAttribute("data-stage"); };
-  }, [box, id, ui]);
-  return [more, go];
-}
+/** A picture for every kind of option, so the bar is read at a glance. */
+const ICONS = [[/^(words|text|details|your details|letter)/i, Type], [/^(style|look|design)/i, Palette], [/colour/i, Droplet], [/^(adjust|size)/i, SlidersHorizontal], [/^(files|photo)/i, ImagePlus], [/^more$/i, Settings2], [/^(personal|about|client|who)/i, UserRound], [/experience|work|job|earning|taken|money|budget|cost|pay/i, Wallet], [/education|study|exam/i, GraduationCap], [/skill|project|award/i, Sparkle], [/contact|phone|address|link/i, AtSign], [/item|list|line|days|plan|packing/i, ListChecks], [/famil/i, UsersRound]];
+const iconOf = (n) => ICONS.find(([re]) => re.test(n))?.[1] || PanelsTopLeft;
 
 /** The handle on the options panel: pull it, or tap it to switch between small and big. */
 function Grab() {
@@ -68,18 +45,19 @@ function Grab() {
 }
 
 export default function Tool({ id }) {
-  const ui = useUi(), box = useRef(null), [more, go] = useFits(box, id, ui), [menu, setMenu] = useState(false);
+  const ui = useUi(), box = useRef(null), { more, go, tabs, tab, setTab, on: framed } = useFrame(box, id, ui), [menu, setMenu] = useState(false);
   const t = toolOf(id), [stars, setStars] = useSaved("stars", EMPTY), [share, setShare] = useState(false), [turn, setTurn] = useState(0);
   // “Do another”: the tool starts empty again, and its settings are still there
-  useEffect(() => { const on = () => { setTurn((n) => n + 1); scrollTo({ top: 0, behavior: "smooth" }); }; addEventListener("lab-again", on); return () => removeEventListener("lab-again", on); }, []);
-  useEffect(() => { if (!t) return; document.title = `${t.name} | Pip Lab`; used(t.id); scrollTo(0, 0); const el = box.current; el.style.removeProperty("--panel"); return typeInto(el); }, [t]);
+  useEffect(() => { const on = () => { setTurn((n) => n + 1); box.current?.scrollTo({ top: 0, behavior: "smooth" }); }; addEventListener("lab-again", on); return () => removeEventListener("lab-again", on); }, []);
+  useEffect(() => { if (!t) return; document.title = `${t.name} | Pip Lab`; used(t.id); const el = box.current; scrollTo(0, 0); el.scrollTo(0, 0); el.style.removeProperty("--panel"); el.removeAttribute("data-small"); return typeInto(el); }, [t]);
   const near = useMemo(() => (t ? TOOLS.filter((x) => x.group === t.group && x.id !== t.id).slice(0, 6) : []), [t]);
   if (!t) return <main className="tool"><div className="c pane"><h1>There is no tool here</h1><p>The link may be old.</p><div className="row"><a className="b deep" href="#/tools">See all tools</a></div></div></main>;
   const on = stars.includes(t.id);
   return <main className="tool" ref={box}><header>{ui ? <button type="button" className="ib round" aria-label="Back" onClick={() => back()}><ArrowLeft size={18} /></button> : <a className="ib round" href="#/tools" aria-label="All tools"><ArrowLeft size={18} /></a>}<span className="ic"><t.Icon size={24} /></span><div><h1>{t.name}</h1><p>{t.what}</p></div>
-    <span className="grow" /><span className="safe"><ShieldCheck size={15} />Stays on your device</span><button type="button" className="star is-share" aria-label="Share this tool" onClick={() => setShare(true)}><Share2 size={18} /></button><button type="button" className="star" aria-pressed={on} aria-label={on ? "Remove from favourites" : "Add to favourites"} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={18} /></button>{ui && <button type="button" className="star" aria-label="More" onClick={() => setMenu(true)}><Ellipsis size={19} /></button>}</header>
+    <span className="grow" /><span className="safe"><ShieldCheck size={15} />Stays on your device</span><button type="button" className="star is-share" aria-label="Share this tool" onClick={() => setShare(true)}><Share2 size={18} /></button><button type="button" className="star" aria-pressed={on} aria-label={on ? "Remove from favourites" : "Add to favourites"} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={18} /></button>{ui && <button type="button" className="star" aria-label="More" onClick={() => setMenu(true)}><Ellipsis size={19} /></button>}{ui && go && (framed || ui === "desk") && <button type="button" className="b lime st-go" disabled={go.off} dangerouslySetInnerHTML={{ __html: go.text }} onClick={() => go.b.click()} />}</header>
     <Net key={`${t.id}${turn}`} name={t.name}><Suspense fallback={<Slow />}><Open t={t} /></Suspense></Net>
-    {(ui === "phone" || ui === "tablet") && <><Grab key={`${t.id}-grab`} /><div className="act-bar" data-on={!!(more || go)} aria-hidden={!(more || go)}>{more && <button type="button" className="b down" aria-label="More options" onClick={() => scrollBy({ top: innerHeight * 0.45, behavior: "smooth" })}><ArrowDown size={18} />{!go && "More options"}</button>}{go && <button type="button" className="b lime" dangerouslySetInnerHTML={{ __html: go.text }} onClick={() => go.b.click()} />}</div></>}
+    {framed && tabs.length > 0 && <nav className="st-tabs st-auto" aria-label="Options">{tabs.map((n) => { const I = iconOf(n); return <button key={n} type="button" aria-pressed={n === tab} onClick={() => setTab(n)}><I size={20} /><span>{n}</span></button>; })}</nav>}
+    {framed && <Grab key={`${t.id}-grab`} />}{!framed && ui && ui !== "desk" && <><div className="act-bar" data-on={!!(more || go)} aria-hidden={!(more || go)}>{more && <button type="button" className="b down" aria-label="More options" onClick={() => box.current.scrollBy({ top: innerHeight * 0.45, behavior: "smooth" })}><ArrowDown size={18} />{!go && "More options"}</button>}{go && <button type="button" className="b lime" dangerouslySetInnerHTML={{ __html: go.text }} onClick={() => go.b.click()} />}</div></>}
     {!ui && <After key={`${t.id}-after`} t={t} onShare={() => setShare(true)} />}{share && <ShareTool t={t} close={() => setShare(false)} />}
-    {menu && <Sheet label={t.name} close={() => setMenu(false)}><p>{t.what}</p><div className="row"><button type="button" className="b lime" onClick={() => { setMenu(false); setShare(true); }}><Share2 size={16} />Share</button><a className="b" href={problem(t.name)}>Report a problem</a></div><After t={t} onShare={() => { setMenu(false); setShare(true); }} /><nav className="near" aria-label="More tools">{near.map((x) => <a key={x.id} href={`#/t/${x.id}`} onClick={() => setMenu(false)}><x.Icon size={16} />{x.name}</a>)}</nav></Sheet>}</main>;
+    {menu && <Sheet label={t.name} close={() => setMenu(false)}><p>{t.what}</p><div className="row"><button type="button" className="b lime" onClick={() => { setMenu(false); setShare(true); }}><Share2 size={16} />Share</button><button type="button" className="b" aria-pressed={on} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={16} />{on ? "Remove from favourites" : "Add to favourites"}</button><a className="b" href={problem(t.name)}>Report a problem</a></div><After t={t} onShare={() => { setMenu(false); setShare(true); }} /><nav className="near" aria-label="More tools">{near.map((x) => <a key={x.id} href={`#/t/${x.id}`} onClick={() => setMenu(false)}><x.Icon size={16} />{x.name}</a>)}</nav></Sheet>}</main>;
 }

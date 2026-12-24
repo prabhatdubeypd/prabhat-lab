@@ -19,5 +19,9 @@
   ["A page and share button for each tool, guides, ready sets, whats new", "done", "Every tool has its own address for Google and WhatsApp, and can be put on another website"],
   ["Undo, recent files, examples, voice typing, many steps at once", "done", "Recent files and voice typing are off until someone turns them on"],
   ["10 languages", "done", "Names, menus and main buttons. Made by AI, not checked by native speakers"],
-  ["App design for phone, tablet and computer", "done", "One menu, + button, Home, Tools, Saved and Me, pull-up options, and a live preview in admin"]
+  ["App design for phone, tablet and computer", "done", "One menu, + button, Home, Tools, Saved and Me, pull-up options, and a live preview in admin"],
+  ["Editor design in every tool", "done", "Same frame as the photo editor on all three sizes"],
+  ["All iLovePDF tools, with OCR", "part", "Being built"],
+  ["New study, everyday and developer tools", "part", "Being built"],
+  ["Chrome extension", "part", "Being built"]
 ]
