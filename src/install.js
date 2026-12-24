@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { hand, isPdf, receive } from "./tools/inbox.js";
+import { hand, homeOf, receive } from "./tools/inbox.js";
 
 let ask = null; const subs = new Set(), tell = () => subs.forEach((f) => f());
 export const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -16,9 +16,9 @@ export const firstFile = /[?&]app=first\b/.test(location.search);
 export const callApp = () => { location.href = "intent://ready#Intent;scheme=piplab;package=com.prabhatdubey.piplab;end"; };
 export const canTake = () => navigator.serviceWorker?.ready ?? new Promise(() => {});
 
-// "Open with Pip Lab" on a computer
+// "Open with Pip Lab" on a computer: one document opens at once, anything else asks what to do
 window.launchQueue?.setConsumer(async (p) => {
   if (!p.files?.length) return;
   const l = await Promise.all(p.files.map((h) => h.getFile())); receive(l); hand(l);
-  location.hash = l.length === 1 && isPdf(l[0]) ? "#/t/read-pdf" : "#/open";
+  const home = l.length === 1 ? homeOf(l[0]) : ""; location.hash = home ? `#/t/${home}` : "#/open";
 });

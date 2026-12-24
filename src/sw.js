@@ -18,7 +18,7 @@ async function shared(q) {
   await caches.delete("lab-in"); const c = await caches.open("lab-in"), d = await q.formData(), l = d.getAll("files").filter((f) => f instanceof File && f.size); let i = 0;
   // only words, for example a message: they become a small text file
   const words = [...new Set(["title", "text", "url"].map((k) => String(d.get(k) || "").trim()).filter(Boolean))].join("\n"); if (!l.length && words) l.push(new File([words], "Shared text.txt", { type: "text/plain" }));
-  for (const f of l) await c.put(at(`shared/${i++}`), new Response(f, { headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(f.name.slice(0, 180)) } }));
+  for (const f of l) await c.put(at(`shared/${i++}`), new Response(f, { headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(f.name.slice(0, 180)), "x-at": String(Date.now()) } }));
   return Response.redirect(at(`./?shared=${Date.now()}#/open`), 303);
 }
 self.addEventListener("fetch", (e) => {

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import Tool from "./Tool.jsx";
 import { ready } from "./tools/data.js";
-import { collect, hand, homeOf, receive, toolsFor } from "./tools/inbox.js";
+import { collect, hand, homeOf, receive, tidy, toolsFor } from "./tools/inbox.js";
 import { toolOf } from "./tools/list.js";
 import Ask from "./Ask.jsx";
 import { Everything } from "./About.jsx";
@@ -21,6 +21,8 @@ const warm = ([page, id]) => Promise.race([(page === "t" ? Promise.resolve(toolO
 
 /** Shared from WhatsApp or another app. One PDF opens for reading at once; anything else asks what to do. */
 async function fetchShared() { const l = await collect().catch(() => null); if (l?.length !== 1) return; const home = homeOf(l[0]), to = home ? [home] : toolsFor(l); if (to.length === 1) { hand(l); location.replace(`#/t/${to[0]}`); } }
+/** The page had to load again after a tool was opened for a shared file: that tool gets the file now. */
+const fetchAgain = () => (/[?&]shared=/.test(location.search) ? collect().then((l) => { if (l?.length) hand(l, true); }) : tidy()).catch(() => {});
 const read = () => location.hash.replace(/^#\/?/, "").split("/").map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
 const embed = new URLSearchParams(location.search).has("embed"); // inside somebody else's website: only the tool
 const TABS = ["", "tools", "saved", "me"];
@@ -42,7 +44,7 @@ export default function App() {
       if (soft) { const v = document.startViewTransition(() => flushSync(() => set(next))); v.ready.catch(() => {}); v.finished.catch(() => {}); } else set(next); // a quick second tap skips the first animation
     };
     addEventListener("hashchange", go);
-    ready.then(() => setUp(true)); if (read()[0] === "open") fetchShared();
+    ready.then(() => setUp(true)); if (read()[0] === "open") fetchShared(); else fetchAgain();
     return () => removeEventListener("hashchange", go);
   }, []);
   // a file dropped or pasted where no tool is waiting for one

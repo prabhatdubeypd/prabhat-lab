@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Copy, Download, FolderOpen, Share2, X } from "lucide-react";
-import { claim, fits } from "./inbox.js";
+import { claim, fits, HANDED } from "./inbox.js";
 import { again, remember, useRecent } from "./recent.js";
 import { example, kindOf } from "./sample.js";
 import Speak, { canHear } from "./Speak.jsx";
@@ -9,7 +9,8 @@ import { useUi } from "../ui.js";
 import { canShare, download, finished, size, toBlob, useUrl } from "./use.js";
 
 /** Takes files by button, by dropping them anywhere on it, or by pasting. aside: a second place, such as a logo, that leaves pasted and shared files to the main one. */
-export function Drop({ onFiles, accept = "image/*", many, title, hint, small, camera, aside }) {
+/** sent: takes files that were sent to this tool from another app or tool. The page that only asks what to do leaves them for the tool. */
+export function Drop({ onFiles, accept = "image/*", many, title, hint, small, camera, aside, sent = true }) {
   const input = useRef(null), cam = useRef(null), [over, setOver] = useState(false), [bad, setBad] = useState("");
   const latest = useRef(null);
   const take = (list) => {
@@ -20,8 +21,7 @@ export function Drop({ onFiles, accept = "image/*", many, title, hint, small, ca
   const kind = small || aside ? "" : kindOf(accept, here()), [, , old] = useRecent(), before = small || aside ? [] : old.filter((x) => fits(accept, x)).slice(0, 4);
   const show = async () => { try { onFiles(await example(kind, many)); } catch { setBad("The example could not be made."); } };
   useEffect(() => { latest.current = take; });
-  // a file that was sent to this tool from another app or tool
-  useEffect(() => { if (aside) return; const l = claim((f) => fits(accept, f)); if (l.length) latest.current(l); }, [accept, aside]);
+  useEffect(() => { if (aside || !sent) return; const go = () => { const l = claim((f) => fits(accept, f)); if (l.length) latest.current(l); }; go(); addEventListener(HANDED, go); return () => removeEventListener(HANDED, go); }, [accept, aside, sent]);
   useEffect(() => {
     if (aside) return;
     const paste = (e) => { const l = e.clipboardData?.files; if (l?.length) { e.preventDefault(); latest.current(l); } };

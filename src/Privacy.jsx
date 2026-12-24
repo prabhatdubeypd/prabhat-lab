@@ -6,7 +6,7 @@ import { choose, useCount } from "./count.js";
 const YES = [
   ["We cannot see your work.", "No account and no ads. We cannot see your name, your files or what you type."],
   ["Your files are never uploaded.", "PDFs, photos and videos are opened and changed on your own phone or computer."],
-  ["What you save stays on this device.", "Notes, tasks, invoices and website projects are kept in this browser only. So are the last files you opened, if you turn that on. If you clear its data they are gone, so download a backup of what matters."],
+  ["What you save stays on this device.", "Notes, tasks, invoices and website projects are kept in this browser only. So are the last files you opened, if you turn that on. A file you open from another app, such as WhatsApp, waits here too and is removed soon after a tool has opened it. If you clear its data they are gone, so download a backup of what matters."],
 ];
 const NET = [
   "If you say yes to counting visits, Google Analytics and our own database are told which pages and tools you open.",

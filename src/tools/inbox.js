@@ -5,20 +5,28 @@ let files = [], waiting = [], late = 0;
 const subs = new Set(), hear = (f) => { subs.add(f); return () => subs.delete(f); };
 export const useInbox = () => useSyncExternalStore(hear, () => files);
 export const receive = (l) => { files = [...l]; waiting = []; subs.forEach((f) => f()); };
-/** Gives files to the tool that opens next. If it does not take them soon, they are not given to any other. */
-export const hand = (l) => { waiting = [...l]; clearTimeout(late); late = setTimeout(() => { waiting = []; }, 20000); };
-export const claim = (fits) => { const l = waiting.filter(fits); if (l.length) waiting = []; return l; };
+/** Gives files to the tool that opens next. If it does not take them soon, they are not given to any other. here: the tool may already be open. */
+export const hand = (l, here) => { waiting = [...l]; clearTimeout(late); late = setTimeout(() => { waiting = []; }, 30000); if (here) dispatchEvent(new Event(HANDED)); };
+export const HANDED = "lab-handed";
+export const claim = (fits) => { const l = waiting.filter(fits); if (l.length) { waiting = []; done(); } return l; };
 
 /** Is this file one of the kinds in an accept list? */
 export const fits = (accept, f) => accept.split(",").map((a) => a.trim()).some((k) => k === "*/*" || (k.startsWith(".") ? f.name.toLowerCase().endsWith(k) : k.endsWith("/*") ? f.type.startsWith(k.slice(0, -1)) || (k === "image/*" && /\.(heic|heif)$/i.test(f.name)) : f.type === k));
 export const isPdf = (f) => fits("application/pdf,.pdf", f);
 
-/** What another app shared is kept by the service worker until this page picks it up. */
+/** What another app shared is kept on the device by the service worker. It goes away a moment after a tool has taken it, so a page that has to load again does not lose it. */
+const IN = "lab-in", OLD = 10 * 60000; let held = "";
+const since = async () => { if (!("caches" in window) || !(await caches.has(IN))) return ""; const c = await caches.open(IN), [q] = await c.keys(); return (q && (await c.match(q))?.headers.get("x-at")) || "0"; };
+function done() { if (!held) return; const mine = held; held = ""; setTimeout(async () => { if ((await since().catch(() => "")) === mine) await caches.delete(IN); }, 15000); }
+/** Takes away what nobody came back for. */
+export async function tidy() { const at = await since(); if (at && Date.now() - at > OLD) await caches.delete(IN); }
 export async function collect() {
-  if (!("caches" in window) || !(await caches.has("lab-in"))) return null;
-  const c = await caches.open("lab-in"), got = [];
+  const at = await since(); if (!at) return null;
+  if (+at && Date.now() - at > OLD) { await caches.delete(IN); return null; }
+  const c = await caches.open(IN), got = [];
   for (const q of await c.keys()) { const r = await c.match(q); got.push(new File([await r.arrayBuffer()], decodeURIComponent(r.headers.get("x-name") || "file"), { type: r.headers.get("content-type") || "" })); }
-  await caches.delete("lab-in"); if (got.length) receive(got); return got;
+  if (got.length) { held = at; receive(got); } else await caches.delete(IN);
+  return got;
 }
 
 const WORD = ".docx,.docm,.dotx,.doc,.odt,.rtf", SHEET = ".xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.tsv", SHOW = ".pptx,.ppsx,.potx,.pptm,.ppt,.pps,.odp", PLAIN = ".txt,.md,.markdown,.log,.json,.xml,.css,.js,.jsx,.ts,.py,.java,.c,.cpp,.h,.cs,.php,.rb,.go,.rs,.kt,.sql,.sh,.ini,.cfg,.conf,.yml,.yaml,.toml,.srt,.vtt,.tex";
