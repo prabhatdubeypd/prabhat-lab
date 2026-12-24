@@ -1,6 +1,10 @@
 [
-  ["Speed, and never getting stuck", "done", "Loads light, shows time left, works offline"],
-  ["Open with Pip Lab", "part", "Share a photo or PDF to it on Android. The \"Open with\" list needs a real Android app"],
+  ["Speed, and never getting stuck", "done", "Loads light, shows time left"],
+  ["Whole app without internet", "done", "One page to keep every part on the device"],
+  ["Word, Excel, PowerPoint, PDF and text editors", "done", "Layout like office programs, own icons. Left: no paid AI, no working together at the same time"],
+  ["Handwriting and QR scanner", "done", "Handwriting in English only"],
+  ["A real page for every tool on search engines", "done", "Titles, steps, answers, sitemap. Left: Search Console needs the owner to sign in"],
+  ["Open with Pip Lab", "part", "The Android app is built and works on a test phone. Left: a signing key and a download, both need the owner's yes"],
   ["Teleprompter", "part", "Left: second phone as a remote, joining takes"],
   ["Sign PDF", "done", ""],
   ["Compress PDF", "done", ""],
@@ -22,6 +26,6 @@
   ["App design for phone, tablet and computer", "done", "One menu, + button, Home, Tools, Saved and Me, pull-up options, and a live preview in admin"],
   ["Editor design in every tool", "done", "Same frame as the photo editor on all three sizes"],
   ["All iLovePDF tools, with OCR", "done", "Not made: AI summary and translate PDF, they need paid AI. A web address cannot be opened by HTML to PDF, only a saved page"],
-  ["New study, everyday and developer tools", "part", "Being built"],
+  ["New study, everyday and developer tools", "done", "Calculator, graphs, mind map, habits, birthdays, age, API tester, SQL"],
   ["Chrome extension", "part", "Being built"]
 ]

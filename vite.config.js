@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { GUIDES } from "./src/guides.js";
 import { parse } from "./src/about/parse.js";
+import { licences } from "./licences.js";
 
 // The Lab's own rules. Previews carry stricter ones of their own (src/core/bundle.js).
 // frame-src 'none' is what stops a previewed page from sending its frame to another site.
@@ -91,6 +92,7 @@ const pages = {
     make("", "", "", `<h1>Pip Lab: 75+ free online tools</h1><p>Free tools for PDFs, Word, Excel and PowerPoint, photos, video, study, money and code, and an editor for whole websites. No account, no watermark, and your files stay on your device.</p>${all}<h2>Guides</h2>${how}`, [app("Pip Lab", "75+ free online tools that work in your own browser. No account, and files stay on your device.", home)]);
     this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map((u) => `<url><loc>${u}</loc><lastmod>${WRITTEN}</lastmod></url>`).join("\n")}\n</urlset>\n` });
     // for assistants that answer questions with a source (llmstxt.org)
+    this.emitFile({ type: "asset", fileName: "licences.txt", source: licences() });
     this.emitFile({ type: "asset", fileName: "llms.txt", source: `# Pip Lab\n\n> 75+ free online tools for PDF, Word, Excel, PowerPoint, photos, video, study, money and code. No account and no watermark. The work happens in the visitor's own browser: files are not uploaded. Made by Prabhat Dubey (https://prabhatdubey.com).\n\nGood to know: works on phone, tablet and computer, can be installed, and works without internet after the first visit.\n\n${groups.map(([g, name]) => `## ${name}\n\n${tools.filter((t) => t.group === g).map((t) => `- [${t.name}](${home}t/${t.id}/): ${about[t.id].what}`).join("\n")}`).join("\n\n")}\n\n## Guides\n\n${GUIDES.map((g) => `- [${g[1]}](${home}how/${g[0]}/): ${g[3]}`).join("\n")}\n` });
   },
 };
