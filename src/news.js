@@ -4,4 +4,4 @@ export const NEWS = [
   ["2026-12-23", [["Document scanner", "Finds the edges, takes away shadows, many pages in one PDF.", "scanner"], ["Background remover", "Up to 20 photos at once, with a fine brush for hair.", "background"], ["Teleprompter", "Records you while you read, without the words in the video.", "teleprompter"], ["Sign PDF", "Saved signatures, initials, stamps and forms.", "sign-pdf"], ["Compress PDF", "Type the size you need and see it before you save.", "compress-pdf"], ["Faster", "Pages open sooner, also on slow internet and small phones.", ""]]],
 ];
 /** Ideas people can ask for by mail. */
-export const IDEAS = ["An Android app", "Read handwriting", "Shared shopping list", "Voice notes to text", "Family budget", "More languages"];
+export const IDEAS = ["An Android app", "Handwriting in Hindi", "Shared shopping list", "Voice notes to text", "Family budget", "More languages"];
