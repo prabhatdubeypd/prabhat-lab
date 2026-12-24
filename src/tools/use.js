@@ -28,7 +28,7 @@ const say = (e) => {
   if (e?.name === "NotAllowedError") return "The browser was not allowed to do that. Allow it when it asks, or in the site settings next to the address, and try again.";
   if (e?.name === "NotFoundError") return "No camera or microphone was found on this device.";
   if (e?.name === "NotReadableError") return "Another app is using the camera or microphone. Close it and try again.";
-  if (e?.name === "PasswordException" || /encrypted/i.test(t)) return "This PDF is locked with a password. Save a copy without the password first, then use that.";
+  if (e?.name === "PasswordException" || /encrypted/i.test(t)) return "This PDF is locked with a password. Take the password off with Unlock PDF first, then use that copy.";
   if (e?.name === "InvalidPDFException" || /No PDF header|Failed to parse PDF|Invalid PDF/i.test(t)) return "This PDF is damaged or is not really a PDF.";
   if (/memory|allocation|Array buffer/i.test(t)) return "This file is too big for the memory of this device. Try a smaller one.";
   if (/Failed to fetch|NetworkError|dynamically imported/i.test(t)) return "This part could not be loaded. Check the internet connection once, then it works offline.";

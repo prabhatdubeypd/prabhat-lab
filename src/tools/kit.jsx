@@ -69,7 +69,7 @@ export function CopyBtn({ text, children = "Copy", className = "b", small }) {
 }
 
 /** What usually helps. */
-const tip = (e) => (/password/i.test(e) ? "Open it in the PDF reader with its password, then save a copy without one." : /internet|network|fetch|did not answer|download/i.test(e) ? "Check your internet, then try again." : /memory|too big|too large|space/i.test(e) ? "Close other tabs, or try a smaller file. A computer can take bigger files than a phone." : /damaged|cannot be opened|could not open|not a picture/i.test(e) ? "Try to open the file in another app first. If it fails there too, the file itself is broken." : "");
+const tip = (e) => (/password/i.test(e) ? "Unlock PDF is with the other document tools. You need to know the password." : /internet|network|fetch|did not answer|download/i.test(e) ? "Check your internet, then try again." : /memory|too big|too large|space/i.test(e) ? "Close other tabs, or try a smaller file. A computer can take bigger files than a phone." : /damaged|cannot be opened|could not open|not a picture/i.test(e) ? "Try to open the file in another app first. If it fails there too, the file itself is broken." : "");
 export function Busy({ task, children = "Working…" }) {
   if (task.error) return <div role="alert" className="oops sad"><i aria-hidden="true" /><p>{task.error}{tip(task.error) && <span>{tip(task.error)}</span>}<a className="as-link" href={problem(document.title.replace(/ \| Pip Lab$/, ""), task.error)}>Tell us about it</a></p></div>;
   if (!task.busy) return null;

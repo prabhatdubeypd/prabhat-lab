@@ -7,5 +7,6 @@ export const SETS = [
   ["creator", "Making reels", ["teleprompter", "video-editor", "vertical-video", "subtitles", "thumbnail", "caption", "hashtags", "calendar"]],
   ["wedding", "Weddings and festivals", ["invitation", "biodata", "greeting", "collage", "link-page", "trip", "qr"]],
   ["teacher", "Teaching", ["certificate", "id-cards", "mock-test", "timetable", "wheel", "scanner", "handwriting", "pdf-to-word"]],
-  ["office", "Office papers", ["pdf-to-word", "scanner", "sign-pdf", "organise-pdf", "number-pdf", "letters", "work-timer", "photo-to-text"]],
+  ["office", "Office papers", ["pdf-to-word", "edit-pdf", "word-to-pdf", "excel-to-pdf", "ocr-pdf", "scanner", "sign-pdf", "organise-pdf"]],
+  ["safe", "Private papers", ["protect-pdf", "unlock-pdf", "redact-pdf", "hide", "compare-pdf", "pdf-to-pdfa", "notes", "photo-info"]],
 ];

@@ -21,10 +21,12 @@ export async function collect() {
   await caches.delete("lab-in"); if (got.length) receive(got); return got;
 }
 
+const OFFICE = [[".docx,.doc", "word-to-pdf"], [".xlsx,.xlsm,.xls", "excel-to-pdf"], [".pptx,.ppt", "powerpoint-to-pdf"], [".html,.htm", "html-to-pdf"]];
 /** The tools that can work with these files, the most useful first. */
 export function toolsFor(l) {
   if (!l.length) return [];
-  if (l.every(isPdf)) return l.length > 1 ? ["merge-pdf", "read-pdf"] : ["read-pdf", "sign-pdf", "compress-pdf", "pdf-to-word", "split-pdf", "organise-pdf", "pdf-to-images", "number-pdf", "merge-pdf"];
+  if (l.every(isPdf)) return l.length > 1 ? ["merge-pdf", "compare-pdf", "read-pdf"] : ["read-pdf", "edit-pdf", "sign-pdf", "compress-pdf", "pdf-to-word", "ocr-pdf", "split-pdf", "organise-pdf", "pdf-to-excel", "pdf-to-powerpoint", "pdf-to-images", "protect-pdf", "unlock-pdf", "redact-pdf", "number-pdf", "rotate-pdf", "crop-pdf", "merge-pdf", "repair-pdf", "pdf-to-pdfa"];
+  if (l.length === 1) for (const [k, id] of OFFICE) if (fits(k, l[0])) return [id];
   if (l.every((f) => fits("image/*", f))) return l.length > 1 ? ["images-to-pdf", "photo-steps", "compress-image", "convert-image", "watermark", "collage", "grid"] : ["edit-photo", "compress-image", "images-to-pdf", "exact-size", "photo-to-text", "background", "resize", "passport", "convert-image", "hide", "photo-info", "scanner", "signature"];
   if (l.every((f) => fits("video/*", f))) return ["video-editor", "trim-video", "compress-video", "vertical-video", "gif", "extract-audio", "subtitles"];
   if (l.every((f) => fits("audio/*", f))) return ["extract-audio"];

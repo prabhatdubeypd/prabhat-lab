@@ -296,3 +296,4 @@ html:not([lang="en"]) :is(h1, h2, h3, .big, .logo, b, button, a) { letter-spacin
 @media (max-width: 640px) { .nav [data-dark] { display: none; } html:not([lang="en"]) .nav { flex-wrap: nowrap; } html:not([lang="en"]) .nav nav a { padding: 0 8px; font-size: 12.5px; white-space: nowrap; } }
 @media (max-width: 389px) { html:not([lang="en"]) .nav nav a { padding: 0 6px; font-size: 11.5px; } html:not([lang="en"]) .nav .ib.round { width: 34px; height: 34px; } }
 @media (max-width: 440px) { html:lang(ta) .nav nav a { padding: 0 6px; font-size: 11px; } html:lang(ta) .nav .ib.round { width: 34px; height: 34px; } }
+.pdf-line { border-radius: 3px; padding: 0; min-height: 0 !important; background: #dfff4f2e; box-shadow: 0 0 0 1px #5b6e0b59; cursor: text; } .pdf-line:hover, .pdf-line:focus-visible { background: #dfff4f80; box-shadow: 0 0 0 1.5px #5b6e0b; }

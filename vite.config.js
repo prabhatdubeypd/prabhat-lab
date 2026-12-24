@@ -70,8 +70,21 @@ const pages = {
 // The stylesheet comes after the grey shapes, so they are on screen while it loads. The page's code still waits for it.
 const paintFirst = { name: "paint-first", apply: "build", enforce: "post", transformIndexHtml: { order: "post", handler: (h) => { const l = h.match(/ *<link rel="stylesheet"[^>]*>\n?/g) || [], s = h.match(/ *<script type="module"[^>]*><\/script>\n?/g) || []; for (const x of [...l, ...s]) h = h.replace(x, ""); return h.replace("</head>", `${l.map((x) => x.trim().replace('rel="stylesheet"', 'rel="preload" as="style"')).join("")}${s.map((x) => x.trim().replace(/<script type="module"/, '<link rel="modulepreload"').replace(/ src=/, " href=").replace("></script>", ">")).join("")}</head>`).replace("</body>", `${l.map((x) => x.trim()).join("")}${s.map((x) => x.trim()).join("")}</body>`); } } };
 
+/** Two faults of docx-preview are put right while it is packed: tab stops in hanging lines, and where floating pictures stand (told to office.js in a class name). */
+const wordFix = {
+  name: "word-fix",
+  transform(code, id) {
+    if (!id.includes("docx-preview")) return null;
+    const put = (a, b) => { if (code.split(a).length !== 2) throw new Error(`docx-preview has changed: ${a}`); code = code.replace(a, () => b); };
+    put("const pOffset = pbb.left + marginLeft;", "const pOffset = pbb.left - marginLeft; { const hang = marginLeft * pixelToPoint; if (hang > (ebb.left - pOffset) * pixelToPoint + 0.5) { tabStops.push({ ...defaultTab, pos: hang }); tabStops.sort((a, b) => a.pos - b.pos); } }");
+    put('result.cssStyle["float"] = posX.align;\n        }', 'result.cssStyle["float"] = posX.align;\n        }\n        if (isAnchor) { const say = (p) => `${p.relative},${p.offset === "0" ? p.align : ""},${p.offset}`; result.className = `pipa pipa|${say(posX)}|${say(posY)}|${wrapType || "wrap"}|${node.getAttribute("behindDoc") || 0}`; }');
+    put("        }, 500);\n    }\n    createElementNS", "        }, 20);\n    }\n    createElementNS");
+    return { code, map: null };
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), helpers, offline, facts, pages, paintFirst, {
+  plugins: [wordFix, react(), tailwindcss(), helpers, offline, facts, pages, paintFirst, {
     name: "csp",
     apply: "build",
     transformIndexHtml: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" }],

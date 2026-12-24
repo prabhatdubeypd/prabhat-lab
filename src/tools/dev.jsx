@@ -6,6 +6,7 @@ import { anyHex, hexRgb, inkOn, oklchRgb, ratio, rgbCmyk, rgbHex, rgbHsl, rgbOkl
 import { explain } from "./explain.js";
 import { asData, download, size, useKeep, useNow, useTask } from "./use.js";
 import { wordsOf } from "./words.js";
+import { diff } from "./diff.js";
 
 const Out = ({ text, name, rows = 14, label = "Result" }) => <><Area label={label} className="mono" rows={rows} readOnly value={text} onChange={() => {}} /><div className="row"><CopyBtn text={text} className="b lime" />{name && <button type="button" className="b" disabled={!text} onClick={() => download(new Blob([text], { type: "text/plain" }), name)}><Download size={16} />Download</button>}</div></>;
 const cell = (v) => { const s = v === null || v === undefined ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -67,13 +68,6 @@ export function Base64Tool() {
 }
 
 /* ---- compare ---- */
-function diff(A, B) {
-  let s = 0, e = 0; while (s < A.length && s < B.length && A[s] === B[s]) s++; while (e < A.length - s && e < B.length - s && A[A.length - 1 - e] === B[B.length - 1 - e]) e++;
-  const a = A.slice(s, A.length - e), b = B.slice(s, B.length - e), out = A.slice(0, s).map((t) => [" ", t]), n = a.length, m = b.length, w = m + 1;
-  if (n * m > 9e6) out.push(...a.map((t) => ["-", t]), ...b.map((t) => ["+", t]));
-  else { const T = new Uint16Array((n + 1) * w); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i * w + j] = a[i] === b[j] ? T[(i + 1) * w + j + 1] + 1 : Math.max(T[(i + 1) * w + j], T[i * w + j + 1]); let i = 0, j = 0; while (i < n || j < m) if (i < n && j < m && a[i] === b[j]) { out.push([" ", a[i++]]); j++; } else if (j >= m || (i < n && T[(i + 1) * w + j] >= T[i * w + j + 1])) out.push(["-", a[i++]]); else out.push(["+", b[j++]]); }
-  for (const t of A.slice(A.length - e)) out.push([" ", t]); return out;
-}
 const DOCS = ".txt,.md,.csv,.json,.js,.jsx,.ts,.tsx,.css,.html,.xml,.py,.java,.c,.cpp,.sql,.yml,.yaml,.log,.srt,.docx,.pdf,text/*";
 export function CompareTool() {
   const [a, setA] = useState(""), [b, setB] = useState(""), [by, setBy] = useState("line"), [only, setOnly] = useState(false), [names, setNames] = useState({}), task = useTask(), open = (k, set) => ([f, g]) => task.run(async () => { set(await wordsOf(f)); setNames((n) => ({ ...n, [k]: f.name })); if (g && k === "a") { setB(await wordsOf(g)); setNames((n) => ({ ...n, b: g.name })); } }), x = useKeep(a, 250), y = useKeep(b, 250);
