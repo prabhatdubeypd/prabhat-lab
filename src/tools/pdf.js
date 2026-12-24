@@ -6,7 +6,7 @@ import { canvas, toBlob, base } from "./use.js";
 
 pdfjs.GlobalWorkerOptions.workerSrc = worker;
 const root = new URL("helpers/pdf/", document.baseURI).href;
-export { PDFDocument, degrees };
+export { PDFDocument, degrees, pdfjs };
 
 /** Opens a PDF for looking at and keeps its bytes for changing it. */
 export async function openPdf(file, password, more) {
@@ -29,8 +29,8 @@ export async function drawPage(doc, n, width, { turn = 0, scale, signal } = {}) 
   return { canvas: c, view: one };
 }
 /** Lays the page's own words and links over its picture, so they can be selected and pressed. */
-export async function words(doc, n, width, layer, go) {
-  const page = await doc.getPage(n), v = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
+export async function words(doc, n, width, layer, go, turn = 0) {
+  const page = await doc.getPage(n), rotation = (page.rotate + turn) % 360, v = page.getViewport({ scale: width / page.getViewport({ scale: 1, rotation }).width, rotation });
   layer.style.setProperty("--total-scale-factor", v.scale);
   await new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: layer, viewport: v }).render();
   for (const a of await page.getAnnotations()) {

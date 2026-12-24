@@ -38,6 +38,8 @@ async function shot(el, css, tweak) {
   const r = el.getBoundingClientRect(), W = Math.ceil(r.width), H = Math.ceil(Math.max(r.height, el.scrollHeight)), copy = el.cloneNode(true), box = document.createElement("div"); box.setAttribute("xmlns", "http://www.w3.org/1999/xhtml"); box.setAttribute("style", "all:initial;display:block"); const st = document.createElement("style"); st.textContent = css; tweak?.(copy); box.append(st, copy); copy.style.margin = "0"; const x = new XMLSerializer().serializeToString(box).replace(BAD, ""), svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${x}</foreignObject></svg>`, i = new Image(); i.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   try { await i.decode(); } catch { throw new Error("This browser could not draw the page. Try it in Chrome or Edge."); } return { i, W, H };
 }
+/** A picture of el, k times as big. Pictures in it must be packed before. */
+export async function toCanvas(el, css, k = 2) { const s = await shot(el, css), c = canvas(s.W * k, s.H * k), g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(s.i, 0, 0, c.width, c.height); return c; }
 /** Each entry is one PDF page, all in screen pixels.
     pages: [{ w, h, back, parts: [{ el, from, to, at, left, zoom, tweak, key }] }] */
 export async function toPdf(pages, css, { step, signal }, { dpi = 200, title = "" } = {}) {
@@ -60,8 +62,8 @@ export const PAPER = { a4: [794, 1123], letter: [816, 1056], a3: [1123, 1587], a
 export function flowPages(el, { w, h, m, zoom = 1 }) { return cuts(el, (h - m * 2) / zoom, wordsIn(el)).map(([from, to]) => ({ w, h, parts: [{ el, from, to, at: m, left: m, zoom }] })); }
 const NO = "script,iframe,frame,frameset,object,embed,applet,link,meta,base,template,noscript,portal,audio,video,source,track,animate,set,animateTransform,animateMotion,use";
 /** Text from a file → real parts of a page, with everything that could run or load by itself taken out. */
-export function safe(html) {
-  const d = new DOMParser().parseFromString(html, "text/html"); for (const x of d.querySelectorAll(NO)) x.remove(); for (const x of d.querySelectorAll("*")) for (const a of [...x.attributes]) if (/^on/i.test(a.name) || /^(srcdoc|action|formaction|autofocus|ping)$/i.test(a.name) || (/^(href|xlink:href|src)$/i.test(a.name) && !/^(https?:|data:image\/|#|mailto:|tel:)/i.test(a.value.trim()))) x.removeAttribute(a.name); return d;
+export function safe(html, mine) {
+  const d = new DOMParser().parseFromString(html, "text/html"); for (const x of d.querySelectorAll(NO)) x.remove(); for (const x of d.querySelectorAll("*")) for (const a of [...x.attributes]) if (/^on/i.test(a.name) || /^(srcdoc|action|formaction|autofocus|ping)$/i.test(a.name) || (/^(href|xlink:href|src)$/i.test(a.name) && !(mine && /^blob:/.test(a.value)) && !/^(https?:|data:image\/|#|mailto:|tel:)/i.test(a.value.trim()))) x.removeAttribute(a.name); return d;
 }
 /** The same pages as real words instead of pictures: every part is a window onto a copy of the whole. */
 export const leaves = (pages) => pages.map((p) => { const l = document.createElement("div"); l.style.cssText = `position:relative;overflow:hidden;width:${p.w}px;height:${p.h - 1}px;background:#fff`; for (const { el, from, to, at = 0, left = 0, zoom = 1, tweak } of p.parts) { const w = document.createElement("div"), c = el.cloneNode(true); w.style.cssText = `position:absolute;left:0;top:${at}px;width:100%;height:${(to - from) * zoom}px;overflow:hidden`; tweak?.(c); c.style.position = "absolute"; c.style.width = `${el.getBoundingClientRect().width}px`; c.style.left = `${left}px`; c.style.top = `${-from * zoom}px`; c.style.transformOrigin = "0 0"; if (zoom !== 1) c.style.transform = `scale(${zoom})`; w.append(c); l.append(w); } return l; });

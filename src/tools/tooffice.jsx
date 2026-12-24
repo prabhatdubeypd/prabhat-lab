@@ -9,9 +9,9 @@ import { slidesOf } from "./slides.js";
 import { pptx } from "./pptx.js";
 import { useTask, useUrl } from "./use.js";
 
-const LANGS = [["auto", "Find it for me"], ["eng", "English"], ["hin", "Hindi"], ["eng+hin", "Both"]], HOW = [["auto", "Best way"], ["scan", "From the picture"]], all = (n) => Array.from({ length: n }, (_, i) => i + 1);
+const LANGS = [["auto", "Find it for me"], ["eng", "English"], ["hin", "Hindi"], ["eng+hin", "Both"], ["hand", "Handwriting"]], HOW = [["auto", "Best way"], ["scan", "From the picture"]], all = (n) => Array.from({ length: n }, (_, i) => i + 1);
 function useSource(task) { const [pdf, setPdf] = useState(null), [pages, setPages] = useState(""), [how, setHow] = useState("auto"), [lang, setLang] = useState("auto"); useEffect(() => () => { pdf?.close(); }, [pdf]); return { pdf, pages, setPages, how, setHow, lang, setLang, open: (f) => task.run(async () => { setPdf(await openPdf(f, undefined, { fontExtraProperties: true })); setPages(""); }), clear: () => setPdf(null), nums: () => (pages.trim() ? [...new Set(range(pages, pdf.n))] : all(pdf.n)) }; }
-function How({ s, fresh }) { return <>{s.pdf.n > 1 && <Text label="Pages" placeholder={`All, or 1-${Math.min(5, s.pdf.n)}, ${s.pdf.n}`} value={s.pages} onChange={(v) => { s.setPages(v); fresh(); }} />}<Seg label="How to read it" value={s.how} onChange={(v) => { s.setHow(v); fresh(); }} options={HOW} /><Pick label="Language, for scans" value={s.lang} onChange={(v) => { s.setLang(v); fresh(); }} options={LANGS} /></>; }
+function How({ s, fresh }) { return <>{s.pdf.n > 1 && <Text label="Pages" placeholder={`All, or 1-${Math.min(5, s.pdf.n)}, ${s.pdf.n}`} value={s.pages} onChange={(v) => { s.setPages(v); fresh(); }} />}<Seg label="How to read it" value={s.how} onChange={(v) => { s.setHow(v); fresh(); }} options={HOW} /><Pick label="Language, for scans" value={s.lang} onChange={(v) => { s.setLang(v); fresh(); }} options={LANGS} />{s.lang === "hand" && <p className="hush">Handwriting is read in English only, and its reader is fetched once, 89 MB.</p>}</>; }
 const Check = ({ r }) => r.scanned > 0 && <p className="hush">{said(r.scanned)} read from the picture. Check names, numbers and dates.</p>;
 
 export function PdfToExcel() {

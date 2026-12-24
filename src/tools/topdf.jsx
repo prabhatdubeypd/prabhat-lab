@@ -7,6 +7,7 @@ import { convert } from "./office.js";
 import { printOut } from "./pageup.js";
 import { said } from "./usepdf.js";
 import { base, size, useTask } from "./use.js";
+import { TABLES } from "../office/sheets.js";
 
 const SIZES = [["a4", "A4"], ["letter", "Letter"], ["a3", "A3"], ["a5", "A5"]], TURN = [["auto", "Find it"], ["tall", "Upright"], ["wide", "Sideways"]];
 /** Holds the finished PDF and tidies up when another one takes its place. */
@@ -19,7 +20,7 @@ function Out({ m, name }) { const { r } = m; return r && <>{r.notes.map((t) => <
 
 const WHAT = {
   word: { accept: ".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document", title: "Drop a Word file here", hint: "DOCX. It stays on your device." },
-  excel: { accept: ".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", title: "Drop an Excel file here", hint: "XLSX. Every sheet with something in it becomes pages." },
+  excel: { accept: TABLES, title: "Drop an Excel file here", hint: "XLSX, XLS, ODS or CSV. Every sheet with something in it becomes pages." },
   slides: { accept: ".pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation", title: "Drop a PowerPoint file here", hint: "PPTX. Every slide becomes a page." },
 };
 function Office({ kind }) {

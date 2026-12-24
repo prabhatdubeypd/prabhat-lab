@@ -2,13 +2,11 @@ import "@fontsource/caveat/400.css";
 import "@fontsource/kalam/400.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
-import { Area, Busy, CopyBtn, Drop, Field, Fig, Order, Seg, Shot, Slide, Sure, Text, Tick } from "./kit.jsx";
+import { Area, Busy, CopyBtn, Drop, Field, Fig, Seg, Slide, Sure, Text, Tick } from "./kit.jsx";
 import { uid, useSaved } from "./data.js";
-import { canvas, download, flat, lines, picture, toBlob, useFonts, useTask, zipAll } from "./use.js";
+import { canvas, download, lines, picture, toBlob, useFonts, useTask, zipAll } from "./use.js";
 import { find } from "./find.js";
 import { BOX, BASE, LETTERS, MID, drawnLetter, pen, printSheet, readSheet } from "./hand.js";
-import { withReader } from "./ocr.js";
-import { csv, table } from "./table.js";
 
 const EMPTY = [];
 /* ---- citations ---- */
@@ -51,29 +49,6 @@ export function Citations() {
     <div className="c pane live"><Seg label="Style" value={style} onChange={setStyle} options={["APA", "MLA", "Chicago", "Harvard"]} />{f.title && <div className="codebox" style={{ fontFamily: "inherit", fontSize: 15 }}>{html(f)}</div>}<ul className="rowsy">{sorted.map((x) => <li key={x.id}><span className="t">{html(x)}<small>In the text: {inText(x, style)}</small></span><CopyBtn small className="ib" text={words(cite(x, style))} /><button type="button" className="ib" aria-label={`Delete ${x.title}`} onClick={() => setList(list.filter((y) => y.id !== x.id))}><Trash2 size={16} /></button></li>)}</ul>{list.length > 0 ? <div className="row"><button type="button" className="b deep" onClick={copy}>{done ? "Copied" : "Copy the whole list"}</button></div> : !f.title && <p>Your list builds up here in the right order.</p>}<p className="hush">Colleges change small details. Compare one with your guide before you hand it in.</p></div></div>;
 }
 
-/* ---- text from a photo ---- */
-/** Grey, and dark words on white paper even in weak light. */
-function ready(img, contrast) {
-  const k = Math.min(3, Math.max(1, 1600 / Math.max(img.w, img.h)), 4200 / Math.max(img.w, img.h)), c = flat(img.img, img.w * k, img.h * k); if (!contrast) return c;
-  const g = c.getContext("2d", { willReadFrequently: true }), d = g.getImageData(0, 0, c.width, c.height), h = new Uint32Array(256); for (let i = 0; i < d.data.length; i += 4) h[(d.data[i] * 77 + d.data[i + 1] * 150 + d.data[i + 2] * 29) >> 8]++; const all = d.data.length / 4; let lo = 0, hi = 255, n = 0; while ((n += h[lo]) < all * 0.02) lo++; n = 0; while ((n += h[hi]) < all * 0.1) hi--; const s = 255 / Math.max(30, hi - lo); for (let i = 0; i < d.data.length; i += 4) { const v = ((d.data[i] * 77 + d.data[i + 1] * 150 + d.data[i + 2] * 29) / 256 - lo) * s; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; } g.putImageData(d, 0, 0); return c;
-}
-export function PhotoToText() {
-  const [list, setList] = useState([]), [lang, setLang] = useSaved("ocrlang", "eng"), [kind, setKind] = useState("text"), [text, setText] = useState(""), [rows, setRows] = useState(null), [sure, setSure] = useState(null), [contrast, setContrast] = useState(true), task = useTask(), clear = () => { setText(""); setRows(null); setSure(null); };
-  const read = () => task.run(async ({ step, signal }) => {
-    clear(); await step(0, "Getting ready. The first time downloads about 6 MB."); let i = 0; const texts = [], sures = [], grid = [], tell = (p) => step((i + p) / list.length, list.length > 1 ? `Reading page ${i + 1} of ${list.length}` : "Reading…").catch(() => {});
-    await withReader(lang, signal, tell, async (w) => {
-      if (kind === "table") await w.setParameters({ tessedit_pageseg_mode: "6" });
-      for (const x of list) {
-        const img = await picture(x.file), c = ready(img, contrast); img.img.close?.(); const { data } = await w.recognize(c, {}, { text: true, blocks: kind === "table" }); c.width = 0; sures.push(data.confidence);
-        if (kind === "table") grid.push(...table((data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words))).map((o) => ({ text: o.text, x0: o.bbox.x0, y0: o.bbox.y0, x1: o.bbox.x1, y1: o.bbox.y1 })))); else texts.push(data.text.trim()); i++;
-      }
-    });
-    if (kind === "table" ? !grid.length : !texts.join("")) throw new Error("No words were found. Try a sharper, straighter photo with more light.");
-    if (kind === "table") { const wide = Math.max(...grid.map((r) => r.length)); setRows(grid.map((r) => [...r, ...Array(wide - r.length).fill("")])); } else setText(texts.length > 1 ? texts.map((t, n) => `Page ${n + 1}\n\n${t}`).join("\n\n\n") : texts[0]); setSure(Math.round(sures.reduce((a, b) => a + b, 0) / sures.length));
-  });
-  return <div className="split even"><div className="c pane"><Drop many camera="Take a photo" title="Photos with text" hint="Straight, sharp and well lit works best. Add as many pages as you like." onFiles={(l) => { setList((x) => [...x, ...l.map((file) => ({ id: uid(), file, name: file.name }))]); clear(); }} small={list.length > 0} />{list.length > 0 && <>{list.length === 1 ? <Shot blob={list[0].file} alt="Your photo" /> : <Order items={list} onChange={(l) => { setList(l); clear(); }} render={(x) => <b>{x.name}</b>} />}<Seg label="It is" value={kind} onChange={(v) => { setKind(v); clear(); }} options={[["text", "Text"], ["table", "A table"]]} /><Seg label="Language" value={lang} onChange={setLang} options={[["eng", "English"], ["hin", "Hindi"], ["eng+hin", "Both"]]} /><Tick label="Make faint text darker first" value={contrast} onChange={setContrast} /><button type="button" className="b lime" disabled={task.busy} onClick={read}>{kind === "table" ? "Read the table" : list.length > 1 ? `Read ${list.length} pages` : "Read the text"}</button><button type="button" className="b" onClick={() => { setList([]); clear(); }}>Start again</button></>}<Busy task={task} /></div>
-    <div className="c pane">{rows ? <><div className="grid-in"><table><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><input aria-label={`Row ${i + 1}, column ${j + 1}`} value={c} onChange={(e) => setRows(rows.map((q, k) => (k === i ? q.map((v, m) => (m === j ? e.target.value : v)) : q)))} /></td>)}</tr>)}</tbody></table></div><div className="row"><button type="button" className="b lime" onClick={() => download(new Blob([csv(rows)], { type: "text/csv" }), "table.csv")}>For Excel (CSV)</button><CopyBtn text={rows.map((r) => r.join("\t")).join("\n")}>Copy the table</CopyBtn></div></> : <><Area label="Text" rows={14} value={text} onChange={setText} placeholder="The words will appear here. You can correct them." /><div className="row"><CopyBtn text={text} className="b deep" /><button type="button" className="b" disabled={!text} onClick={() => download(new Blob([text], { type: "text/plain" }), "text.txt")}>Text file</button></div></>}{sure !== null && <p className="hush">{sure > 85 ? "Read clearly." : sure > 65 ? "Mostly clear. Check names and numbers." : "Hard to read. Check every line, or try a better photo."}</p>}<p className="hush">Printed text works well. Handwriting mostly does not.</p></div></div>;
-}
 
 /* ---- typing test ---- */
 const COMMON = "the of and to in is you that it he was for on are as with his they at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part over new sound take only little work know place year live me back give most very after thing our just name good sentence man think say great where help through much before line right too mean old any same tell boy follow came want show also around form three small set put end does another well large must big even such because turn here why ask went men read need land different home us move try kind hand picture again change off play spell air away animal house point page letter mother answer found study still learn should world".split(" ");

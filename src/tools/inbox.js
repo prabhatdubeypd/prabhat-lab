@@ -10,7 +10,7 @@ export const hand = (l) => { waiting = [...l]; clearTimeout(late); late = setTim
 export const claim = (fits) => { const l = waiting.filter(fits); if (l.length) waiting = []; return l; };
 
 /** Is this file one of the kinds in an accept list? */
-export const fits = (accept, f) => accept.split(",").map((a) => a.trim()).some((k) => (k.startsWith(".") ? f.name.toLowerCase().endsWith(k) : k.endsWith("/*") ? f.type.startsWith(k.slice(0, -1)) || (k === "image/*" && /\.(heic|heif)$/i.test(f.name)) : f.type === k));
+export const fits = (accept, f) => accept.split(",").map((a) => a.trim()).some((k) => k === "*/*" || (k.startsWith(".") ? f.name.toLowerCase().endsWith(k) : k.endsWith("/*") ? f.type.startsWith(k.slice(0, -1)) || (k === "image/*" && /\.(heic|heif)$/i.test(f.name)) : f.type === k));
 export const isPdf = (f) => fits("application/pdf,.pdf", f);
 
 /** What another app shared is kept by the service worker until this page picks it up. */
@@ -21,15 +21,18 @@ export async function collect() {
   await caches.delete("lab-in"); if (got.length) receive(got); return got;
 }
 
-const OFFICE = [[".docx,.doc", "word-to-pdf"], [".xlsx,.xlsm,.xls", "excel-to-pdf"], [".pptx,.ppt", "powerpoint-to-pdf"], [".html,.htm", "html-to-pdf"]];
+const WORD = ".docx,.docm,.dotx,.doc,.odt,.rtf", SHEET = ".xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.tsv", SHOW = ".pptx,.ppsx,.potx,.pptm,.ppt,.pps,.odp", PLAIN = ".txt,.md,.markdown,.log,.json,.xml,.css,.js,.jsx,.ts,.py,.java,.c,.cpp,.h,.cs,.php,.rb,.go,.rs,.kt,.sql,.sh,.ini,.cfg,.conf,.yml,.yaml,.toml,.srt,.vtt,.tex";
+const TYPE = [["wordprocessingml|msword|opendocument.text|rtf", "word"], ["spreadsheetml|ms-excel|opendocument.spreadsheet|csv", "excel"], ["presentationml|ms-powerpoint|opendocument.presentation", "powerpoint"]];
+/** The tool that simply opens this file, as a double click would. */
+export function homeOf(f) { if (isPdf(f)) return "read-pdf"; if (fits(WORD, f)) return "word"; if (fits(SHEET, f)) return "excel"; if (fits(SHOW, f)) return "powerpoint"; if (fits(PLAIN, f)) return "text"; const t = TYPE.find(([k]) => new RegExp(k).test(f.type)); return t ? t[1] : /\.html?$/i.test(f.name) ? "" : f.type.startsWith("text/") ? "text" : ""; }
+const MORE = { word: ["word", "word-to-pdf"], excel: ["excel", "excel-to-pdf"], powerpoint: ["powerpoint", "powerpoint-to-pdf"], text: ["text", "word"] };
 /** The tools that can work with these files, the most useful first. */
 export function toolsFor(l) {
   if (!l.length) return [];
   if (l.every(isPdf)) return l.length > 1 ? ["merge-pdf", "compare-pdf", "read-pdf"] : ["read-pdf", "edit-pdf", "sign-pdf", "compress-pdf", "pdf-to-word", "ocr-pdf", "split-pdf", "organise-pdf", "pdf-to-excel", "pdf-to-powerpoint", "pdf-to-images", "protect-pdf", "unlock-pdf", "redact-pdf", "number-pdf", "rotate-pdf", "crop-pdf", "merge-pdf", "repair-pdf", "pdf-to-pdfa"];
-  if (l.length === 1) for (const [k, id] of OFFICE) if (fits(k, l[0])) return [id];
-  if (l.every((f) => fits("image/*", f))) return l.length > 1 ? ["images-to-pdf", "photo-steps", "compress-image", "convert-image", "watermark", "collage", "grid"] : ["edit-photo", "compress-image", "images-to-pdf", "exact-size", "photo-to-text", "background", "resize", "passport", "convert-image", "hide", "photo-info", "scanner", "signature"];
+  if (l.length === 1) { const h = homeOf(l[0]); if (h === "text" && fits("application/json,.json", l[0])) return ["json", "text"]; if (fits(".csv,.tsv", l[0])) return ["excel", "text", "excel-to-pdf"]; if (MORE[h]) return MORE[h]; if (fits(".html,.htm,text/html", l[0])) return ["html-to-pdf", "text", "word"]; }
+  if (l.every((f) => fits("image/*", f))) return l.length > 1 ? ["images-to-pdf", "photo-steps", "compress-image", "convert-image", "watermark", "collage", "grid"] : ["edit-photo", "compress-image", "images-to-pdf", "exact-size", "photo-to-text", "scan-qr", "background", "resize", "passport", "convert-image", "hide", "photo-info", "scanner", "signature"];
   if (l.every((f) => fits("video/*", f))) return ["video-editor", "trim-video", "compress-video", "vertical-video", "gif", "extract-audio", "subtitles"];
   if (l.every((f) => fits("audio/*", f))) return ["extract-audio"];
-  if (l.every((f) => fits("application/json,.json", f))) return ["json"];
   return [];
 }

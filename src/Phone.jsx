@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpenCheck, Camera, Check, ChevronRight, ClipboardPaste, Coffee, Database, FileText, FolderHeart, Globe, House, Image, Languages, LayoutGrid, LifeBuoy, ListPlus, Mail, Moon, NotebookPen, Plus, Search, ShieldCheck, Sparkle, Star, UserRound, X } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, BookOpenCheck, Camera, Check, ChevronRight, ClipboardPaste, Coffee, Database, FileText, FolderHeart, Globe, House, Image, Languages, LayoutGrid, LifeBuoy, ListPlus, Mail, Moon, NotebookPen, Pencil, Plus, Search, ShieldCheck, Smile, Sparkle, Star, UserRound, X } from "lucide-react";
 import { Finder, Sheet, Tongue, YourData } from "./Bar.jsx";
 import { Active, Focus, Week } from "./Desk.jsx";
 import Install from "./Install.jsx";
 import { Cup } from "./Chai.jsx";
+import { Pal } from "./Eyes.jsx";
+import PipEdit from "./PipEdit.jsx";
 import { useDark } from "./dark.js";
 import { mail, problem } from "./help.js";
 import { LANGS, lang } from "./lang.js";
@@ -20,6 +22,7 @@ import { back, handText, preview, sheet, useUi } from "./ui.js";
 
 /* Pip Lab as an app: one menu at the thumb (or at the side of a tablet) and four short pages. A computer keeps its own page. */
 const NONE = {}, EMPTY = [];
+const PipFigure = lazy(() => import("./Pip.jsx").then((m) => ({ default: m.PipFigure })));
 const FIRST = ["scanner", "compress-pdf", "edit-photo", "sign-pdf", "background", "images-to-pdf", "pdf-to-word"];
 const warm = (t) => () => t.load().catch(() => {});
 
@@ -43,9 +46,9 @@ export function Dock({ page, name, onName, hidden }) {
     addEventListener("lab-sheet", on); addEventListener("keydown", k); addEventListener("click", tap);
     return () => { removeEventListener("lab-sheet", on); removeEventListener("keydown", k); removeEventListener("click", tap); };
   }, []);
-  return <>{!hidden && <nav className="dock" aria-label="Main"><a className="dock-pip" href="#/" aria-label="Pip Lab, home" tabIndex={-1}><i aria-hidden="true" /></a>{TABS.map((x) => { if (!x) return <button type="button" key="+" className="dock-plus" aria-label="Start something" onClick={() => setOpen("plus")}><Plus size={24} /></button>; const [id, n, I] = x; return <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined} onClick={() => { if (page === id) scrollTo({ top: 0, behavior: "smooth" }); }}><I size={21} strokeWidth={page === id ? 2.4 : 1.9} /><span>{n}</span></a>; })}</nav>}
+  return <>{!hidden && <nav className="dock" aria-label="Main"><a className="dock-pip" href="#/" aria-label="Pip Lab, home" tabIndex={-1}><Pal /></a>{TABS.map((x) => { if (!x) return <button type="button" key="+" className="dock-plus" aria-label="Start something" onClick={() => setOpen("plus")}><Plus size={24} /></button>; const [id, n, I] = x; return <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined} onClick={() => { if (page === id) scrollTo({ top: 0, behavior: "smooth" }); }}><I size={21} strokeWidth={page === id ? 2.4 : 1.9} /><span>{n}</span></a>; })}</nav>}
     {trouble && <p role="alert" className="oops wide">{trouble}</p>}
-    {open === "find" && <Finder close={close} onName={onName} ask />}{open === "tongue" && <Tongue close={close} />}{open === "data" && <YourData close={close} name={name} onName={onName} />}{open === "cup" && <Cup close={close} />}{open === "plus" && <Begin close={close} />}</>;
+    {open === "find" && <Finder close={close} onName={onName} ask />}{open === "tongue" && <Tongue close={close} />}{open === "data" && <YourData close={close} name={name} onName={onName} />}{open === "cup" && <Cup close={close} />}{open === "pip" && <PipEdit close={close} name={name} onName={onName} />}{open === "plus" && <Begin close={close} />}</>;
 }
 
 const TEXTS = ["caption", "handwriting", "qr", "quote", "text-video", "teleprompter", "json", "compare"];
@@ -86,7 +89,7 @@ const TRY = ["18% of 4500", "Time in Dubai", "5 feet in cm", "What is due today?
 function AskPip({ onName }) {
   const [q, setQ] = useState(""), [said, setSaid] = useState(null), tool = said?.go && toolOf(said.go);
   const reply = (text) => { const a = answer(text); if (!a) return; if (a.name) onName?.(a.name.slice(0, 40)); setSaid({ ...a, q: text.trim() }); setQ(""); };
-  return <section className="c askc" aria-label="Ask Pip"><i aria-hidden="true" /><div><h2>Ask Pip</h2><div role="status">{said && <p key={said.q}><em>{said.q}</em>{said.say} {tool && <a href={`#/t/${tool.id}`}>Open {tool.name}</a>}</p>}</div></div>
+  return <section className="c askc" aria-label="Ask Pip"><Suspense fallback={<Pal className="pip" />}><PipFigure /></Suspense><button type="button" className="ib pf-open" aria-label="Edit Pip" title="Edit Pip" onClick={() => sheet("pip")}><Pencil size={16} /></button><div><h2>Ask Pip</h2><div role="status">{said && <p key={said.q}><em>{said.q}</em>{said.say} {tool && <a href={`#/t/${tool.id}`}>Open {tool.name}</a>}</p>}</div></div>
     <form className="quick" onSubmit={(e) => { e.preventDefault(); reply(q); }}><input aria-label="Ask Pip" placeholder="A sum, a time, a date…" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} enterKeyHint="send" /><button aria-label="Ask"><ArrowRight size={18} /></button></form>
     {!said && <div className="chips" role="group" aria-label="Examples">{TRY.map((t) => <button type="button" key={t} onClick={() => reply(t)}>{t}</button>)}</div>}</section>;
 }
@@ -95,14 +98,14 @@ export function Start({ name, onName }) {
   useEffect(() => { document.title = "Pip Lab"; }, []);
   const mine = useMemo(() => { const n = {}; for (const d of Object.values(uses)) for (const [id, k] of Object.entries(d || {})) n[id] = (n[id] || 0) + k; return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), ...FIRST])].map(toolOf).filter(Boolean).slice(0, 7); }, [uses]);
   const goOn = [...old.slice(0, 3).map((x) => ({ at: x.at, name: x.name, note: `${size(x.size)}, ${ago(x.at)}`, Icon: /pdf/.test(x.type) ? FileText : Image, go: () => { receive([again(x)]); location.hash = "#/open"; } })), ...sites.slice(0, 2).map((p) => ({ at: p.changed, name: p.name, note: `Changed ${ago(p.changed)}`, Icon: Globe, href: `#/edit/${p.id}` }))].sort((a, b) => b.at - a.at).slice(0, 3);
-  return <main className="ap ap-home"><header className="hey"><div><h1>{greeting(now, name)}</h1><p>{today(now)}</p></div><a className="me-dot" href="#/me" aria-label="Me"><i aria-hidden="true" /></a></header>
+  return <main className="ap ap-home"><header className="hey"><div><h1>{greeting(now, name)}</h1><p>{today(now)}</p></div><a className="me-dot" href="#/me" aria-label="Me"><Pal /></a></header>
     <AskPip onName={onName} />
     <button type="button" className="find-b" onClick={() => sheet("find")}><Search size={18} aria-hidden="true" /><span>What do you need to do?</span></button>
     <section className="c quickc"><div className="tls">{mine.map((t) => <Tile key={t.id} t={t} />)}<a className="tl" href="#/tools" onClick={() => setGroup("")}><span className="gi is-all"><LayoutGrid size={21} strokeWidth={1.9} /></span><b>All tools</b></a></div></section>
     {goOn.length > 0 && <section className="c goon"><header><h2>Continue</h2></header><ul className="its">{goOn.map((x) => <Item key={x.name + x.at} Icon={x.Icon} name={x.name} note={x.note} href={x.href} onClick={x.go} />)}</ul></section>}
     {ui === "desk" ? <Week now={now} /> : <Today day={day} />}
     <section className="forc"><h2>Made for</h2><div className="fors">{SETS.map(([v, n, ids]) => <a key={v} href="#/tools" onClick={() => setGroup(`set-${v}`)}><span aria-hidden="true">{ids.slice(0, 3).map(toolOf).map((t) => <Icon key={t.id} t={t} />)}</span><b>{n}</b></a>)}</div></section>
-    <a className="c sitec" href="#/build"><i aria-hidden="true" /><span><b>Build a website</b><small>With templates and a live preview</small></span><ArrowRight size={18} aria-hidden="true" /></a>
+    <a className="c sitec" href="#/build"><Pal /><span><b>Build a website</b><small>With templates and a live preview</small></span><ArrowRight size={18} aria-hidden="true" /></a>
     <Install strip /></main>;
 }
 
@@ -143,10 +146,10 @@ export function Saved() {
 export function Me({ name, onName }) {
   const [dark, setDark] = useDark(), [typed, setTyped] = useState(name === "friend" ? "" : name), ms = useNow(60000), now = new Date(ms), was = name === "friend" ? "" : name;
   useEffect(() => { document.title = "Me | Pip Lab"; }, []);
-  return <main className="ap"><section className="c who"><i aria-hidden="true" /><form onSubmit={(e) => { e.preventDefault(); onName(typed.trim().slice(0, 40)); document.activeElement?.blur(); }}><label><span>Your name</span><input value={typed} maxLength={40} placeholder="What should I call you?" autoComplete="given-name" enterKeyHint="done" onChange={(e) => setTyped(e.target.value)} /></label>{typed.trim() !== was && <button className="b lime">Save</button>}</form></section>
+  return <main className="ap"><section className="c who"><button type="button" className="who-pip" aria-label="Edit Pip" onClick={() => sheet("pip")}><Pal /></button><form onSubmit={(e) => { e.preventDefault(); onName(typed.trim().slice(0, 40)); document.activeElement?.blur(); }}><label><span>Your name</span><input value={typed} maxLength={40} placeholder="What should I call you?" autoComplete="given-name" enterKeyHint="done" onChange={(e) => setTyped(e.target.value)} /></label>{typed.trim() !== was && <button className="b lime">Save</button>}</form></section>
     <div className="two"><Focus now={now} /><Active now={now} /></div>
     <Install />
-    <section className="c"><ul className="its"><Item Icon={Languages} name="Language" onClick={() => sheet("tongue")} side={<em data-as-is>{LANGS.find((x) => x[0] === lang)[1]}</em>} /><li><label className="it"><Moon size={19} strokeWidth={1.9} aria-hidden="true" /><span><b>Dark colours</b></span><span className="ticks"><input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /></span></label></li><Item Icon={Database} name="Backup and saved data" note="Download it, or move to another device" onClick={() => sheet("data")} /></ul></section>
+    <section className="c"><ul className="its"><Item Icon={Smile} name="Edit Pip" note="Its shape, eyes, colour and your name" onClick={() => sheet("pip")} /><Item Icon={Languages} name="Language" onClick={() => sheet("tongue")} side={<em data-as-is>{LANGS.find((x) => x[0] === lang)[1]}</em>} /><li><label className="it"><Moon size={19} strokeWidth={1.9} aria-hidden="true" /><span><b>Dark colours</b></span><span className="ticks"><input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /></span></label></li><Item Icon={Database} name="Backup and saved data" note="Download it, or move to another device" onClick={() => sheet("data")} /></ul></section>
     <section className="c"><ul className="its"><Item Icon={BookOpenCheck} name="Guides" note="Short steps for common jobs" href="#/how" /><Item Icon={Sparkle} name="What’s new" href="#/new" /><Item Icon={ShieldCheck} name="Your files stay with you" note="They are never uploaded" href="#/privacy" /></ul></section>
     <section className="c"><ul className="its"><Item Icon={LifeBuoy} name="Report a problem" href={problem("Me")} /><Item Icon={Mail} name="Send a message" href={mail("Hello from Pip Lab")} /><Item Icon={Coffee} name="Buy Pip a chai" note="Every tool stays free either way" onClick={() => sheet("cup")} /></ul></section>
     <p className="by-line">Made by <a href="https://www.instagram.com/prabhatcreatives/" target="_blank" rel="noopener noreferrer">Prabhatcreatives</a></p></main>;
