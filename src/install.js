@@ -3,7 +3,7 @@ import { hand, homeOf, receive } from "./tools/inbox.js";
 
 let ask = null; const subs = new Set(), tell = () => subs.forEach((f) => f());
 export const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const now = () => (installed() ? "" : ask ? "ask" : apple ? "apple" : "");
 /** "ask": this browser can install it now. "apple": the person has to do it in the Share menu. "": installed, or not possible. */
 export const useInstall = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, now);

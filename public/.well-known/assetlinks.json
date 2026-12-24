@@ -1,0 +1,1 @@
+[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "android_app", "package_name": "com.prabhatdubey.piplab", "sha256_cert_fingerprints": ["1B:32:17:19:4F:40:48:D3:33:8A:82:C8:E0:75:5A:3C:CB:F8:24:12:F9:EA:2E:56:09:0E:CD:17:16:40:B2:D1"] } }]
