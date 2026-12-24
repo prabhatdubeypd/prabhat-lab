@@ -13,6 +13,7 @@ const NET = [
   "The site itself comes from GitHub Pages. Like any web host, it sees that your device asked for a page.",
   "The background remover, the face finder, the handwriting reader and the automatic subtitles download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
   "The API tester sends your request straight from your browser to the address you typed. Tokens and passwords are not saved.",
+  "If you connect a phone as the teleprompter’s remote, the button presses go between your two devices through our own small server at Supabase. The script, the sound and the video do not.",
   "Citations sends only the ISBN or DOI you typed to Open Library or Crossref, when you press Find.",
   "If you press the microphone to speak instead of typing, your browser does the listening. In Chrome that means Google hears it. We do not.",
   "The website editor loads the code libraries, fonts and pictures that your own project asks for, from the sites that host them.",

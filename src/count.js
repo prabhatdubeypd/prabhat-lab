@@ -9,7 +9,9 @@ import { preview } from "./ui.js";
    worked out from the connection, the country. It does not keep the IP address. Never the real address or title: those can hold a whole shared project. */
 const ID = "G-79EYYX5E0P", KEY = "lab_may", WHO = "lab_visit", HOME = "https://lab.prabhatdubey.com", HALF_HOUR = 1800000;
 // Our own database. This key is made to be public: with it one can only add a visit, never read one.
-const OWN = "lab_seen", DOOR = "https://enznuulufmkoivtmfynj.supabase.co/rest/v1/rpc/track_visit", PUBLIC = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuem51dWx1Zm1rb2l2dG1meW5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3ODc4MzMsImV4cCI6MjEwOTM2MzgzM30.Ne4fsUq6lJhobHONMEbMPX6VQSSrFVMUHjZggOaRKR8";
+const OWN = "lab_seen", HOST = "https://enznuulufmkoivtmfynj.supabase.co", DOOR = `${HOST}/rest/v1/rpc/track_visit`, PUBLIC = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuem51dWx1Zm1rb2l2dG1meW5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3ODc4MzMsImV4cCI6MjEwOTM2MzgzM30.Ne4fsUq6lJhobHONMEbMPX6VQSSrFVMUHjZggOaRKR8";
+/** The same address passes button presses between a phone and a computer (src/tools/remote.js). */
+export const LINE = [HOST.replace("https", "wss"), PUBLIC];
 const here = import.meta.env.PROD && location.hostname === "lab.prabhatdubey.com" && !preview; // the owner looking at it from the admin page is not a visit
 const PAGES = { "": "Home", tools: "All tools", saved: "Saved", me: "Me", build: "Website editor", edit: "Editing a project", view: "Shared project", gh: "GitHub project", open: "Open a file", privacy: "Your data", how: "Guides", new: "What’s new" };
 const get = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* storage is off: it lasts for this visit */ } };

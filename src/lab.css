@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The rupee sign comes from the device: the web font for this one sign is 170 KB. Same weights as the web font, or the browser would not look here. */
+@font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; src: local("Segoe UI Semibold"), local("Roboto Medium"), local("Roboto"), local("HelveticaNeue-Medium"), local("Noto Sans"); unicode-range: U+20B9; }
+@font-face { font-family: "Inter Tight Variable"; font-style: normal; font-weight: 100 900; src: local("Segoe UI Semibold"), local("Roboto Medium"), local("Roboto"), local("HelveticaNeue-Medium"), local("Noto Sans"); unicode-range: U+20B9; }
 :root { --paper: #e4e8dc; --sheet: #ffffff; --line: #d5dac9; --ink: #171b12; --soft: #555c4e; --mark: #5b6e0b; --on-mark: #fff; --bad: #a92a1c; --wash: #eceee4; --grid: #171b120d;
   font-family: "Inter Variable", system-ui, sans-serif; color: var(--ink); background: var(--paper); font-size: 15px; line-height: 1.45; color-scheme: light; }
 :root[data-dark="1"] { --paper: #0f110c; --sheet: #1b1f16; --line: #363c2d; --ink: #f1f4e6; --soft: #b8bfab; --mark: #dfff4f; --on-mark: #1b2408; --bad: #ff9d8c; --wash: #262b1f; --grid: #ffffff08; color-scheme: dark; }

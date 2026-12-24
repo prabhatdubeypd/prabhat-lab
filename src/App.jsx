@@ -15,7 +15,7 @@ import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
 // Every page is its own small download
 const build = () => import("./Home.jsx");
-const Home = lazy(build), View = lazy(() => import("./View.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Inbox = lazy(() => import("./Inbox.jsx")), Privacy = lazy(() => import("./Privacy.jsx")), Ready = lazy(() => import("./Ready.jsx")), Guides = lazy(() => import("./Guides.jsx")), News = lazy(() => import("./News.jsx")), Studio = lazy(() => import("./Studio.jsx"));
+const Home = lazy(build), View = lazy(() => import("./View.jsx")), RemotePage = lazy(() => import("./tools/remotepage.jsx")), Welcome = lazy(() => import("./Pip.jsx")), Inbox = lazy(() => import("./Inbox.jsx")), Privacy = lazy(() => import("./Privacy.jsx")), Ready = lazy(() => import("./Ready.jsx")), Guides = lazy(() => import("./Guides.jsx")), News = lazy(() => import("./News.jsx")), Studio = lazy(() => import("./Studio.jsx"));
 /** Fetches what the next page needs. It rarely takes longer than the wait below, so most pages open with no skeleton at all. */
 const warm = ([page, id]) => Promise.race([(page === "t" ? Promise.resolve(toolOf(id)?.load()) : page === "build" ? build() : Promise.resolve()).catch(() => {}), new Promise((ok) => setTimeout(ok, 110))]);
 
@@ -55,6 +55,7 @@ export default function App() {
   }, [page]);
   if (page === "edit" && id) return <Suspense fallback={<StudioSkel />}><Studio key={id} id={id} /></Suspense>;
   if ((page === "view" && id) || (page === "gh" && id && rest[0])) return <Suspense fallback={<p className="wait">Opening the project…</p>}><View key={location.hash} from={page === "view" ? { packed: id } : { repo: `${id}/${rest[0]}` }} /></Suspense>;
+  if (page === "remote") return <Suspense fallback={<p className="wait">Connecting…</p>}><RemotePage key={id} code={id} /></Suspense>;
   // the same shapes index.html painted, so nothing jumps
   const still = <div className="lab" aria-hidden="true" dangerouslySetInnerHTML={{ __html: boot }} />;
   if (!up) return still;

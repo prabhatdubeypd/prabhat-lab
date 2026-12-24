@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Circle, FlipHorizontal2, Mic, Pause, PictureInPicture2, Play, Plus, RotateCcw, Settings2, SwitchCamera, Trash2, Video, X } from "lucide-react";
+import { Circle, FlipHorizontal2, Mic, Pause, PictureInPicture2, Play, Plus, RotateCcw, Settings2, Smartphone, SwitchCamera, Trash2, Video, X } from "lucide-react";
 import { Area, CopyBtn, Player, Save, Seg, Slide, Sure, Text, Tick } from "./kit.jsx";
 import { put, uid, useSaved } from "./data.js";
+import { hand } from "./inbox.js";
+import { QrMark } from "./qrs.jsx";
+import { join, newCode } from "./remote.js";
 import { FILM, stamp, useRecorder, warm } from "./recorder.js";
 import { clock, phone, useNow } from "./use.js";
 
 const INKS = [["#ffffff", "White"], ["#dfff4f", "Lime"], ["#ffd84a", "Yellow"], ["#7fe3ff", "Sky blue"], ["#111111", "Black"]];
+let KEPT = []; // the takes stay while another tool is open, until the page is closed
 const EMPTY = [], FIRST = { wpm: 130, size: 34, tall: 44, side: 6, mirror: false, shape: "reel", face: "user", follow: false, count: true, cam: "", mic: "", place: "top", shade: 0, color: "#ffffff", align: "left", sharp: "hd", grid: false };
 const SHAPES = { reel: ["Reel 9:16", 9 / 16], wide: ["YouTube 16:9", 16 / 9], square: ["Square", 1] };
 
@@ -26,7 +30,7 @@ function Words({ list, o, run, onEnd, onLine, jump: jumpRef, at = 0.3 }) {
   useEffect(() => { hear.current = { onEnd, onLine }; });
   const rows = () => box.current.querySelectorAll("[data-i]");
   const show = useCallback(() => { const el = box.current, r = el && rows()[pos.current.i]; if (r) el.scrollTop = r.offsetTop + r.offsetHeight * pos.current.p - el.clientHeight * at; }, [at]);
-  const go = useCallback((i) => { pos.current = { i, p: 0 }; setCur(i); show(); }, [show]);
+  const go = useCallback((x, by) => { const i = by ? Math.max(0, Math.min(pos.current.i, rows().length - 1) + x) : x; pos.current = { i, p: 0 }; setCur(i); show(); }, [show]);
   useEffect(() => { if (jumpRef) jumpRef.current = go; }, [go, jumpRef]);
   useEffect(() => { show(); const r = new ResizeObserver(show); r.observe(box.current); return () => r.disconnect(); }, [show, o.size, o.side, o.tall]);
   useEffect(() => {
@@ -65,7 +69,7 @@ function shaped(video, stream, ratio) {
   return [new MediaStream([...c.captureStream(30).getVideoTracks(), ...stream.getAudioTracks()]), () => { on = false; }];
 }
 
-function Stage({ list, o, set, camera, close, onTake }) {
+function Stage({ list, o, set, camera, close, onTake, far: farRef }) {
   const [stream, setStream] = useState(null), [bad, setBad] = useState(""), [run, setRun] = useState(false), [n, setN] = useState(0), [menu, setMenu] = useState(false), [gone, setGone] = useState(false), [gear, setGear] = useState(EMPTY), [caps, setCaps] = useState(EMPTY), [zoom, setZoom] = useState(1), [lamp, setLamp] = useState(false), [fit, setFit] = useState(false), [quiet, setQuiet] = useState(false), [left, setLeft] = useState(0), full = useRef(null), touch = useRef(0), vid = useRef(null), jump = useRef(null), log = useRef([]), stopShape = useRef(() => {});
   const rec = useRecorder(FILM), [level, talks] = useVoice(stream), on = rec.state === "on", rolls = run && (!o.follow || !stream || talks);
   useNow(on ? 250 : 0);
@@ -95,6 +99,12 @@ function Stage({ list, o, set, camera, close, onTake }) {
   const leave = () => { if (rec.state !== "idle") { setRun(false); setGone(true); if (rec.state !== "saving") rec.stop(); } else close(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   const keys = useRef(null); useEffect(() => { keys.current = { leave, press }; });
   useEffect(() => { full.current.focus(); const k = (e) => { if (e.target.matches?.("input, select")) return; const s = { ArrowUp: 5, ArrowDown: -5 }[e.key]; if (s) { e.preventDefault(); set({ wpm: Math.min(260, Math.max(50, o.wpm + s)) }); } else if ([" ", "PageDown", "ArrowRight", "Enter"].includes(e.key)) { if (e.key === "Enter" && e.target.matches?.("button")) return; e.preventDefault(); setRun((r) => !r); } else if (["PageUp", "ArrowLeft"].includes(e.key)) { e.preventDefault(); jump.current?.(0); } else if (e.key === "Escape") keys.current.leave(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [o.wpm, set]);
+  // the phone in the hand: it can press what is here, and nothing else
+  useEffect(() => {
+    farRef.current = { look: () => ({ cam: camera, run, n, rec: rec.state, secs: Math.round(rec.secs()), wpm: o.wpm, fit: !!stream && fit }),
+      act: (d) => { if (d === "roll") setRun((r) => !r); else if (d === "top") jump.current?.(0); else if (d === "back") jump.current?.(-1, true); else if (d === "slower" || d === "faster") set({ wpm: Math.min(260, Math.max(50, o.wpm + (d === "faster" ? 10 : -10))) }); else if (d === "record" && camera && stream && fit && rec.state !== "saving") press(); } };
+    return () => { farRef.current = null; };
+  });
   const cams = gear.filter((d) => d.kind === "videoinput"), mics = gear.filter((d) => d.kind === "audioinput"), ratio = SHAPES[o.shape][1];
   return createPortal(<div ref={full} className="lab tp" tabIndex={-1} role="dialog" aria-modal="true" aria-label="Teleprompter" data-cam={camera} data-place={o.place} data-quiet={quiet || undefined} style={{ "--tp-shade": o.shade / 100 }} onPointerMove={stir} onPointerDown={stir} onClickCapture={(e) => { if (quiet && !e.target.closest(".tp-rec")) { e.stopPropagation(); stir(); } }}>
     {camera && <div className="tp-cam" data-shape={o.shape}><video ref={vid} muted playsInline disablePictureInPicture style={{ aspectRatio: ratio, "--tp-w": `min(100vw, ${100 * ratio}dvh)`, transform: o.face === "user" && !o.cam ? "scaleX(-1)" : undefined }} />{o.grid && <i className="tp-grid" aria-hidden="true" />}</div>}
@@ -115,6 +125,18 @@ function Stage({ list, o, set, camera, close, onTake }) {
       {rec.state === "saving" ? <p role="status" className="tp-note">Saving the take…</p> : stream && !fit && <p role="status" className="tp-note">Getting ready to record…</p>}</div></div>, document.body);
 }
 
+/** Shows the code for the phone, and passes on what the phone presses while this page is open. */
+function Remote({ far: farRef }) {
+  const [code, setCode] = useState(""), [link, setLink] = useState("off"), [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!code) return; let last = 0, pressed = 0; const tell = () => line.say({ at: farRef.current?.look() || null });
+    const line = join(code, "screen", { state: setLink, hear: (m) => { last = Date.now(); setNear(true); if (m.do !== "hello" && Date.now() - pressed > 180) { pressed = Date.now(); farRef.current?.act(m.do); } setTimeout(tell, 60); } });
+    const t = setInterval(() => { if (last) tell(); }, 1000), bye = () => line.say({ bye: true }); addEventListener("pagehide", bye); return () => { bye(); clearInterval(t); removeEventListener("pagehide", bye); setTimeout(line.close, 150); setNear(false); };
+  }, [code, farRef]);
+  return <details><summary>Use your phone as the remote</summary><div className="stack" style={{ paddingTop: 12 }}>{!code ? <><p className="hush">Start, stop and change the speed from your hand while the camera stands far away. Only the button presses go through a small server, never your script or video.</p><div className="row"><button type="button" className="b" onClick={() => setCode(newCode())}><Smartphone size={16} />Connect a phone</button></div></>
+    : <><p role="status"><b>{near ? "Your phone is connected." : link === "on" ? "Scan this with your phone’s camera." : "Connecting…"}</b></p>{!near && <div className="far-qr"><QrMark text={`${location.origin}/#/remote/${code}`} size={190} label="Code for your phone" /></div>}<p className="hush">{near ? "Open the camera or the words here. The phone does the rest." : "It opens a page with big buttons. Both need internet."}</p><div className="row"><button type="button" className="b" onClick={() => setCode("")}>{near ? "Disconnect" : "Cancel"}</button></div></>}</div></details>;
+}
+
 /** A small window that stays above Zoom, OBS and everything else. */
 function Floating({ win, list, o, set, close }) {
   const [run, setRun] = useState(false), jump = useRef(null);
@@ -122,9 +144,11 @@ function Floating({ win, list, o, set, close }) {
 }
 
 export function Teleprompter() {
-  const [t, setT] = useSaved("script", ""), [saved, setO] = useSaved("prompter2", FIRST), o = useMemo(() => ({ ...FIRST, ...saved }), [saved]), set = useCallback((x) => setO((p) => ({ ...FIRST, ...p, ...x })), [setO]), [store, setStore] = useSaved("scripts", EMPTY), [title, setTitle] = useState(""), [mode, setMode] = useState(""), [takes, setTakes] = useState(EMPTY), [win, setWin] = useState(null), [sent, setSent] = useState("");
+  const [t, setT] = useSaved("script", ""), [saved, setO] = useSaved("prompter2", FIRST), o = useMemo(() => ({ ...FIRST, ...saved }), [saved]), set = useCallback((x) => setO((p) => ({ ...FIRST, ...p, ...x })), [setO]), [store, setStore] = useSaved("scripts", EMPTY), [title, setTitle] = useState(""), [mode, setMode] = useState(""), [takes, setTakes] = useState(KEPT), far = useRef(null), [win, setWin] = useState(null), [sent, setSent] = useState("");
   const list = useMemo(() => parts(t, o.wpm), [t, o.wpm]), words = list.filter((x) => !x.cue).reduce((a, x) => a + x.text.split(/\s+/).length, 0), can = !!navigator.mediaDevices?.getUserMedia && !!window.MediaRecorder, area = useRef(null);
   const take = useCallback((x) => setTakes((l) => [...l, x]), []), close = useCallback(() => setMode(""), []);
+  useEffect(() => { KEPT = takes; }, [takes]);
+  const together = () => { hand(takes.map((x, i) => new File([x.blob], `take-${i + 1}.${x.ext}`, { type: x.blob.type }))); location.hash = "#/t/video-editor"; };
   useEffect(() => () => win?.close(), [win]);
   useEffect(() => { if (!takes.length) return; const k = (e) => e.preventDefault(); addEventListener("beforeunload", k); return () => removeEventListener("beforeunload", k); }, [takes.length]);
   const float = async () => { const w = await window.documentPictureInPicture.requestWindow({ width: 440, height: 280 }); for (const s of document.styleSheets) { try { const c = w.document.createElement("style"); c.textContent = [...s.cssRules].map((r) => r.cssText).join("\n"); w.document.head.append(c); } catch { /* a sheet from elsewhere */ } } w.addEventListener("pagehide", () => setWin(null)); setWin(w); };
@@ -136,8 +160,9 @@ export function Teleprompter() {
     <details><summary>Saved scripts{store.length > 0 && ` (${store.length})`}</summary><div className="stack" style={{ paddingTop: 12 }}><form className="row nowrap" onSubmit={(e) => { e.preventDefault(); if (!t.trim()) return; setStore((l) => [{ id: uid(), name: title.trim() || t.trim().slice(0, 40), text: t }, ...l]); setTitle(""); }}><Text label="Name" value={title} onChange={setTitle} maxLength={60} /><button className="b deep" disabled={!t.trim()}>Save this one</button></form><ul className="rowsy">{store.map((s) => <li key={s.id}><button type="button" className="t as-link" onClick={() => setT(s.text)}>{s.name}</button><Sure ask="Delete?" onYes={() => setStore((l) => l.filter((x) => x.id !== s.id))}><Trash2 size={15} /></Sure></li>)}</ul></div></details></div>
     <div className="c pane live"><h2>Record with your script</h2><p>Your camera fills the screen. Only the words are on it, see-through and near the lens. They are never in the video.</p><Seg label="Shape" value={o.shape} onChange={(shape) => set({ shape })} options={Object.entries(SHAPES).map(([k, x]) => [k, x[0]])} />
       <div className="row"><button type="button" className="b lime" disabled={!list.length || !can} onClick={() => open("cam")}><Video size={16} />Open the camera</button><button type="button" className="b" disabled={!list.length} onClick={() => open("read")}><Play size={16} />Only the words</button></div>{!list.length && <p className="hush">Write or paste your script first.</p>}{!can && <p className="oops">This browser cannot record. “Only the words” still works.</p>}
-      {takes.length > 0 && <><h2>Your takes</h2><p className="hush">Download the good ones before you leave this page. They are not kept.</p>{takes.map((x, i) => <div key={x.id} className="stack take"><div className="row apart"><b>Take {i + 1}</b><Sure ask="Delete this take?" onYes={() => setTakes((l) => l.filter((y) => y.id !== x.id))}><Trash2 size={15} />Delete</Sure></div><Player blob={x.blob} /><Save blob={x.blob} name={`take-${i + 1}-${stamp(x.at)}.${x.ext}`} />{x.subs.length > 0 && <div className="row"><button type="button" className="b" onClick={() => { put("subtitles", x.subs); setSent(x.id); }}>Make subtitles from the script</button>{sent === x.id && <a className="b deep" href="/t/subtitles/">Ready. Open Subtitles</a>}</div>}</div>)}</>}
+      {takes.length > 0 && <><h2>Your takes</h2><p className="hush">Download the good ones before you close Pip Lab. They are not kept after that.</p>{takes.length > 1 && <div className="row"><button type="button" className="b deep" onClick={together}><Video size={16} />Join the takes in the video editor</button></div>}{takes.map((x, i) => <div key={x.id} className="stack take"><div className="row apart"><b>Take {i + 1}</b><Sure ask="Delete this take?" onYes={() => setTakes((l) => l.filter((y) => y.id !== x.id))}><Trash2 size={15} />Delete</Sure></div><Player blob={x.blob} /><Save blob={x.blob} name={`take-${i + 1}-${stamp(x.at)}.${x.ext}`} />{x.subs.length > 0 && <div className="row"><button type="button" className="b" onClick={() => { put("subtitles", x.subs); setSent(x.id); }}>Make subtitles from the script</button>{sent === x.id && <a className="b deep" href="/t/subtitles/">Ready. Open Subtitles</a>}</div>}</div>)}</>}
       {"documentPictureInPicture" in window && !phone() && <details><summary>Words over Zoom, Meet or OBS</summary><div className="stack" style={{ paddingTop: 12 }}><p className="hush">A small window with only the words stays above the other programs on this computer.</p><div className="row"><button type="button" className="b" disabled={!list.length} onClick={() => (win ? win.close() : float().catch(() => {}))}><PictureInPicture2 size={16} />{win ? "Close the small window" : "Open the small window"}</button></div></div></details>}
+      <Remote far={far} />
       <details><summary>Tips and keys</summary><p className="hush" style={{ paddingTop: 10 }}>Tap a line to start from it. While you record, the buttons go away; touch the screen to see them. Video keeps a little more at the edges than a phone screen shows. Space rolls and stops, the up and down arrows change the speed. Most Bluetooth clickers work too. Write [pause 3] to wait three seconds. The voice setting only listens for sound on your device; it does not understand or send words.</p><CopyBtn text={t}>Copy the script</CopyBtn></details></div>
-    {mode && <Stage list={list} o={o} set={set} camera={mode === "cam"} close={close} onTake={take} />}{win && <Floating win={win} list={list} o={o} set={set} close={() => win.close()} />}</div>;
+    {mode && <Stage list={list} o={o} set={set} camera={mode === "cam"} close={close} onTake={take} far={far} />}{win && <Floating win={win} list={list} o={o} set={set} close={() => win.close()} />}</div>;
 }

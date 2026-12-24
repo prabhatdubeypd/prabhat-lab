@@ -56,14 +56,16 @@ export function VideoEditor() {
 
   /* ---- clips ---- */
   const add = (files) => task.run(async ({ step }) => {
-    const bad = []; let first = null; for (const [i, f] of files.entries()) {
+    const bad = []; let first = null, why = ""; for (const [i, f] of files.entries()) {
       await step(files.length > 1 ? i / files.length : null, "Opening…"); try {
         const id = uid(), base = { id, speed: 1, vol: 100, x: 0.5, y: 0.5, zoom: true, name: f.name }; let c;
         if (/^image\//.test(f.type)) { const x = await picture(f), img = keep(x.img, 2200); x.img.close?.(); c = { ...base, photo: img, a: 0, b: 3, thumb: thumb(img) }; }
-        else { const m = await look(f); if (!m.video) throw new Error("no picture"); if (!m.open) throw new Error(`${f.name} is a kind of video this browser cannot open. Chrome or Edge open the most.`); const url = URL.createObjectURL(f); urls.current.add(url); c = { ...base, m, url, a: 0, b: m.dur, thumb: "" }; for await (const q of frames(m, [Math.min(0.5, m.dur / 2)], 320)) c.thumb = thumb(q); }
+        else { const m = await look(f); if (!m.video) throw new Error("no picture"); if (!m.open) throw new Error(`${f.name} is a kind of video this browser cannot open. Chrome or Edge open the most.`); const url = URL.createObjectURL(f); urls.current.add(url); c = { ...base, m, url, a: 0, b: m.dur, thumb: "" }; const small = async () => { for await (const q of frames(m, [Math.min(0.5, m.dur / 2)], 320)) c.thumb = thumb(q); };
+          // the device can be busy with another video for a moment: once more, and without the small picture the clip still works
+          await small().catch(() => new Promise((ok) => setTimeout(ok, 700)).then(small)).catch((e) => console.info("no small picture:", e.message)); }
         first ??= id; setClips((l) => [...l, c]); setOut(null);
-      } catch (e) { if (e.message === "stopped") throw e; if (files.length === 1) throw e; bad.push(f.name); }
-    } if (first) setPick(first); if (bad.length) throw new Error(`Could not open ${bad.join(", ")}.`);
+      } catch (e) { if (e.message === "stopped") throw e; if (files.length === 1) throw e; bad.push(f.name); why ||= e.message; }
+    } if (first) setPick(first); if (bad.length) throw new Error(`Could not open ${bad.join(", ")}. ${why}`);
   });
   const put = (o) => { setClips((l) => l.map((c) => (c.id === pick ? { ...c, ...o } : c))); setOut(null); }, idx = clips.findIndex((c) => c.id === pick), choose = (i) => { setPick(clips[i].id); setTab("clips"); setOn(false); seek(at[i][0] + 0.001); };
   const move = (d) => { const l = [...clips]; l.splice(idx + d, 0, ...l.splice(idx, 1)); setClips(l); setOut(null); }, gone = () => { const l = clips.filter((c) => c.id !== pick); setClips(l); setPick(l[Math.min(idx, l.length - 1)]?.id ?? null); setOut(null); setOn(false); clockAt.current = 0; setNow(0); };

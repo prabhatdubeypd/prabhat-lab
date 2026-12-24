@@ -178,7 +178,9 @@ Teleprompter online, free: read while the camera records
 Your script moves near the lens while you record yourself. On many computers only the words can float over other windows.
 Paste your script. > Set speed and letter size. > Record, or read with another camera.
 Are the words in my video? No. They are only on your screen.
-Can it scroll with my voice? The speed is set by you, and can be changed while you talk.
+Can it scroll with my voice? The speed is set by you, and can be changed while you talk. It can also wait whenever you stop talking.
+Can my phone be the remote? Yes. Scan the code in the tool, and big buttons on the phone start, stop and change the speed. Only the button presses go through a small server.
+Can I join several takes? Yes. One button opens all takes in the video editor, in order, to cut and save as one video.
 
 # grid
 Instagram grid planner, free: preview your feed
