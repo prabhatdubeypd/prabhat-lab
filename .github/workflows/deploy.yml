@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +32,13 @@ jobs:
         with:
           path: dist
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # GitHub sometimes does not find the upload at once: wait, and try one more time
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 40
+      - id: again
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
       # tells search engines that take part in IndexNow (Bing, Yandex, Seznam, Naver) which pages are new. The key only proves that this site sent it; it is public.
       - name: Tell search engines
