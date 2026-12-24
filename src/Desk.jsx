@@ -27,18 +27,18 @@ export function Week({ now }) {
     ...table.filter((x) => x.day === w).sort((a, b) => a.from.localeCompare(b.from)).map((x) => ({ id: x.id, text: x.name, kind: x.from, go: "timetable" }))]; };
   const list = things(at), left = list.filter((x) => !x.task?.done).length;
   const add = (e) => { e.preventDefault(); const t = text.trim(); if (!t) return; setTodo((l) => [...l, { id: uid(), text: t.slice(0, 200), day: at, done: "" }]); setText(""); };
-  return <section className="c week"><header><h2>Your week</h2><a className="chip" href="#/t/todo"><CalendarDays size={14} />{nice(at, { month: "long" })}</a></header>
+  return <section className="c week"><header><h2>Your week</h2><a className="chip" href="/t/todo/"><CalendarDays size={14} />{nice(at, { month: "long" })}</a></header>
     <div className="dates" role="group" aria-label="Choose a day">{days.map((d, i) => { const n = things(d).filter((x) => !x.task?.done).length; return <button type="button" key={d} aria-pressed={d === at} aria-label={`${nice(d, { weekday: "long", day: "numeric", month: "long" })}, ${n} to do`} style={{ "--i": i }} onClick={() => setOn(d)}><b>{Number(d.slice(8))}</b><i>{nice(d, { weekday: "short" })}</i><u data-n={Math.min(n, 3)} /></button>; })}</div>
     <p className="sub"><b>{left ? `${left} ${left === 1 ? "thing" : "things"}` : "Nothing"}</b> {at === day ? "for today" : `for ${nice(at, { weekday: "long" })}`}</p>
-    <ul className="things">{list.slice(0, 4).map((x) => <li key={x.kind + x.id} data-done={!!x.task?.done}>{x.task ? <button type="button" className="dot" aria-label={x.task.done ? `Mark ${x.text} as not done` : `Mark ${x.text} as done`} onClick={() => setTodo((l) => l.map((y) => (y.id === x.id ? { ...y, done: y.done ? "" : day } : y)))}>{x.task.done && <Check size={13} />}</button> : <a className="dot is-link" href={`#/t/${x.go}`} aria-label={`Open ${toolOf(x.go).name}`} />}<span>{x.text}</span><em>{x.kind}</em></li>)}
-      {list.length > 4 && <li><a href="#/t/todo">{list.length - 4} more</a></li>}</ul>
+    <ul className="things">{list.slice(0, 4).map((x) => <li key={x.kind + x.id} data-done={!!x.task?.done}>{x.task ? <button type="button" className="dot" aria-label={x.task.done ? `Mark ${x.text} as not done` : `Mark ${x.text} as done`} onClick={() => setTodo((l) => l.map((y) => (y.id === x.id ? { ...y, done: y.done ? "" : day } : y)))}>{x.task.done && <Check size={13} />}</button> : <a className="dot is-link" href={`/t/${x.go}/`} aria-label={`Open ${toolOf(x.go).name}`} />}<span>{x.text}</span><em>{x.kind}</em></li>)}
+      {list.length > 4 && <li><a href="/t/todo/">{list.length - 4} more</a></li>}</ul>
     <form className="quick" onSubmit={add}><input aria-label={`Add a task for ${nice(at, { weekday: "long" })}`} placeholder={`Add something for ${at === day ? "today" : nice(at, { weekday: "long" })}`} value={text} onChange={(e) => setText(e.target.value)} /><button aria-label="Add"><Plus size={18} /></button></form></section>;
 }
 
 
 export function Focus({ now }) {
   const [focus] = useSaved("focus", NONE), day = dayOf(now), total = Array.from({ length: 7 }, (_, i) => focus[plus(day, -i)] || 0).reduce((a, b) => a + b, 0), n = useCount(total);
-  return <a className="c time" href="#/t/study-timer"><span className="ico"><Clock size={19} /></span><span className="cap">Focused time<br />in 7 days</span><p>{n >= 60 ? <>{Math.floor(n / 60)}<em>h</em> {n % 60 > 0 && <>{Math.round(n % 60)}<em>m</em></>}</> : <>{n}<em>m</em></>}</p></a>;
+  return <a className="c time" href="/t/study-timer/"><span className="ico"><Clock size={19} /></span><span className="cap">Focused time<br />in 7 days</span><p>{n >= 60 ? <>{Math.floor(n / 60)}<em>h</em> {n % 60 > 0 && <>{Math.round(n % 60)}<em>m</em></>}</> : <>{n}<em>m</em></>}</p></a>;
 }
 
 export function Active({ now }) {

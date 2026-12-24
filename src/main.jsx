@@ -13,6 +13,9 @@ import App from "./App.jsx";
 import { begin, lang } from "./lang.js";
 import { goodNet, rest } from "./weak.js";
 
+// Links to tools have real addresses, for search engines and for a new tab. A plain click stays in the app.
+addEventListener("click", (e) => { if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const a = e.target.closest?.("a[href^='/']"), m = a && !a.target && a.getAttribute("href").match(/^\/(t|how|tools)(?:\/([\w-]+))?\/$/); if (!m) return; e.preventDefault(); location.hash = `#/${m[1]}${m[2] ? `/${m[2]}` : ""}`; });
+
 // In another language the words come first, so the page does not jump from English.
 const draw = () => createRoot(document.getElementById("root")).render(<App />);
 if (lang === "en") draw(); else begin().finally(draw);

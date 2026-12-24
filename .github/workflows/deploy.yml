@@ -33,3 +33,12 @@ jobs:
           path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
+      # tells search engines that take part in IndexNow (Bing, Yandex, Seznam, Naver) which pages are new. The key only proves that this site sent it; it is public.
+      - name: Tell search engines
+        continue-on-error: true
+        run: |
+          node -e '
+            const { readFileSync } = require("node:fs"), key = "c07740429ff16916a701650c35ed4be9", host = "lab.prabhatdubey.com";
+            const urlList = [...readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+            fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ host, key, keyLocation: `https://${host}/${key}.txt`, urlList }) }).then((r) => console.log(urlList.length, "pages:", r.status));
+          '

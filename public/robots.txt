@@ -1,10 +1,5 @@
 User-agent: *
-Allow: /$
-Allow: /t/
-Allow: /how/
-Allow: /assets/
-Allow: /sitemap.xml
-Allow: /pip.jpg
-Disallow: /
+Allow: /
+Disallow: /helpers/
 
 Sitemap: https://lab.prabhatdubey.com/sitemap.xml

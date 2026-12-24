@@ -21,5 +21,5 @@ export default function After({ t, onShare }) {
   const [said, say] = useState(""), sent = useSent(), how = GUIDES.filter((g) => g[2] === t.id);
   return <section className="after"><div>{!said ? <><b>Was this useful?</b><button type="button" className="b" onClick={() => say("yes")}><ThumbsUp size={16} />Yes</button><button type="button" className="b" onClick={() => say("no")}><ThumbsDown size={16} />No</button></> : said === "yes" ? <><b role="status">Good to hear.</b><button type="button" className="b" onClick={onShare}><Share2 size={16} />Tell a friend</button></> : <><b role="status">Sorry. What went wrong?</b><a className="b" href={problem(t.name)}><Mail size={16} />Tell us</a></>}</div>
     <p className="proof"><ShieldCheck size={16} aria-hidden="true" /><span><b>{sent}</b> {sent === 1 ? "file" : "files"} uploaded since you opened this page.{!sent && " Most tools even work with the internet off."}</span></p>
-    {how.length > 0 && <div>{how.map((g) => <a key={g[0]} className="as-link" href={`#/how/${g[0]}`}><BookOpenCheck size={16} />{g[1]}</a>)}</div>}</section>;
+    {how.length > 0 && <div>{how.map((g) => <a key={g[0]} className="as-link" href={`/how/${g[0]}/`}><BookOpenCheck size={16} />{g[1]}</a>)}</div>}</section>;
 }

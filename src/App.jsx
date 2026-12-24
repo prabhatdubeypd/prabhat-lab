@@ -5,6 +5,7 @@ import { ready } from "./tools/data.js";
 import { collect, hand, homeOf, receive, toolsFor } from "./tools/inbox.js";
 import { toolOf } from "./tools/list.js";
 import Ask from "./Ask.jsx";
+import { Everything } from "./About.jsx";
 import Done from "./Done.jsx";
 import Undo from "./Undo.jsx";
 import { weak } from "./weak.js";
@@ -59,7 +60,7 @@ export default function App() {
   if (!up) return still;
   const save = (n) => { const x = n || "friend"; try { localStorage.setItem("lab_name", x); } catch { /* storage is off: it lasts for this visit */ } setName(x); };
   const where = page === "saved" || page === "me" ? page : page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" || page === "offline" || page === "how" || page === "new" ? "tools" : "home";
-  if (where === "home" && !name && !embed) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Ask /></div></Suspense>;
+  if (where === "home" && !name && !embed) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Everything /><Ask /></div></Suspense>;
   if (ui) {
     const tab = TABS.includes(page), tool = page === "t", side = tool && ui !== "phone" && wide, on = tab ? page : tool || page === "open" ? "tools" : page === "build" || !["how", "new", "privacy", "offline"].includes(page) ? "" : "me";
     const body = tool ? <Tool id={id} /> : page === "tools" ? <Shelf /> : page === "saved" ? <Saved /> : page === "me" ? <Me name={name} onName={save} /> : page === "build" ? <><Up title="Build a website" /><Suspense fallback={<BuildSkel />}><Home /></Suspense></> : ["privacy", "offline", "how", "new", "open"].includes(page) ? <><Up /><Suspense fallback={null}>{page === "privacy" ? <Privacy /> : page === "offline" ? <Ready /> : page === "how" ? <Guides id={id} /> : page === "new" ? <News /> : <Inbox />}</Suspense></> : <Start name={name} onName={save} />;

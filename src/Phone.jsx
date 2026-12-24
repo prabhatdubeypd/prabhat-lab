@@ -27,8 +27,8 @@ const FIRST = ["scanner", "compress-pdf", "edit-photo", "sign-pdf", "background"
 const warm = (t) => () => t.load().catch(() => {});
 
 const Icon = ({ t }) => <span className="gi" data-g={t.group}><t.Icon size={21} strokeWidth={1.9} /></span>;
-const Tile = ({ t }) => <a className="tl" href={`#/t/${t.id}`} onPointerDown={warm(t)}><Icon t={t} /><b>{t.name}</b></a>;
-const Line = ({ t }) => <li><a className="ln-t" href={`#/t/${t.id}`} onPointerDown={warm(t)}><Icon t={t} /><span><b>{t.name}</b><small>{t.what}</small></span><ChevronRight size={17} aria-hidden="true" /></a></li>;
+const Tile = ({ t }) => <a className="tl" href={`/t/${t.id}/`} onPointerDown={warm(t)}><Icon t={t} /><b>{t.name}</b></a>;
+const Line = ({ t }) => <li><a className="ln-t" href={`/t/${t.id}/`} onPointerDown={warm(t)}><Icon t={t} /><span><b>{t.name}</b><small>{t.what}</small></span><ChevronRight size={17} aria-hidden="true" /></a></li>;
 /** A row of the Me and Saved pages. */
 function Item({ Icon: I, name, note, href, onClick, side, out }) {
   const inner = <><I size={19} strokeWidth={1.9} aria-hidden="true" /><span><b>{name}</b>{note && <small>{note}</small>}</span>{side || <ChevronRight size={17} aria-hidden="true" />}</>;
@@ -59,7 +59,7 @@ function Begin({ close }) {
   const paste = async () => { setText(""); try { setText(await navigator.clipboard.readText()); } catch { /* not allowed: it can be pasted by hand */ } };
   const go = (to) => { close(); location.hash = to; };
   if (text !== null) return <Sheet label="Paste text" close={close}><label className="f"><span>Your text</span><textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste or type here" /></label>
-    <div className="tls" data-off={!text.trim()}>{TEXTS.map(toolOf).filter(Boolean).map((t) => <a className="tl" key={t.id} href={`#/t/${t.id}`} onClick={() => { if (text.trim()) handText(text); close(); }}><Icon t={t} /><b>{t.name}</b></a>)}</div></Sheet>;
+    <div className="tls" data-off={!text.trim()}>{TEXTS.map(toolOf).filter(Boolean).map((t) => <a className="tl" key={t.id} href={`/t/${t.id}/`} onClick={() => { if (text.trim()) handText(text); close(); }}><Icon t={t} /><b>{t.name}</b></a>)}</div></Sheet>;
   return <Sheet label="Start with" close={close}><ul className="its is-start">
     <Item Icon={Camera} name="Camera" note="Take a photo of a paper or anything" onClick={() => cam.current.click()} /><Item Icon={Image} name="Photo or video" note="Edit, make smaller, change" onClick={() => pic.current.click()} /><Item Icon={FileText} name="PDF or file" note="Read, sign, join, make smaller" onClick={() => doc.current.click()} />
     <Item Icon={ClipboardPaste} name="Paste text" note="QR code, quote, handwriting" onClick={paste} /><Item Icon={ListPlus} name="New task" onClick={() => go("#/t/todo")} /><Item Icon={NotebookPen} name="New note" onClick={() => go("#/t/notes")} /></ul>
@@ -80,7 +80,7 @@ function useProjects() {
 function Today({ day }) {
   const [todo, setTodo] = useSaved("todo", EMPTY), [text, setText] = useState(""), list = todo.filter((x) => (x.day && x.day <= day && !x.done) || x.done === day).sort((a, b) => !!a.done - !!b.done);
   const add = (e) => { e.preventDefault(); const t = text.trim(); if (!t) return; setTodo((l) => [...l, { id: uid(), text: t.slice(0, 200), day, done: "" }]); setText(""); };
-  return <section className="c todayc"><header><h2>Today</h2><a href="#/t/todo">See all</a></header>
+  return <section className="c todayc"><header><h2>Today</h2><a href="/t/todo/">See all</a></header>
     {list.length > 0 && <ul className="things">{list.slice(0, 4).map((x) => <li key={x.id} data-done={!!x.done}><button type="button" className="dot" aria-label={x.done ? `Mark ${x.text} as not done` : `Mark ${x.text} as done`} onClick={() => setTodo((l) => l.map((y) => (y.id === x.id ? { ...y, done: y.done ? "" : day } : y)))}>{x.done && <Check size={13} />}</button><span>{x.text}</span>{x.day < day && !x.done && <em>Late</em>}</li>)}</ul>}
     <form className="quick" onSubmit={add}><input aria-label="Add something for today" placeholder="Add something for today" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" /><button aria-label="Add"><Plus size={18} /></button></form></section>;
 }
@@ -89,7 +89,7 @@ const TRY = ["18% of 4500", "Time in Dubai", "5 feet in cm", "What is due today?
 function AskPip({ onName }) {
   const [q, setQ] = useState(""), [said, setSaid] = useState(null), tool = said?.go && toolOf(said.go);
   const reply = (text) => { const a = answer(text); if (!a) return; if (a.name) onName?.(a.name.slice(0, 40)); setSaid({ ...a, q: text.trim() }); setQ(""); };
-  return <section className="c askc" aria-label="Ask Pip"><Suspense fallback={<Pal className="pip" />}><PipFigure /></Suspense><button type="button" className="ib pf-open" aria-label="Edit Pip" title="Edit Pip" onClick={() => sheet("pip")}><Pencil size={16} /></button><div><h2>Ask Pip</h2><div role="status">{said && <p key={said.q}><em>{said.q}</em>{said.say} {tool && <a href={`#/t/${tool.id}`}>Open {tool.name}</a>}</p>}</div></div>
+  return <section className="c askc" aria-label="Ask Pip"><Suspense fallback={<Pal className="pip" />}><PipFigure /></Suspense><button type="button" className="ib pf-open" aria-label="Edit Pip" title="Edit Pip" onClick={() => sheet("pip")}><Pencil size={16} /></button><div><h2>Ask Pip</h2><div role="status">{said && <p key={said.q}><em>{said.q}</em>{said.say} {tool && <a href={`/t/${tool.id}/`}>Open {tool.name}</a>}</p>}</div></div>
     <form className="quick" onSubmit={(e) => { e.preventDefault(); reply(q); }}><input aria-label="Ask Pip" placeholder="A sum, a time, a date…" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} enterKeyHint="send" /><button aria-label="Ask"><ArrowRight size={18} /></button></form>
     {!said && <div className="chips" role="group" aria-label="Examples">{TRY.map((t) => <button type="button" key={t} onClick={() => reply(t)}>{t}</button>)}</div>}</section>;
 }
@@ -101,10 +101,10 @@ export function Start({ name, onName }) {
   return <main className="ap ap-home"><header className="hey"><div><h1>{greeting(now, name)}</h1><p>{today(now)}</p></div><a className="me-dot" href="#/me" aria-label="Me"><Pal /></a></header>
     <AskPip onName={onName} />
     <button type="button" className="find-b" onClick={() => sheet("find")}><Search size={18} aria-hidden="true" /><span>What do you need to do?</span></button>
-    <section className="c quickc"><div className="tls">{mine.map((t) => <Tile key={t.id} t={t} />)}<a className="tl" href="#/tools" onClick={() => setGroup("")}><span className="gi is-all"><LayoutGrid size={21} strokeWidth={1.9} /></span><b>All tools</b></a></div></section>
+    <section className="c quickc"><div className="tls">{mine.map((t) => <Tile key={t.id} t={t} />)}<a className="tl" href="/tools/" onClick={() => setGroup("")}><span className="gi is-all"><LayoutGrid size={21} strokeWidth={1.9} /></span><b>All tools</b></a></div></section>
     {goOn.length > 0 && <section className="c goon"><header><h2>Continue</h2></header><ul className="its">{goOn.map((x) => <Item key={x.name + x.at} Icon={x.Icon} name={x.name} note={x.note} href={x.href} onClick={x.go} />)}</ul></section>}
     {ui === "desk" ? <Week now={now} /> : <Today day={day} />}
-    <section className="forc"><h2>Made for</h2><div className="fors">{SETS.map(([v, n, ids]) => <a key={v} href="#/tools" onClick={() => setGroup(`set-${v}`)}><span aria-hidden="true">{ids.slice(0, 3).map(toolOf).map((t) => <Icon key={t.id} t={t} />)}</span><b>{n}</b></a>)}</div></section>
+    <section className="forc"><h2>Made for</h2><div className="fors">{SETS.map(([v, n, ids]) => <a key={v} href="/tools/" onClick={() => setGroup(`set-${v}`)}><span aria-hidden="true">{ids.slice(0, 3).map(toolOf).map((t) => <Icon key={t.id} t={t} />)}</span><b>{n}</b></a>)}</div></section>
     <a className="c sitec" href="#/build"><Pal /><span><b>Build a website</b><small>With templates and a live preview</small></span><ArrowRight size={18} aria-hidden="true" /></a>
     <Install strip /></main>;
 }
@@ -113,12 +113,12 @@ export function Start({ name, onName }) {
 /** Every tool: small icons to look around, and lines with a short explanation as soon as somebody searches or picks a group. at: the tool that is open beside it. */
 export function Shelf({ at }) {
   const [q, setQ] = useState(""), [group, setGroup] = useSaved("group", ""), [stars] = useSaved("stars", EMPTY), row = useRef(null), side = at !== undefined;
-  useEffect(() => { if (!side) document.title = "Tools | Pip Lab"; }, [side]);
+  useEffect(() => { if (!side) document.title = "All 75+ free online tools | Pip Lab"; }, [side]);
   const set = SETS.find((s) => `set-${s[0]}` === group), tabs = [["", "All"], ...(set ? [[group, set[1]]] : []), ...(stars.length || group === "stars" ? [["stars", "Favourites"]] : []), ...GROUPS], find = q.trim();
   const list = useMemo(() => (find ? findTools(find) : set ? set[2].map(toolOf).filter(Boolean) : group === "stars" ? TOOLS.filter((t) => stars.includes(t.id)) : findTools("", group)), [find, group, set, stars]);
   useEffect(() => { const b = row.current?.querySelector('[aria-pressed="true"]'); if (b) row.current.scrollTo({ left: b.offsetLeft - 60, behavior: "smooth" }); }, [group]);
   const seen = useRef(null); useEffect(() => { if (side) seen.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" }); }, [side, at]);
-  const body = side ? (find || group ? [["", list]] : GROUPS.map(([g, n]) => [n, list.filter((t) => t.group === g)])).map(([n, l]) => l.length > 0 && <div key={n || "x"}>{n && <h2>{n}</h2>}<ul>{l.map((t) => <li key={t.id}><a href={`#/t/${t.id}`} aria-current={t.id === at || undefined} onPointerDown={warm(t)}><Icon t={t} /><b>{t.name}</b></a></li>)}</ul></div>)
+  const body = side ? (find || group ? [["", list]] : GROUPS.map(([g, n]) => [n, list.filter((t) => t.group === g)])).map(([n, l]) => l.length > 0 && <div key={n || "x"}>{n && <h2>{n}</h2>}<ul>{l.map((t) => <li key={t.id}><a href={`/t/${t.id}/`} aria-current={t.id === at || undefined} onPointerDown={warm(t)}><Icon t={t} /><b>{t.name}</b></a></li>)}</ul></div>)
     : find || group ? <ul className="c lns">{list.map((t) => <Line key={t.id} t={t} />)}</ul>
       : GROUPS.map(([g, n]) => <section key={g} className="c shelf"><h2>{n}</h2><div className="tls">{list.filter((t) => t.group === g).map((t) => <Tile key={t.id} t={t} />)}{g === "dev" && <a className="tl" href="#/build"><span className="gi" data-g="dev"><Globe size={21} strokeWidth={1.9} /></span><b>Build a website</b></a>}</div></section>);
   const Box = side ? "aside" : "main";
@@ -130,7 +130,7 @@ export function Shelf({ at }) {
 
 /* ---------- Saved ---------- */
 const LISTS = [["notes", "notes"], ["todo", "todo"], ["bills", "invoice"], ["khata", "khata"], ["exams", "exams"], ["attendance", "attendance"], ["decks", "flashcards"], ["timetable", "timetable"], ["posts", "calendar"], ["scripts", "teleprompter"], ["hashtags", "hashtags"], ["quotes", "quote"]];
-function Kept({ k, id }) { const [v] = useSaved(k, EMPTY), t = toolOf(id), n = Array.isArray(v) ? v.length : 0; return n && t ? <Item Icon={t.Icon} name={t.name} href={`#/t/${id}`} side={<em>{n}</em>} /> : null; }
+function Kept({ k, id }) { const [v] = useSaved(k, EMPTY), t = toolOf(id), n = Array.isArray(v) ? v.length : 0; return n && t ? <Item Icon={t.Icon} name={t.name} href={`/t/${id}/`} side={<em>{n}</em>} /> : null; }
 export function Saved() {
   const [stars] = useSaved("stars", EMPTY), [on, setOn, old] = useRecent(), sites = useProjects(), fav = stars.map(toolOf).filter(Boolean);
   useEffect(() => { document.title = "Saved | Pip Lab"; }, []);
@@ -150,7 +150,7 @@ export function Me({ name, onName }) {
     <div className="two"><Focus now={now} /><Active now={now} /></div>
     <Install />
     <section className="c"><ul className="its"><Item Icon={Smile} name="Edit Pip" note="Its shape, eyes, colour and your name" onClick={() => sheet("pip")} /><Item Icon={Languages} name="Language" onClick={() => sheet("tongue")} side={<em data-as-is>{LANGS.find((x) => x[0] === lang)[1]}</em>} /><li><label className="it"><Moon size={19} strokeWidth={1.9} aria-hidden="true" /><span><b>Dark colours</b></span><span className="ticks"><input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /></span></label></li><Item Icon={CloudOff} name="Use without internet" note="Keep all tools on this device" href="#/offline" /><Item Icon={Database} name="Backup and saved data" note="Download it, or move to another device" onClick={() => sheet("data")} /></ul></section>
-    <section className="c"><ul className="its"><Item Icon={BookOpenCheck} name="Guides" note="Short steps for common jobs" href="#/how" /><Item Icon={Sparkle} name="What’s new" href="#/new" /><Item Icon={ShieldCheck} name="Your files stay with you" note="They are never uploaded" href="#/privacy" /></ul></section>
+    <section className="c"><ul className="its"><Item Icon={BookOpenCheck} name="Guides" note="Short steps for common jobs" href="/how/" /><Item Icon={Sparkle} name="What’s new" href="#/new" /><Item Icon={ShieldCheck} name="Your files stay with you" note="They are never uploaded" href="#/privacy" /></ul></section>
     <section className="c"><ul className="its"><Item Icon={LifeBuoy} name="Report a problem" href={problem("Me")} /><Item Icon={Mail} name="Send a message" href={mail("Hello from Pip Lab")} /><Item Icon={Coffee} name="Buy Pip a chai" note="Every tool stays free either way" onClick={() => sheet("cup")} /></ul></section>
     <p className="by-line">Made by <a href="https://www.instagram.com/prabhatcreatives/" target="_blank" rel="noopener noreferrer">Prabhatcreatives</a></p></main>;
 }

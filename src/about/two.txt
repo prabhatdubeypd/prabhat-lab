@@ -1,0 +1,615 @@
+# cgpa
+CGPA to percentage calculator and SGPA calculator
+Work out SGPA from your grades and credits, CGPA from all semesters, and the percentage by the rule of your university.
+Type credits and grades of each subject. > Add your semesters. > Read the CGPA and the percentage.
+How do I turn CGPA into a percentage? Many boards use CGPA × 9.5. Universities have their own rule, so choose or type yours.
+Are my marks saved? Yes, in this browser only.
+
+# attendance
+Attendance calculator: how many classes can I miss?
+See for every subject if you are above 75%, how many classes you can miss, or how many you must attend.
+Add your subjects. > Type how many classes there were, and how many you went to. > Read the answer under each one.
+Can I use another number than 75? Yes.
+Can I count day by day? Yes, one tap for present or absent.
+
+# study-timer
+Pomodoro study timer online, free
+Study in rounds with short breaks, hear a sound when a round ends, and see how much you studied.
+Choose the length of a round. > Press start and study. > Take the break when it rings.
+What is a good start? 25 minutes of study and 5 minutes of break.
+Does it ring when I open another tab? Yes, as long as the page stays open.
+
+# flashcards
+Flashcard maker online, free: learn with repetition
+Make cards with a question and an answer. The ones you forget come back sooner.
+Type or paste your cards. > Turn a card and say if you knew it. > Come back tomorrow for the ones that are due.
+Can I bring in a list? Yes, paste lines with a question and an answer.
+Do I need an account? No. Cards stay in this browser.
+
+# timetable
+Timetable maker, free: print or save your class week
+Type your classes once and get a clean week to print or keep as a picture.
+Add the days and times. > Fill in the subject, and the room or teacher. > Print it or save it.
+Can I see it on my phone all day? Yes. Save it as a wallpaper for your lock screen.
+Does it work without internet? Yes.
+
+# citations
+Citation generator, free: APA, MLA, Chicago, Harvard
+Make references for books, papers and websites in the style your college wants.
+Choose the style. > Type the ISBN or DOI, or fill in the fields. > Copy the list for your last page.
+Where does it find the book? In Open Library and Crossref, only when you press Find.
+Should I check it? Yes, compare names and years with the book.
+
+# photo-to-text
+Image to text, free: OCR for print, handwriting and tables
+Read the words in a photo and copy them. Printed English and Hindi, handwriting in English, and tables.
+Take a photo or choose one. > Choose printed or handwriting. > Read it, correct it and copy.
+Can it read my handwriting? Neat writing in English reads well. Lines it is not sure of are marked, with the piece of the photo next to them.
+Is my photo sent somewhere? No. The reading happens on your device.
+
+# resume
+Resume maker, free: no watermark, save as PDF
+Fill in your details, choose a look and save a clean resume. Paste a job advert to see which words are missing.
+Type your details. > Choose a design and colour. > Save it as PDF.
+Is it good for freshers? Yes. Put projects, skills and studies first.
+Can machines read it? Yes. The PDF has real text, which application systems need.
+
+# typing
+Typing speed test, free: WPM and accuracy
+Test how fast you type, see your mistakes and watch your speed grow.
+Choose words or sentences. > Type what you see. > Read your words per minute and accuracy.
+What is a good speed? 40 words per minute is usual. Many clerk exams ask for 35 in English.
+Can it train my weak keys? Yes. It remembers where you slip and gives you words with those letters.
+
+# handwriting
+Text to handwriting converter, free: notes on lined paper
+Typed words become handwritten pages with lines, a margin and ink colours. You can also use your own handwriting.
+Paste your text. > Choose the writing, ink and paper. > Save the pages as pictures or PDF.
+Can it write like me? Yes. Write each letter once on a sheet, take a photo, and it uses your letters.
+Does every letter look the same? No, they move a little, as in real writing.
+
+# exams
+Exam planner with countdown and study plan, free
+Add your exams and chapters. It counts the days and gives you a plan for each day.
+Type the exam dates. > Add the chapters. > Tick off what you did each day.
+What if I miss a day? The rest is shared out again.
+Where do I see the countdown? In the tool and on the first page of Pip Lab.
+
+# mock-test
+Mock test maker, free: timer and negative marking
+Paste your questions and take a real timed test with minus marks, then see where you lost points.
+Paste questions with their answers. > Set the time and the marks. > Take the test and read your result.
+How do I write the questions? The question, then A) B) C) D), then “Answer: B”. A spreadsheet works too.
+Does it have question papers? No. Use questions from your book or teacher, or papers you are allowed to use.
+
+# formulas
+Formula sheet: maths, physics and chemistry, to print
+Search formulas for school and entrance exams, pick yours and print them on one page.
+Search for a word or a chapter. > Pick the formulas you need. > Print the page or save it as PDF.
+For which classes is it? Mostly classes 9 to 12 and entrance exams.
+Does it work without internet? Yes.
+
+# calculator
+Scientific calculator online, free: equations with steps
+A calculator with sin, cos, log, powers, roots, brackets, memory and history. It solves quadratic and other equations, works out mean and deviation, and changes binary and hex.
+Type or press your sum. > Press = and see the answer, also as a fraction or root. > Open Equations, Statistics or Binary for more.
+Can it use degrees and radians? Yes, you choose.
+Does it show the steps? For quadratic equations, yes.
+
+# graph
+Graph plotter online, free: draw functions and equations
+Draw y = x², circles, inequalities, polar curves and more. Move sliders, and find zeros, tops, crossings, slope and area.
+Type an equation, such as y = a x² + 2. > Move the slider of a, and pull the graph. > Save it as a picture.
+Can I draw a circle? Yes: x² + y² = 9.
+Can I get a table of values? Yes, and take it to Excel.
+
+# mind-map
+Mind map maker online, free: PNG and PDF
+Type ideas and they arrange themselves around your topic. Fold parts, change colours, and turn a list of notes into a map.
+Press a topic and type. > Tab adds an idea under it, Enter adds one next to it. > Save as a picture, PDF or text.
+Can I move an idea? Yes, drag it onto another one.
+Does it work on a phone? Yes, with the buttons under the map.
+
+# certificate
+Certificate maker, free: one or hundreds with names
+Make certificates for a class, event or course. Paste a list of names and get one for each.
+Choose a design. > Write the text and who signs it. > Paste the names and save all as PDF.
+Is there a watermark? No.
+Can every one have a number? Yes.
+
+# resize
+Resize image for Instagram, YouTube, LinkedIn and more, free
+One photo in the right size for every platform, with the empty part filled or cut the way you like.
+Drop the photo in. > Choose the platforms. > Move the cut and save all sizes.
+Which sizes are there? Posts, stories, covers and profile pictures of the big platforms.
+Must I cut the photo? No. A blurred or coloured edge can fill the space.
+
+# carousel
+Instagram carousel splitter, free: seamless slides
+Cut a wide picture into slides that continue when people swipe.
+Drop a wide picture in. > Choose how many slides. > Save them in order.
+How wide should the picture be? For 3 slides of 1080 × 1350, use 3240 × 1350.
+Can it add numbers? Yes, and arrows.
+
+# caption
+Caption character counter for Instagram, X and LinkedIn
+Count letters, words and hashtags, and see where the text is cut off before "more".
+Type or paste your caption. > See the limit of every platform. > Copy it.
+How long can an Instagram caption be? 2,200 characters, with up to 30 hashtags. Only the first lines show before "more".
+Is my text saved? Only here, in your browser.
+
+# hashtags
+Hashtag manager, free: save sets and copy in one tap
+Keep your hashtags in sets, mix them and avoid using the same ones every time.
+Make a set for each topic. > Choose the sets for today. > Copy.
+How many should I use? A few that really fit the post work better than thirty general ones.
+Does it know what is trending? No. It keeps your own tags.
+
+# calendar
+Content calendar, free: plan posts by month
+Plan your posts for every platform, by month or as a list, with the idea, the place and what is already posted.
+Write the idea and choose the day. > Choose the platform. > Mark it when it is posted.
+Does it post for me? No. It reminds you what to post, and you post it yourself.
+Will I remember it? Posts for today also stand on the first page of Pip Lab.
+
+# thumbnail
+YouTube thumbnail maker, free: 1280 × 720, no watermark
+Big words and strong colours for a thumbnail that can be read on a phone, with a preview of how people will see it.
+Add your photo or choose a colour. > Write a few big words. > Save it as JPG.
+What size does YouTube want? 1280 × 720 and under 2 MB.
+Can I cut myself out of the photo? Yes. Do it with the Background remover, then add the picture here.
+
+# engagement
+Engagement rate calculator for Instagram and more, free
+Type followers, likes and comments, and learn what your numbers mean, month by month.
+Type the numbers of your last posts. > Read your rate. > Come back next month and compare.
+What is a good rate? Small accounts often have 3 to 6%. Big ones are usually lower.
+Does it open my account? No. You type the numbers yourself.
+
+# media-kit
+Media kit maker for creators, free: PDF for brands
+One clean page with who you are, your numbers, your work and your prices.
+Fill in your details. > Choose a design. > Save it as PDF and send it.
+What do brands want to see? Followers, engagement, the kind of audience and examples of your work.
+Is there a watermark? No.
+
+# teleprompter
+Teleprompter online, free: read while the camera records
+Your script moves near the lens while you record yourself. On many computers only the words can float over other windows.
+Paste your script. > Set speed and letter size. > Record, or read with another camera.
+Are the words in my video? No. They are only on your screen.
+Can it scroll with my voice? The speed is set by you, and can be changed while you talk.
+
+# grid
+Instagram grid planner, free: preview your feed
+See how your next posts look together before you post them.
+Drop your pictures in. > Drag them into order. > Post them in that order.
+Do I have to log in to Instagram? No, never.
+Which shapes can it show? The new 3:4, and also 4:5 and square.
+
+# quote
+Quote maker, free: words into pictures, up to 100 at once
+Turn a list of quotes into posts with your colours, letters and name.
+Paste one quote on each line. > Choose the look. > Save all pictures in a ZIP.
+Can my account name stand on them? Yes.
+Which sizes are there? Square, portrait and story.
+
+# whatsapp
+WhatsApp link generator, free: with QR code and poster
+Make a link that opens a chat with you, with a ready first message, and a QR code for your shop.
+Type your number with the country code. > Write the first message. > Copy the link or save the QR code.
+Does somebody have to save my number? No. The link opens the chat at once.
+Does the code run out? No.
+
+# link-page
+Link in bio page, free: all your links on a page you own
+Make a small page with your photo and links, and put it online for free.
+Add your links. > Choose a look. > Save the page and put it online.
+Is it really mine? Yes. It is a normal web page that you can host anywhere.
+Does it have ads? No.
+
+# meme
+Meme maker, free: no watermark
+Your photo, your words, in the look everyone knows.
+Choose a picture. > Write the words on it. > Save and share.
+Can I use my own photo? Yes.
+Is there a watermark? No.
+
+# palette
+Colour palette from an image, free: HEX codes
+Take the main colours out of any photo and copy them for your design.
+Drop a photo in. > Press a colour to copy it. > Save the palette.
+Which codes do I get? HEX, and code for CSS.
+Can I pick a single point? Yes, press it in the photo.
+
+# contrast
+Contrast checker, free: WCAG AA and AAA
+See if text can be read on its background, and get the closest colour that passes.
+Type or pick two colours. > Read the result. > Take the better colour if it fails.
+What number do I need? 4.5 to 1 for normal text, 3 to 1 for big text.
+Does it think of colour blindness? The rule is about light and dark, which helps everyone.
+
+# gradients
+CSS gradient and box shadow generator, free
+Make gradients and shadows by eye and copy the CSS.
+Choose colours. > Move the points until it looks right. > Copy the code.
+Does it work in all browsers? Yes, in all new ones.
+Which kinds are there? Lines, circles, around a point and mesh, and shadows for boxes.
+
+# mockup
+Device mockup generator, free: phone and laptop frames
+Put your screenshots in a phone or laptop frame for a portfolio or a store page.
+Drop the screenshots in. > Choose the device and the background. > Save the picture.
+How many phones fit in one picture? Up to four.
+Can I use it for clients? Yes, freely.
+
+# favicon
+Favicon generator, free: ICO, PNG and code
+Turn a logo, a letter or an emoji into every icon size a website needs.
+Drop your logo in, or type a letter. > Look at it in small. > Save the ZIP and paste the code.
+Which files do I get? favicon.ico, PNGs for phones and the lines for your page.
+Will it look good in small? Simple shapes do. The preview shows you.
+
+# video-editor
+Video editor online, free: no watermark, no upload
+Join clips and photos, cut, change the speed, add words, music and subtitles, and save the video, all in the browser.
+Drop your clips in. > Cut and arrange them on the timeline. > Add words and music, and save as MP4.
+Is there a watermark? No.
+Is it good for long videos? Short ones of a few minutes work best. Long ones need a strong computer.
+
+# trim-video
+Trim video online, free: cut the start and the end
+Keep only the part you want, without making the rest worse.
+Drop the video in. > Move the two ends. > Save it.
+Does it lose quality? Not when it can cut without changing the video again.
+How big may the video be? As big as your device can open.
+
+# vertical-video
+Crop video to 9:16, free: for Reels and Shorts
+Turn a wide video into an upright one. The frame can follow a face.
+Drop the video in. > Choose what to follow, or place the frame. > Save it.
+Must I lose the sides? No. A blurred background can fill the space.
+Which other shapes are there? 1:1, 4:5 and 16:9.
+
+# compress-video
+Compress video for WhatsApp and email, free
+Make a video small enough to send. Choose where it is going, or type a size in MB.
+Drop the video in. > Choose the size. > Wait, watch it once and save.
+How long does it take? About as long as the video on a normal computer, longer on a phone.
+Will it look worse? A little. The tool picks the best look for the size.
+
+# gif
+Video to GIF converter, free
+Turn a part of a video into a moving picture that repeats.
+Drop the video in. > Choose the part, the size and the speed. > Save the GIF.
+Why is my GIF so big? GIF is an old format. Make it shorter or smaller.
+Can it go back and forth? Yes.
+
+# extract-audio
+Video to MP3 converter, free: take the sound out
+Save the sound of a video as MP3 or WAV, or make a ringtone with a soft start and end.
+Drop the video in. > Choose the part. > Save it.
+Can I cut a song too? Yes, sound files work as well.
+Is it uploaded? No.
+
+# screen-recorder
+Screen recorder online, free: with voice and camera
+Record a window, a tab or the whole screen, with your voice and your face in a corner.
+Choose what to record. > Talk and show. > Stop and save the video.
+Does it work on a phone? Phones do not let websites record the screen. Use the recorder of your phone.
+Is there a time limit? No, only the space on your device.
+
+# voice-recorder
+Voice recorder online, free: save as MP3
+Record lessons, notes or a voice-over, mark moments and cut out silence.
+Press record. > Mark the important moments. > Listen and save.
+Does it record when the screen is off? Most phones stop it. Keep the screen on.
+Is the sound sent anywhere? No.
+
+# subtitles
+Auto subtitle generator, free: SRT and words in the video
+Let it listen to your video and write the words, correct them, and save an SRT file or put them in the video.
+Drop the video in. > Choose the language and let it write. > Correct the words and save.
+Which languages does it know? English, Hindi and many more. Clear speech works best.
+Is my video uploaded? No. The listening happens on your device.
+
+# audiogram
+Audio to video converter, free: with moving bars
+Turn a song, a voice note or a podcast piece into a video with moving bars, ready to post.
+Drop the sound in. > Add a picture and words. > Save the video.
+Why do I need it? Instagram and YouTube take videos, not sound files.
+Can I use any song? Only when you have the right to use it.
+
+# before-after
+Before and after video maker, free
+Two photos and a line that slides between them, as a video.
+Add the photo from before and the one from after. > Choose how the line moves. > Save.
+Must both photos have the same size? No, but it looks best when both are taken from the same place.
+For what is it good? Editing, painting, cleaning, fitness and building work.
+
+# text-video
+Text animation maker, free: words that move
+Your lines come in one by one, on a colour or a picture, for reels and stories.
+Write one thought on each line. > Choose look and speed. > Save the video.
+Can I add music? Yes, your own sound file.
+Which size is it? Upright, square or wide.
+
+# json
+JSON formatter and validator, free
+Make JSON readable, find the mistake, see it as a table and turn it into CSV.
+Paste the JSON. > See where it breaks, or read it tidy. > Copy it or save it.
+Does my data leave the browser? No.
+Can it sort the keys? Yes.
+
+# regex
+Regex tester, free: with an explanation
+Test a regular expression on your own text and read in plain words what it does.
+Type the pattern. > Paste a text and see the matches. > Read what every part means.
+Which kind of regex is it? The one of JavaScript.
+Can I try replacing? Yes.
+
+# jwt
+JWT decoder, free: read a token safely
+See what is inside a JSON Web Token: header, content and when it ends.
+Paste the token. > Read the parts. > See if it is still valid by time.
+Is my token sent anywhere? No, it stays in this page.
+Is a JWT secret? No. Everyone who has it can read it. It is signed, not locked.
+
+# base64
+Base64 encode and decode, free: text and files
+Turn text or files into Base64 and back, and do the same with web addresses.
+Paste text or drop a file. > Choose encode or decode. > Copy or save.
+Is Base64 a lock? No. Anyone can turn it back.
+Can I put a picture into CSS with it? Yes, copy the data address.
+
+# compare
+Compare two texts online, free: see the difference
+Put two texts or files next to each other. What was added or taken out is marked.
+Paste the old text and the new one. > See the marked words. > Jump through the changes.
+Does it work for code? Yes, line by line and word by word.
+Is anything uploaded? No.
+
+# colours
+HEX to RGB converter, free: HSL, OKLCH and CMYK
+Change a colour from one code to all others, and get a full scale from light to dark.
+Type a colour in any code. > Copy the one you need. > Take the scale for your design.
+Is CMYK exact? No screen can show print exactly. It is a close start.
+What is OKLCH good for? Its steps look even to the eye.
+
+# time
+Unix timestamp converter and world meeting times, free
+Turn timestamps into dates and back, and find an hour that is good for people in several places.
+Paste a timestamp or a date. > Or add the cities of a meeting. > Read the time in each one.
+Does it know summer time? Yes.
+Seconds or milliseconds? Both, it sees which one it is.
+
+# fake-data
+Fake test data generator, free: CSV and JSON
+Make-up people, orders and Indian details such as GST and phone numbers for testing your app.
+Choose people, orders or posts. > Choose how many. > Save as JSON, CSV or SQL.
+Are these real people? No. All of it is made up.
+Can I use it for a form that is real? No. It is only for tests.
+
+# api
+API tester online, free: send GET and POST requests
+Call an API from the browser with headers, sign-in and body, and read the answer as a tree. Paste a cURL command and it fills itself in.
+Type the address or paste cURL. > Add headers or a body. > Press Send and read the answer.
+Why do I see a CORS error? The server does not allow web pages from other sites to read it. Copy the request as cURL and run it in a terminal.
+Are my tokens saved? No. They are used once and forgotten.
+
+# sql
+SQL formatter online, free: beautify and check
+Make a long query readable, choose upper or lower case, and see things that look risky, such as DELETE without WHERE.
+Paste the SQL. > Choose your style. > Copy it.
+Which databases does it know? PostgreSQL, MySQL, SQLite and SQL Server.
+Does it run my query? No.
+
+# code-image
+Code to image converter, free: pretty screenshots
+Make a clean picture of code with colours, a window and a background, to share in posts and slides.
+Paste the code. > Choose the look, line numbers and lines to point at. > Save the picture.
+Which languages get colours? Most of them. Words, numbers, texts and remarks are found in any common language.
+Is there a watermark? No.
+
+# invoice
+GST invoice maker, free: PDF with your logo
+Make bills and quotations with GST, your logo and a UPI code to pay.
+Type your details once. > Add client, items and GST. > Save the PDF.
+Does it work out CGST, SGST and IGST? Yes.
+Are my clients saved? Yes, in this browser only.
+
+# gst
+GST calculator, free: add or remove GST
+Add GST to a price, or find the price before GST, with CGST and SGST shown.
+Type the amount. > Choose the rate. > Read the parts and copy them.
+How do I take GST out of a price? Price ÷ (1 + rate). For 18%, divide by 1.18.
+What if the buyer is in another state? Then it shows IGST in place of CGST and SGST.
+
+# price
+Freelance rate calculator, free: what should I charge?
+Find a fair price from the income you need, your costs and the hours you can really sell.
+Type the income you want and your costs. > Type your working days and hours. > Read your rate for an hour and a project.
+Why is it higher than I thought? Not every hour is paid. Holidays, calls and tax are in it.
+Is this advice? It is a calculation. The market decides too.
+
+# work-timer
+Work hours tracker, free: time for each client
+Start and stop a clock for each job and get a list of hours for your bill.
+Add a client. > Press start, work, press stop. > Save the list for the bill.
+Can I make a bill from my hours? Yes. Choose a client and open the hours as an invoice.
+Does it work with the page closed? The clock counts from the start time, so nothing is lost.
+
+# money
+EMI calculator, SIP calculator and bill split, free
+See the monthly payment of a loan with its plan, how savings can grow, and who owes whom after a trip.
+Choose EMI, SIP or bill split. > Type the numbers. > Read the result.
+Is the SIP result sure? No. It is only a calculation with the rate you type. Real returns go up and down.
+Can I see the loan month by month? Yes.
+
+# khata
+Khata book online, free: udhaar and hisaab
+Write down who owes you and whom you owe, with a reminder to send on WhatsApp.
+Add a person. > Write what you gave or got. > Send the balance when it is time.
+Is my khata on a server? No. It is in this browser only, so download a backup.
+Can I print it? Yes, for each person.
+
+# rent-receipt
+Rent receipt generator, free: for HRA, all months
+Make rent receipts for a whole year in one go, ready for the landlord to sign.
+Type the names, address and rent. > Choose the months. > Save the PDF.
+Does the landlord need a PAN? Offices usually ask for it when the yearly rent is above ₹1,00,000.
+Can I make receipts for rent I did not pay? No. That is cheating.
+
+# salary-slip
+Salary slip maker, free: PDF for small employers
+Make clear salary slips for staff or helpers, with earnings, cuts and the amount in words.
+Type the firm and the person. > Fill in earnings and cuts. > Save the PDF.
+Who can use it? Employers for the people they pay.
+Does it write the amount in words? Yes.
+
+# upi-poster
+UPI QR code generator and shop poster, free
+Make a big QR code for your UPI ID with your shop name, ready to print.
+Type your UPI ID and name. > Choose the design and the size. > Print it.
+Which apps can pay? All UPI apps, such as Google Pay, PhonePe, Paytm and BHIM.
+Why does another name show? UPI apps show the name from the bank account.
+
+# price-tags
+Barcode generator and price tags, free: A4 sheets
+Make price tags with name, price and barcode for a whole shop.
+Paste your list of things and prices. > Choose the tag size. > Print on A4 or label sheets.
+Can I bring my list from Excel? Yes: name, price, old price and code.
+Do I need a registered number? For your own shop no. To sell in big stores, get it from GS1.
+
+# menu
+Restaurant menu maker, free: print or PDF
+Type your dishes and prices and get a menu card to print.
+Type dishes and prices. > Choose a look. > Print it or save the PDF.
+Can I mark veg and non-veg? Yes.
+Can I change the prices later? Yes, your menu is saved here.
+
+# id-cards
+ID card maker, free: ten on a page
+Make ID cards for a school, club or team, with photo, name, number and code.
+Choose the design. > Add the people and photos. > Print ten on a page.
+Can I add many people at once? Yes, from a list.
+May I copy a government card? No. This is only for your own group.
+
+# scan-qr
+QR code scanner online, free: camera, photo or PDF
+Scan QR codes and barcodes with the camera, from a picture, a PDF or your screen. It warns you of odd links.
+Point the camera at the code, or choose a picture. > See what is inside before you open it. > Open, copy, call or save it.
+Can I scan a code that is on my own phone? Yes. Take a screenshot and choose it.
+Can it count goods? Yes. Scan many codes and save the list for Excel.
+
+# qr
+QR code generator, free: link, Wi-Fi, UPI, contact
+Make QR codes that never run out, with your colours and logo, one or a whole list.
+Choose what the code should do. > Type it in and choose the look. > Save as PNG or SVG.
+Does the code stop working one day? No. Everything is inside the code itself.
+Can I change where it goes later? No, not without a new code.
+
+# password
+Strong password generator, free: made on your device
+Make passwords that are hard to guess, or easy words that are long, and check the ones you have.
+Choose the length. > Copy the password. > Keep it in a password manager.
+Is the password saved or sent? No.
+What is a strong password? A long one. 16 letters and numbers, or five random words.
+
+# units
+Unit converter, free: length, weight, land and more
+Change metres, feet, kilos, tola, bigha, acres, litres and temperatures, and read lakh and crore.
+Choose the kind. > Type a number. > Read it in all units.
+How big is a bigha? It is different in every state, so choose yours.
+Does it know money? No. Exchange rates change every day and need the internet.
+
+# notes
+Online notepad, free: folders, checklists and a PIN
+Write notes in folders, make checklists and lock private ones with a PIN.
+Start a note. > Put it in a folder. > Search for it later.
+Do I need an account? No. Notes stay in this browser.
+How do I move them to another device? Download a backup and open it there.
+
+# todo
+To-do list, free: type "rent tomorrow 5 pm"
+Write tasks the way you speak. The day and time are understood, tasks can repeat, and it reminds you.
+Type the task with its time. > Tick it when it is done. > See today, later and what repeats.
+Do reminders come when the page is closed? Browsers only allow it while the app is open. For important things use your calendar too.
+Can a task repeat? Yes, every day, week or month.
+
+# habits
+Habit tracker, free: streaks and a year at a glance
+Choose habits for every day, some days or some times a week, tick them and keep your row going.
+Add a habit or take an idea. > Tick it each day. > Look at your year.
+What if I am ill? Mark a rest day. It does not break the row.
+Can I count glasses of water? Yes, set 8 a day and tap for each one.
+
+# birthdays
+Birthday reminder, free: puts them in your calendar
+Keep birthdays and anniversaries, bring them from your contacts, and put them in your calendar for every year.
+Add people, or open a contacts file. > Choose when to be reminded. > Save the calendar file and open it.
+Does it remind me by itself? Your calendar does, even when this page is closed.
+Can I send a wish? Yes, a message is ready for WhatsApp.
+
+# age
+Age calculator, free: exact age on any date, for exam forms
+Your age in years, months and days, today or on the date in a notice. It also counts days between dates and working days.
+Type the date of birth. > Choose the date from the notice. > Add the age limits to see if you fit.
+How is the age for an exam counted? From your birthday to the date in the notice. A limit of 27 usually ends on the 27th birthday.
+Can I count working days? Yes, with Sundays, Saturdays and holidays.
+
+# letters
+Letter and application writer, free: English and Hindi
+Ready letters for leave, bank, school, complaints and more. Fill in the gaps and print.
+Choose the letter. > Fill in your details. > Print it, copy it or save the PDF.
+Are they in Hindi too? Yes, in English and Hindi.
+Can I change the words? Yes, every line.
+
+# hindi-typing
+Hindi typing online, free: English to Hindi letters
+Type as you speak, in English letters, and get Hindi. Write namaste, get नमस्ते.
+Type a word. > Press space and it becomes Hindi. > Copy the text anywhere.
+Is this a translation? No. It writes the same words in Hindi letters.
+Does it work without internet? Yes.
+
+# greeting
+Greeting card maker, free: Diwali, Eid, Holi and more
+Festival cards with your name or shop, ready for WhatsApp.
+Choose the festival. > Type your name and wish. > Save the picture.
+Can I add my photo? Yes.
+Is there a watermark? No.
+
+# invitation
+Invitation card maker, free: wedding, birthday, puja
+Make invitations with the date, place and names, to print or send.
+Choose a design. > Fill in the details. > Save it as a picture or PDF.
+Can I write in Hindi? Yes.
+How do I send it? As a picture on WhatsApp, or print it on A5 or A4.
+
+# biodata
+Marriage biodata maker, free: PDF with photo
+A clean biodata with photo, family and contact, in English or with Hindi headings.
+Fill in the details. > Choose a look. > Save the PDF.
+Is my biodata sent anywhere? No. It stays on your device.
+Is there a watermark? No.
+
+# trip
+Trip planner, free: days, packing list and money
+Plan every day of a trip, what to pack and what it costs.
+Type where and when. > Add plans for each day. > Tick off the packing list.
+Can I share it? Yes, print it or save it as PDF.
+Does it work without internet? Yes, good for trains and hills.
+
+# health
+Medicine tracker and water reminder, free
+Tick the medicine you took and count your glasses of water.
+Add your medicines and times. > Tick them each day. > Show the list to your doctor.
+Is it medical advice? No. Follow your doctor.
+Can others see it? No, it stays in this browser.
+
+# wheel
+Spin the wheel, free: random name picker
+Put names on a wheel and let it choose. Good for classes, games and lucky draws.
+Type one name on each line. > Spin. > Take out the winner if you like.
+Is it fair? Yes. Every name has the same chance, and the choice is made by your device.
+How many names fit? Hundreds, but up to about fifty can be read on the wheel.

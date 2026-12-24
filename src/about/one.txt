@@ -1,0 +1,314 @@
+# word
+Word editor online, free: open and edit DOCX
+Open a Word file in the browser, change it and save it as DOCX or PDF. It has the menus you know from office programs: fonts, styles, tables, pictures, lists, headers, page layout and find and replace.
+Open a DOCX, DOC, ODT, RTF or text file, or start with an empty page or a letter. > Write and format it like in any office program. > Save it as DOCX, or make a PDF.
+Can I open a .doc file from an old Word? Yes. Old files open for reading and editing, and are saved as DOCX.
+Does it work on a phone? Yes. The tools move to the bottom of the screen, so the page stays big.
+
+# excel
+Excel sheet editor online, free: open and edit XLSX
+Open an Excel file in the browser, change cells and formulas, and save it again. Charts, filters, sorting, number formats, several sheets and printing are there.
+Open an XLSX, XLS, ODS or CSV file, or start with a budget, bill or marks sheet. > Type in cells, or start a formula with =. > Save it as XLSX, CSV or PDF.
+Which formulas work? The common ones, such as SUM, AVERAGE, IF, VLOOKUP and COUNTIF, and many more.
+Is my sheet uploaded? No. It is opened and saved on your own device.
+
+# powerpoint
+PowerPoint online, free: open, edit and show PPTX
+Open a PowerPoint file, change slides and present it full screen. Themes, layouts, shapes, pictures, tables, charts, transitions and animations are included.
+Open a PPTX, PPT or ODP file, or start with a ready design. > Change the slides, add new ones and put them in order. > Press Slide Show to present, or save as PPTX or PDF.
+Can I present with it? Yes, full screen, with notes for the speaker.
+Will it open in Microsoft PowerPoint again? Yes, it saves a normal PPTX file.
+
+# text
+Text editor online for TXT, Markdown, CSV, JSON and code
+A quick editor for plain files with line numbers, colours for code, find and replace, and a preview for Markdown.
+Open a file, or start to type. > Find and replace, or change upper and lower case. > Save it in the same kind of file.
+Can I read a Markdown file? Yes. Switch to the preview and it looks like a finished page.
+Can it open big log files? Yes, files of several MB open. Very big ones depend on the memory of your device.
+
+# my-documents
+Open any document online: PDF, Word, Excel, PowerPoint
+One place for the documents you opened or made in Pip Lab, and one button that opens any file in the right tool.
+Press Open a file and choose it. > It opens in the reader or editor for its kind. > Find it here again next time.
+Where are my documents kept? In this browser, on this device. There is no account and no cloud.
+What if I clear my browser data? Then they are gone, so save a copy of what matters.
+
+# read-pdf
+PDF reader online, free: read, search, highlight, comment
+Read PDFs in the browser with search, bookmarks, thumbnails, night colours and read aloud. Highlight words, add notes and drawings, fill in forms and save the PDF with them.
+Open a PDF. > Read page by page or scroll, and search for a word. > Highlight or add a note, then save the PDF.
+Can I read a PDF without internet? Yes. After the first visit it opens offline too.
+Can I open PDFs from WhatsApp with it? Install Pip Lab on your phone, then share the PDF to it.
+
+# merge-pdf
+Merge PDF files into one, free and without upload
+Join several PDFs in the order you want. Good for marksheets, bills, notes and applications that must be one file.
+Drop all the PDFs in. > Drag them into order. > Join them and save the new PDF.
+Is there a limit on files? No fixed limit. Very big files need more memory on your device.
+Does the quality change? No. The pages are copied as they are.
+
+# split-pdf
+Split PDF: take out pages or cut into parts, free
+Take single pages out of a PDF, cut it into parts of equal length, or cut at blank pages and chapters.
+Drop the PDF in. > Choose the pages, or where to cut. > Save one PDF, or all parts in a ZIP.
+How do I take out only pages 3 to 7? Type 3-7 in the box for pages.
+Many papers were scanned into one PDF. Can it part them? Yes. It cuts at the empty pages between them.
+
+# compress-pdf
+Compress PDF to 100 KB, 200 KB or any size, free
+Make a PDF smaller until it fits the limit of a form or email. Type the size you need, and compare the pages before you save.
+Drop the PDF in. > Type the size, for example 200 KB. > Press Make it smaller, look at the pages and save.
+Can every PDF become 100 KB? No. A long scan may become hard to read. The tool tells you when it cannot reach the size.
+Will the text stay sharp? Text pages stay sharp. Mostly the pictures become lighter.
+
+# sign-pdf
+Sign PDF online, free: draw, type or add a photo of your signature
+Put your signature, name, date and ticks on a PDF, on one page or on all of them.
+Open the PDF. > Draw your signature, type it, or take a photo of one on paper. > Drag it to its place and save the PDF.
+Is this a digital signature with a certificate? No. It is a picture of your signature, which many offices accept. Some ask for a certificate, and that is something else.
+Is my signature saved? Only in this browser, if you want to use it again.
+
+# edit-pdf
+Edit PDF online, free: change words, add text and pictures
+Change a line that is already in the PDF, or add text, pictures, shapes, drawings and highlights.
+Open the PDF. > Press a line to change it, or choose what to add. > Save the new PDF.
+Can I edit a scanned PDF? A scan is only a picture. Make it searchable with OCR PDF first, or cover the old words and write new ones.
+Are the old words really gone? They are covered. To remove private words for good, use Hide words in a PDF.
+
+# images-to-pdf
+JPG to PDF: turn photos into one PDF, free
+Put photos, screenshots or scans into one PDF, in your order, with the paper size and edges you choose.
+Drop the photos in. > Put them in order and choose A4 or the size of the photo. > Make the PDF and save it.
+Which pictures work? JPG, PNG, WebP and others that your browser can show. HEIC from an iPhone works in browsers that can read it.
+Can I keep the PDF small? Yes, choose a lighter quality before you make it.
+
+# scanner
+Document scanner online: phone camera to PDF, free
+Scan papers with your camera. It finds the edges, straightens the page and makes the paper white. Many pages, ID cards on one sheet, and books are supported.
+Take a photo of the page, or choose one. > Check the corners and choose colour, grey or black and white. > Add more pages and save a PDF or pictures.
+Can I search the words in my scan? Yes. Turn on searchable words for English, Hindi or handwriting.
+Does it put a watermark on my scans? No.
+
+# pdf-to-word
+PDF to Word converter, free: DOCX you can edit
+Turn a PDF into a Word file with real text, tables and pictures. It reads scans, photos and English handwriting too.
+Drop the PDF or photos of the pages. > For a scan, choose the language of the words. > Change it to Word, check the yellow words and save.
+Does it work with scanned PDFs? Yes. The words are read with OCR in English and Hindi.
+Will it look exactly the same? Letters, tables and columns come close. Complicated designs can need a small correction.
+
+# organise-pdf
+Organise PDF pages: move, turn, delete and add, free
+See all pages of a PDF at once, drag them into a new order, turn or delete some, and add pages from another PDF.
+Open the PDF. > Drag, turn or delete the pages. > Save the new PDF.
+Can I add an empty page? Yes, anywhere between the others.
+Can I mix two PDFs? Yes, add the pages of another PDF and put them in order.
+
+# pdf-to-images
+PDF to JPG or PNG, free: every page as a picture
+Save the pages of a PDF as JPG or PNG in the sharpness you need, or as one long picture.
+Drop the PDF in. > Choose the pages, JPG or PNG, and the size. > Save one picture, or all in a ZIP.
+Which is better, JPG or PNG? JPG is smaller and good for photos. PNG keeps letters sharper.
+Can I get one long picture? Yes, for sending all pages in one go.
+
+# number-pdf
+Add page numbers and a watermark to a PDF, free
+Put page numbers and your name or another word on every page of a PDF.
+Drop the PDF in. > Choose the place, the size and the first number. > Look at it and save.
+Can I skip the cover page? Yes, there is a switch for that, and you choose the first number.
+Can the watermark be slanted and light? Yes, you set the angle and how strong it is.
+
+# word-to-pdf
+Word to PDF converter, free: DOCX to PDF
+Turn a Word document into a PDF that looks the same on every phone and computer.
+Drop the DOCX in. > Look through the pages. > Save the PDF.
+Why are some letters a little different? If a font of your document is not free to use, a close one takes its place.
+Can I change the document first? Yes, open it in Word documents and make the PDF there.
+
+# excel-to-pdf
+Excel to PDF converter, free: XLSX to PDF
+Turn a sheet into clean pages that fit the paper, upright or sideways.
+Drop the XLSX, XLS, ODS or CSV in. > Choose the paper, and if it lies or stands. > Save the PDF.
+My table is too wide. What can I do? Choose sideways paper.
+Are all sheets included? Every sheet with something in it becomes pages.
+
+# powerpoint-to-pdf
+PowerPoint to PDF converter, free: PPTX to PDF
+Every slide becomes a page, ready to print or send.
+Drop the PPTX in. > Look at the slides. > Save the PDF.
+Do animations stay? No. A PDF shows every slide as it looks at the end.
+Can I put several slides on one page? Yes. Open the file in PowerPoint slides and choose PDF to hand out, with six on each page.
+
+# html-to-pdf
+HTML to PDF converter, free
+Turn a saved web page or your own HTML code into a PDF.
+Drop the HTML file in, or paste the code. > Choose the paper and the edges. > Save the PDF.
+Can I type a web address? No. Browsers do not let one site read another. Save the page as a file first.
+Do styles and pictures stay? Yes, when they are inside the file or can be reached.
+
+# pdf-to-excel
+PDF to Excel converter, free: tables to XLSX
+Find the tables in a PDF, also in a scanned one, and get a sheet you can add up.
+Drop the PDF in. > Check the columns. > Save as XLSX or CSV.
+Does it work with bank statements? Yes, when the statement has clear rows. Check the numbers once.
+Can it read a photo of a table? Use Text from a photo for that. It reads tables too.
+
+# pdf-to-powerpoint
+PDF to PowerPoint converter, free: PPTX you can change
+Every page of the PDF becomes a slide with text and pictures you can change.
+Drop the PDF in. > Look at the slides. > Save the PPTX.
+Can I change the words afterwards? Yes. Text comes as text boxes, not only as a picture.
+Does it open in Google Slides? Yes, it is a normal PPTX file.
+
+# ocr-pdf
+OCR PDF online, free: make a scanned PDF searchable
+Read the words of a scan and put them behind the picture, so you can search, select and copy. English, Hindi and English handwriting.
+Drop the scan in. > Choose the language and the pages. > Start, and save the searchable PDF.
+Does the page look different? No. The words are hidden behind the same picture.
+How good is it with handwriting? Neat writing reads well. Very joined or old writing needs checking.
+
+# protect-pdf
+Protect PDF with a password, free
+Lock a PDF with a strong password, and choose if others may print or copy it.
+Drop the PDF in. > Type a password twice. > Save the locked PDF.
+Can you open it if I forget the password? No. Nobody can, so write it down.
+How strong is the lock? It uses AES with 256 bits, the strongest that PDF has.
+
+# unlock-pdf
+Unlock PDF: remove a password you know, free
+Make a copy without a lock of a PDF that asks for a password every time, such as a bank statement or salary slip.
+Drop the PDF in. > Type its password once. > Save the copy.
+Can it open a PDF without the password? No. It does not break passwords.
+Is my password kept? No. It is used on your device and then forgotten.
+
+# redact-pdf
+Redact PDF, free: black out names and numbers for good
+Cover private words in a PDF so that they cannot be copied or searched any more. It can find phone numbers, emails and ID numbers for you.
+Open the PDF. > Draw over the words, or let it find them. > Save the new PDF.
+Can somebody take the black box away? No. The words under it are removed from the pages.
+Should I check the result? Yes. Search the new PDF for the word to be sure.
+
+# compare-pdf
+Compare two PDFs and see what changed, free
+Put two versions of a contract, notice or paper next to each other. Changed words are marked.
+Drop the old and the new PDF in. > Look at the marked words. > Jump from change to change.
+Does it compare scans? Only when they have readable text. Use OCR PDF first.
+Is anything uploaded? No. Both files stay on your device.
+
+# crop-pdf
+Crop PDF pages, free: cut white edges
+Cut the edges of PDF pages, one by one or all at once, for reading on a phone or for printing.
+Drop the PDF in. > Pull the frame, or let it find the empty edges. > Save the PDF.
+Can all pages get the same cut? Yes.
+Does it become blurry? No, the pages stay as sharp as before.
+
+# rotate-pdf
+Rotate PDF pages and save, free
+Turn sideways or upside-down pages the right way, and keep it that way in the file.
+Drop the PDF in. > Turn single pages or all of them. > Save the PDF.
+Why does my reader forget the turn? Most readers turn only the view. This tool saves it in the PDF.
+Can I turn only one page? Yes.
+
+# repair-pdf
+Repair PDF online, free: open a damaged file
+Try to open a PDF that says it is broken, and save a clean copy of what can be read.
+Drop the damaged PDF in. > See which pages could be saved. > Save the new PDF.
+Can every PDF be repaired? No. If a download stopped in the middle, the missing part is not there. Download it again if you can.
+Is the old file changed? No, you get a new one.
+
+# pdf-to-pdfa
+PDF to PDF/A converter, free: for courts and archives
+Make a PDF/A, the kind of PDF that archives, courts and universities ask for because it keeps its look for many years.
+Drop the PDF in. > Press the button to make a PDF/A. > Save it and hand it in.
+Which kind is it? PDF/A-2b.
+Will every office accept it? If the office gives you a checking tool, try the file there first.
+
+# edit-photo
+Photo editor online, free: filters, erase, blur, text
+Edit photos in the browser: light and colour, filters, crop, words, stickers, frames, blur behind a person, smooth skin and erase things.
+Open a photo, or start with a design. > Choose a tool at the side and move the sliders. > Save as PNG, JPG or WebP.
+Is there a watermark? No.
+Can I erase a person or thing? Yes. Paint over it and the place is filled in. Plain places work best.
+
+# compress-image
+Compress images to 20 KB, 50 KB or 100 KB, free
+Make photos lighter for websites, email and forms, many at the same time.
+Drop the photos in. > Move the quality, or type a size. > Save one, or all in a ZIP.
+Can I choose the exact size? Yes, type the most KB a photo may have.
+Do photos get smaller on the screen? Only if you choose that too.
+
+# convert-image
+Convert images: JPG, PNG and WebP, free
+Change the kind of many pictures at once, for example WebP to JPG or PNG to WebP.
+Drop the pictures in. > Choose JPG, PNG or WebP. > Save them.
+Can it open HEIC from an iPhone? In browsers that can read HEIC, such as Safari.
+Does the empty background stay? In PNG and WebP it does. JPG gets a colour behind it.
+
+# exact-size
+Resize photo to 20 KB, 50 KB or exact pixels, free
+Get a photo or signature under the size an exam, bank or government form asks for, with the right width and height.
+Drop the photo in. > Type the limit in KB and the size in pixels or cm. > Press Make it and save.
+The form wants 20 to 50 KB. Can it do that? Yes. Fill in At least too, and the file lands in between.
+Does it add anything to the photo? No, there is no watermark.
+
+# passport
+Passport size photo maker, free: with a print sheet
+Make passport and visa photos at home. The head is placed for you, and one sheet holds many photos.
+Stand in front of a plain wall in daylight and take a photo. > Choose the country size. > Save the photo, or a sheet to print.
+I need a white background. How? Use the Background remover first and choose white.
+How do I print it? At 100%, not fit to page.
+
+# signature
+Signature background remover: clean signature from a photo
+Turn a photo of your signature into dark ink on white, or with no background.
+Sign on white paper and take a photo. > Drop it in. The paper disappears. > Choose the ink and save it.
+Can I get it under 20 KB? Yes. Open it in Photo to exact size and type the limit.
+Can I use it in Word? Yes. Save the PNG without a background and put it in.
+
+# hide
+Blur faces and hide details in a photo, free
+Cover faces, numbers, addresses and number plates before you share a picture. Faces are found for you.
+Drop the picture in. > Press the faces to cover, or draw over other parts. > Save the new picture.
+Is a blur safe? A solid box is safer for numbers. A light blur can sometimes be guessed.
+Is the old picture changed? No, a new one is made.
+
+# photo-steps
+Batch photo editor, free: resize, cut and rename many photos
+Do the same steps with a whole pile of photos: cut, resize, brighten, turn, add a name and change the kind.
+Drop the photos in. > Choose the steps once. > Save all of them in a ZIP.
+How many photos can I add? As many as your device can hold, often hundreds.
+Can the names be numbered? Yes, with a word and a running number.
+
+# photo-info
+Remove photo metadata: location and camera data, free
+See what a photo tells about you, such as the place and the phone, and save a copy without it.
+Drop the photos in. > Look at what is hidden inside. > Save clean copies.
+Does WhatsApp remove it? For photos mostly yes, but not when you send a photo as a document.
+Does the picture look different? No.
+
+# watermark
+Add a watermark to photos, free, many at once
+Put your name, shop or logo on many photos, in one corner or all over.
+Drop the photos in. > Type your words or add a logo, and place it. > Save all of them.
+Can it be see-through? Yes, you choose how strong it is.
+Can somebody remove it? A small one in a corner can be cut off. One across the picture is safer.
+
+# collage
+Photo collage maker, free: grids, hearts and numbers
+Put several photos in one picture, in a grid or in the shape of a heart, letter or number.
+Drop the photos in. > Choose a shape and the size. > Move the photos inside and save.
+How many photos can I use? Up to nine.
+Which sizes are there? Square, 4:5, story and wide.
+
+# background
+Background remover, free: HD, no watermark, no upload
+Cut out people, products, animals and logos. Fine hair is kept, and you can put a colour, a picture or nothing behind it.
+Drop up to 20 photos in. > Wait a moment while it finds the person or thing. > Choose the new background and save as PNG or JPG.
+Why does the first photo take longer? Its helper is downloaded once. After that it even works offline.
+Can I correct it by hand? Yes, erase and bring back with a brush.
+
+# form-kit
+Exam form photo and signature maker, free
+Get the photo, signature, thumb print and declaration of an exam form in the right sizes, all in one ZIP.
+Choose your form, or type its sizes. > Add a photo of each. > Make the files and upload them in the form.
+Are the sizes always right? Rules change every year. Compare them with the notice of your exam.
+Can it make the paper of my signature white? Yes, and the ink dark.
