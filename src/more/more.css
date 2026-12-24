@@ -25,4 +25,7 @@
 .sq-k { color: #dfff4f; font-weight: 600; } .sq-t { color: #9be3a5; } .sq-d { color: #8fc2ff; } .sq-c { color: #98a08b; font-style: italic; } .sq-n { color: #ffc9a1; } .sq-warn { padding: 12px 16px 12px 34px; border-radius: 16px; background: #fff0cf; color: #5a3b00; }
 .rq-wait { display: flex; align-items: center; justify-content: center; gap: 10px; } .rq-wait i { width: 18px; height: 18px; border: 3px solid #14170f; border-right-color: transparent; border-radius: 50%; animation: rq-spin .8s linear infinite; } @keyframes rq-spin { to { rotate: 1turn; } } @media (prefers-reduced-motion: reduce) { .rq-wait i { animation-duration: 4s; } }
 .dy-out .figs b { font-size: clamp(19px, 2.2vw, 25px); overflow-wrap: normal; } .dy label.f > span > small, .dy .f > span > small { display: block; margin-top: 2px; font-weight: 450; opacity: .7; } .hb-more .b { background: #f0f2ea; color: #14170f; } @media (max-width: 600px) { .tool .live .rq-top { display: grid; grid-template-columns: 130px minmax(0, 1fr); } .tool .live .rq-top > * { width: 100%; margin: 0; } }
-.rq .live .b:not(.lime, .deep) { background: #f0f2ea; color: #14170f; }
+/* Papers and keys that stay light in the dark. The frame marks the work area a moment later (src/frame.js), and its rule for buttons must not win here. */
+:root:root .rq .live :is(.rq-part, .rq-ans, .rq-fail) .b:not(.lime, .deep) { background: #f0f2ea; color: #14170f; }
+:root:root .tool .ca-mem .b:not([aria-pressed="true"]) { background: #fff; color: #14170f; } :root:root .tool .ca .ca-mem .b[aria-pressed="true"] { background: #14170f; color: #fff; }
+:root[data-dark="1"] .tool .ca .ca-mem .b[aria-pressed="true"] { background: #dfff4f; color: #1b2408; }
