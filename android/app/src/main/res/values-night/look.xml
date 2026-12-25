@@ -1,2 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="bar">#14160F</color></resources>
+<resources><color name="bar">#14160F</color>    <color name="page">#14170F</color>
+    <color name="card">#262B1D</color>
+    <color name="ink">#F3F6EA</color>
+    <style name="Words" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+    </style>
+</resources>

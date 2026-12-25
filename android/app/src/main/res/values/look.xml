@@ -6,4 +6,12 @@
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:backgroundDimEnabled">false</item>
     </style>
+    <color name="page">#F6F8F0</color>
+    <color name="card">#E6EADB</color>
+    <color name="ink">#171A12</color>
+    <style name="Words" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>

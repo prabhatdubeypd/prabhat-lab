@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Circle, FlipHorizontal2, Mic, Pause, PictureInPicture2, Play, Plus, RotateCcw, Settings2, Smartphone, SwitchCamera, Trash2, Video, X } from "lucide-react";
-import { Area, CopyBtn, Player, Save, Seg, Slide, Sure, Text, Tick } from "./kit.jsx";
+import { AArrowDown, AArrowUp, ChevronsLeft, ChevronsRight, Circle, FlipHorizontal2, Mic, Pause, PictureInPicture2, Play, Plus, RotateCcw, Settings2, Smartphone, SwitchCamera, Trash2, Video, X } from "lucide-react";
+import { Area, Busy, CopyBtn, Player, Save, Seg, Slide, Sure, Text, Tick } from "./kit.jsx";
 import { put, uid, useSaved } from "./data.js";
 import { hand } from "./inbox.js";
 import { QrMark } from "./qrs.jsx";
 import { join, newCode } from "./remote.js";
 import { FILM, stamp, useRecorder, warm } from "./recorder.js";
-import { clock, phone, useNow } from "./use.js";
+import { clock, useNow, useTask } from "./use.js";
+import { apple } from "../install.js";
+import { canFloat } from "./canfloat.js";
 
 const INKS = [["#ffffff", "White"], ["#dfff4f", "Lime"], ["#ffd84a", "Yellow"], ["#7fe3ff", "Sky blue"], ["#111111", "Black"]];
 let KEPT = []; // the takes stay while another tool is open, until the page is closed
@@ -137,10 +139,25 @@ function Remote({ far: farRef }) {
     : <><p role="status"><b>{near ? "Your phone is connected." : link === "on" ? "Scan this with your phone’s camera." : "Connecting…"}</b></p>{!near && <div className="far-qr"><QrMark text={`${location.origin}/#/remote/${code}`} size={190} label="Code for your phone" /></div>}<p className="hush">{near ? "Open the camera or the words here. The phone does the rest." : "It opens a page with big buttons. Both need internet."}</p><div className="row"><button type="button" className="b" onClick={() => setCode("")}>{near ? "Disconnect" : "Cancel"}</button></div></>}</div></details>;
 }
 
-/** A small window that stays above Zoom, OBS and everything else. */
+/** A small window that stays above every other program. Only the words are in it; a click on them brings the buttons. */
 function Floating({ win, list, o, set, close }) {
-  const [run, setRun] = useState(false), jump = useRef(null);
-  return createPortal(<div className="lab tp is-float"><div className="tp-panel"><Words list={list} o={{ ...o, size: Math.min(o.size, 34) }} run={run} jump={jump} onEnd={() => setRun(false)} /><i className="tp-mark" aria-hidden="true" /></div><div className="tp-keys"><button type="button" className="ib round" aria-label="Back to the start" onClick={() => jump.current?.(0)}><RotateCcw size={17} /></button><button type="button" className="ib round" aria-label={run ? "Stop" : "Roll"} onClick={() => setRun(!run)}>{run ? <Pause size={17} /> : <Play size={17} />}</button><button type="button" className="b" onClick={() => set({ wpm: Math.max(50, o.wpm - 10) })}>Slower</button><button type="button" className="b" onClick={() => set({ wpm: Math.min(260, o.wpm + 10) })}>Faster</button><button type="button" className="ib round" aria-label="Close" onClick={close}><X size={17} /></button></div></div>, win.document.body);
+  const [run, setRun] = useState(false), [keys, setKeys] = useState(true), [n, stir] = useState(0), jump = useRef(null);
+  useEffect(() => { if (!keys) return; const t = setTimeout(() => setKeys(false), run ? 2500 : 8000); return () => clearTimeout(t); }, [keys, run, n]);
+  return createPortal(<div className="lab tp is-float"><div className="tp-panel" onClickCapture={(e) => { e.stopPropagation(); setKeys(!keys); }}><Words list={list} o={{ ...o, mirror: false }} run={run} jump={jump} onEnd={() => { setRun(false); setKeys(true); }} /></div>
+    {keys && <div className="tp-keys" role="toolbar" aria-label="Words" onClick={() => stir(n + 1)}><button type="button" className="ib round" aria-label="Back to the start" onClick={() => jump.current?.(0)}><RotateCcw size={17} /></button><button type="button" className="ib round" aria-label="Slower" onClick={() => set({ wpm: Math.max(50, o.wpm - 10) })}><ChevronsLeft size={18} /></button><button type="button" className="ib round" aria-label={run ? "Stop" : "Roll"} onClick={() => setRun(!run)}>{run ? <Pause size={17} /> : <Play size={17} />}</button><button type="button" className="ib round" aria-label="Faster" onClick={() => set({ wpm: Math.min(260, o.wpm + 10) })}><ChevronsRight size={18} /></button><button type="button" className="ib round" aria-label="Smaller letters" onClick={() => set({ size: Math.max(18, o.size - 3) })}><AArrowDown size={18} /></button><button type="button" className="ib round" aria-label="Bigger letters" onClick={() => set({ size: Math.min(120, o.size + 3) })}><AArrowUp size={18} /></button><button type="button" className="ib round" aria-label="Close" onClick={close}><X size={17} /></button></div>}</div>, win.document.body);
+}
+
+/** Android: the Pip Lab app puts the words over any camera app. Without the app, or with an old one, Chrome opens the page to get it. */
+const overCamera = (text, wpm) => { location.href = `intent://words#Intent;scheme=piplab;package=com.prabhatdubey.piplab;S.text=${encodeURIComponent([...text].slice(0, 30000).join(""))};i.wpm=${Math.round(wpm)};S.browser_fallback_url=${encodeURIComponent(`${location.origin}/#/app/words`)};end`; };
+const ANDROID = /Android/.test(navigator.userAgent), FREE = "documentPictureInPicture" in window;
+
+/** iPhone, iPad and browsers without a free window: the words as a small video that floats. */
+function FilmFloat({ list, o }) {
+  const task = useTask(), [film, setFilm] = useState(null), [bad, setBad] = useState(""), vid = useRef(null), old = film && (film.list !== list || film.o !== o);
+  useEffect(() => () => { if (film) URL.revokeObjectURL(film.url); }, [film]);
+  const make = () => task.run(async (x) => { setBad(""); const { wordsFilm } = await import("./floatfilm.js"); setFilm({ url: URL.createObjectURL(await wordsFilm(list, o, x)), list, o }); });
+  const float = async () => { const v = vid.current; try { const p = v.play(); if (v.requestPictureInPicture) await v.requestPictureInPicture(); else v.webkitSetPresentationMode("picture-in-picture"); await p; setBad(""); } catch { setBad("The small window did not open. Press play on the video, then use its own small-window button."); } };
+  return <><p>{apple ? "Apple does not let any app put see-through words over the camera. The nearest thing is a small window with only your words: make it, float it, then open your camera." : "A small window with only your words stays above other programs."}</p><Busy task={task} />{film && !old && <video ref={vid} className="tp-film" src={film.url} playsInline controls muted />}<div className="row">{film && !old ? <button type="button" className="b lime" onClick={float}><PictureInPicture2 size={16} />Float the words</button> : <button type="button" className="b lime" disabled={!list.length || task.busy} onClick={make}><PictureInPicture2 size={16} />Make the small window</button>}</div>{bad && <p className="oops" role="alert">{bad}</p>}{apple && <p className="hush">If it closes when you start to film, use “Open the camera” above. There the words are see-through.</p>}</>;
 }
 
 export function Teleprompter() {
@@ -161,7 +178,8 @@ export function Teleprompter() {
     <div className="c pane live"><h2>Record with your script</h2><p>Your camera fills the screen. Only the words are on it, see-through and near the lens. They are never in the video.</p><Seg label="Shape" value={o.shape} onChange={(shape) => set({ shape })} options={Object.entries(SHAPES).map(([k, x]) => [k, x[0]])} />
       <div className="row"><button type="button" className="b lime" disabled={!list.length || !can} onClick={() => open("cam")}><Video size={16} />Open the camera</button><button type="button" className="b" disabled={!list.length} onClick={() => open("read")}><Play size={16} />Only the words</button></div>{!list.length && <p className="hush">Write or paste your script first.</p>}{!can && <p className="oops">This browser cannot record. “Only the words” still works.</p>}
       {takes.length > 0 && <><h2>Your takes</h2><p className="hush">Download the good ones before you close Pip Lab. They are not kept after that.</p>{takes.length > 1 && <div className="row"><button type="button" className="b deep" onClick={together}><Video size={16} />Join the takes in the video editor</button></div>}{takes.map((x, i) => <div key={x.id} className="stack take"><div className="row apart"><b>Take {i + 1}</b><Sure ask="Delete this take?" onYes={() => setTakes((l) => l.filter((y) => y.id !== x.id))}><Trash2 size={15} />Delete</Sure></div><Player blob={x.blob} /><Save blob={x.blob} name={`take-${i + 1}-${stamp(x.at)}.${x.ext}`} />{x.subs.length > 0 && <div className="row"><button type="button" className="b" onClick={() => { put("subtitles", x.subs); setSent(x.id); }}>Make subtitles from the script</button>{sent === x.id && <a className="b deep" href="/t/subtitles/">Ready. Open Subtitles</a>}</div>}</div>)}</>}
-      {"documentPictureInPicture" in window && !phone() && <details><summary>Words over Zoom, Meet or OBS</summary><div className="stack" style={{ paddingTop: 12 }}><p className="hush">A small window with only the words stays above the other programs on this computer.</p><div className="row"><button type="button" className="b" disabled={!list.length} onClick={() => (win ? win.close() : float().catch(() => {}))}><PictureInPicture2 size={16} />{win ? "Close the small window" : "Open the small window"}</button></div></div></details>}
+      {(ANDROID || FREE || canFloat()) && <section className="stack tp-over"><h2>Words over your own camera app</h2>{ANDROID ? <><p>Use your phone’s own camera, Instagram or any other app. Only the words float over it, see-through. Tap them for the buttons.</p><div className="row"><button type="button" className="b lime" disabled={!list.length} onClick={() => overCamera(t, o.wpm)}><PictureInPicture2 size={16} />Float the words</button></div><p className="hush">This needs the Pip Lab app for Android, version 1.1 or newer. If it is not on this phone, the page to get it opens. Your script stays on your phone.</p></>
+        : FREE ? <><p>The words stay above the camera app, Zoom, Meet or OBS. Click the words for the buttons.</p><div className="row"><button type="button" className="b lime" disabled={!list.length} onClick={() => (win ? win.close() : float().catch(() => {}))}><PictureInPicture2 size={16} />{win ? "Close the words" : "Float the words"}</button></div><p className="hush">The browser itself puts a thin bar and a dark back behind them. No website can take that away.</p></> : <FilmFloat list={list} o={o} />}</section>}
       <Remote far={far} />
       <details><summary>Tips and keys</summary><p className="hush" style={{ paddingTop: 10 }}>Tap a line to start from it. While you record, the buttons go away; touch the screen to see them. Video keeps a little more at the edges than a phone screen shows. Space rolls and stops, the up and down arrows change the speed. Most Bluetooth clickers work too. Write [pause 3] to wait three seconds. The voice setting only listens for sound on your device; it does not understand or send words.</p><CopyBtn text={t}>Copy the script</CopyBtn></details></div>
     {mode && <Stage list={list} o={o} set={set} camera={mode === "cam"} close={close} onTake={take} far={far} />}{win && <Floating win={win} list={list} o={o} set={set} close={() => win.close()} />}</div>;

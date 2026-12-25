@@ -2,6 +2,10 @@
 <!-- Pip Lab as an Android app. It opens lab.prabhatdubey.com in Chrome without the address bar, and stands in the "Open with" and "Share" lists of other apps. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- The teleprompter words above a camera app. Android asks the person first. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <application
         android:allowBackup="false"
         android:icon="@mipmap/icon"
@@ -144,6 +148,25 @@
                 <data android:scheme="piplab" android:host="ready" />
             </intent-filter>
         </activity>
+
+        <!-- The teleprompter page sends its script here. Nothing floats before the person presses a button in this window. -->
+        <activity
+            android:name=".WordsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Words">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="piplab" android:host="words" />
+            </intent-filter>
+        </activity>
+        <service android:name=".FloatService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Shows the person's own teleprompter script over their camera app until they close it" />
+        </service>
 
         <!-- "Manage space" in the phone's settings opens Chrome's own page for this site -->
         <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
