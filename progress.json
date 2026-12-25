@@ -27,5 +27,5 @@
   ["Editor design in every tool", "done", "Same frame as the photo editor on all three sizes"],
   ["All iLovePDF tools, with OCR", "done", "Not made: AI summary and translate PDF, they need paid AI. A web address cannot be opened by HTML to PDF, only a saved page"],
   ["New study, everyday and developer tools", "done", "Calculator, graphs, mind map, habits, birthdays, age, API tester, SQL"],
-  ["Chrome extension", "part", "Being built"]
+  ["Chrome extension", "part", "Built and working on your own Chrome. Not in the Chrome Web Store yet"]
 ]
