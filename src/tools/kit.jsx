@@ -139,7 +139,7 @@ export function Framer({ img, ratio, at, onChange, round, guide }) {
 /** Shrinks the paper so the whole width shows. */
 function fitPaper(el) {
   if (!el) return undefined;
-  const o = new ResizeObserver(() => { const w = el.clientWidth - 36, p = el.firstElementChild; if (w > 0 && p) p.style.setProperty("--fit", Math.min(1, w / 760).toFixed(3)); });
+  const o = new ResizeObserver(() => { const c = getComputedStyle(el), w = el.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), p = el.firstElementChild; if (w > 0 && p) p.style.setProperty("--fit", Math.min(1, w / 760).toFixed(3)); });
   o.observe(el); return () => o.disconnect();
 }
 
