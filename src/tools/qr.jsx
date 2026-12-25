@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { newWords, WORDS } from "../fromext.js";
+import { useEffect, useState } from "react";
 import { encode } from "uqr";
 import { Download } from "lucide-react";
 import { Area, Board, Busy, Drop, Field, Num, Pick, Seg, Text, Tick, Tint } from "./kit.jsx";
@@ -43,7 +44,8 @@ async function scan(paint, w, h, text) {
 }
 const START = { ink: "#171b12", eye: "", paper: "#ffffff", dots: "square", frame: "none", words: "Scan me" };
 export function Qr() {
-  const [kind, setKind] = useState("link"), [v, setV] = useState({ link: "https://prabhatdubey.com" }), [saved, setO] = useSaved("qrlook", START), o = { ...START, ...saved }, set = (k) => (x) => { setO({ ...o, [k]: x }); setTest(null); }, [logo, setLogo] = useState(null), [test, setTest] = useState(null), task = useTask(), fonts = useFonts(`700 60px "Inter Tight Variable"`, "400 30px Kalam");
+  const [kind, setKind] = useState("link"), [v, setV] = useState(() => ({ link: newWords() || "https://prabhatdubey.com" })), [saved, setO] = useSaved("qrlook", START), o = { ...START, ...saved }, set = (k) => (x) => { setO({ ...o, [k]: x }); setTest(null); }, [logo, setLogo] = useState(null), [test, setTest] = useState(null), task = useTask(), fonts = useFonts(`700 60px "Inter Tight Variable"`, "400 30px Kalam");
+  useEffect(() => { const on = () => { const w = newWords(); if (w) { setKind("link"); setV((x) => ({ ...x, link: w })); setTest(null); } }; queueMicrotask(on); addEventListener(WORDS, on); return () => removeEventListener(WORDS, on); }, []);
   const f = (k) => ({ value: v[k] || "", onChange: (x) => { setV({ ...v, [k]: x }); setTest(null); } }), text = kind === "many" ? "" : QR[kind][1](v), q = code(text, logo), ok = q && q !== "long", weak = hexLum(o.paper) - hexLum(o.ink) < 0.4 || (o.eye && hexLum(o.paper) - hexLum(o.eye) < 0.4);
   const rows = (v.list || "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 500).map((l) => { const p = l.split(/\t|\s*[,;]\s+|,(?=https?:|upi:)/); return p.length > 1 ? [p[0].trim(), web(p.slice(1).join(", ").trim())] : ["", web(l)]; }), first = kind === "many" && rows.length ? code(rows[0][1], logo) : null, who = kind === "upi" && v.payee?.trim() ? { name: v.payee.trim(), id: v.upi?.trim() || "" } : null, H = tall(o, who), paint = (g, c = q, w = o.words) => { void fonts; drawAll(g, c, o, logo, w, who); };
   const label = (r) => r[0] || o.words, zip = () => task.run(async ({ step }) => { const out = []; for (const [i, r] of rows.entries()) { if (i % 4 === 0) await step(i / rows.length, `${i + 1} of ${rows.length}`); const c = code(r[1], logo); if (!c || c === "long") throw new Error(`Line ${i + 1} is too long for a QR code.`); const k = canvas(S, H); paint(k.getContext("2d"), c, label(r)); out.push([`${base(`${(r[0] || `qr-${i + 1}`).replace(/[\\/:*?"<>|]/g, " ")}.`)}.png`, await toBlob(k)]); } download(await zipAll(out), "qr-codes.zip"); });

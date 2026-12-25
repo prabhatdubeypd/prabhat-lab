@@ -8,6 +8,7 @@ import "./lab.css";
 import "./desk.css";
 import "./phone.css";
 import "./install.js";
+import "./fromext.js";
 import { installed } from "./install.js";
 import App from "./App.jsx";
 import { begin, lang } from "./lang.js";

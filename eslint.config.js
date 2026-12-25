@@ -18,4 +18,5 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  { files: ['extension/*.js'], languageOptions: { globals: globals.webextensions } },
 ])

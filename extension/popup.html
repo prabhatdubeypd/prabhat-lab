@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pip Lab</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header><img src="icon-48.png" alt="" width="34" height="34" /><h1>Pip Lab</h1><div role="tablist"><button type="button" role="tab" id="t-tools" aria-controls="tools" aria-selected="true">Tools</button><button type="button" role="tab" id="t-words" aria-controls="words" aria-selected="false">Words</button></div></header>
+    <p id="said" role="alert" hidden></p>
+    <main id="tools" role="tabpanel" aria-labelledby="t-tools">
+      <div class="row"><button type="button" class="big" id="shot">Edit a screenshot</button><button type="button" class="big" id="pdf" hidden>Open this PDF</button><button type="button" class="big" id="link">QR of this page</button></div>
+      <label class="find"><span>Find a tool</span><input id="q" type="search" autocomplete="off" placeholder="merge pdf, passport photo, gst" /></label>
+      <ul id="list"></ul>
+      <button type="button" class="plain" id="all">All tools on Pip Lab</button>
+    </main>
+    <main id="words" role="tabpanel" aria-labelledby="t-words" hidden>
+      <label><span>Your script</span><textarea id="script" rows="9" placeholder="Hi, I’m Riya. Today I’ll show you three free tools. [pause 2] The first one is…"></textarea></label>
+      <button type="button" class="big main" id="float">Float over this page</button>
+      <p class="hush">Only the words float, for example over Google Meet. Click them for the buttons, drag them to move. If you share this tab, others can see them.</p>
+      <button type="button" class="plain" id="prompter">Open the full teleprompter</button>
+    </main>
+  </body>
+</html>
