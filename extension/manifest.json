@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pip Lab",
   "short_name": "Pip Lab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Free tools on any page: open photos and PDFs in Pip Lab, take a screenshot, make a QR code, and float your script over the page.",
   "minimum_chrome_version": "116",
   "homepage_url": "https://lab.prabhatdubey.com/",

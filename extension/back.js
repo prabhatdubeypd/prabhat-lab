@@ -10,6 +10,7 @@ const MENU = [
 ];
 chrome.runtime.onInstalled.addListener(() => chrome.contextMenus.removeAll(() => { for (const [c, id, title] of MENU) chrome.contextMenus.create({ id: `${c} ${id}`, title, contexts: [c], documentUrlPatterns: ["http://*/*", "https://*/*", "file:///*"], ...(c === "link" && { targetUrlPatterns: PDF }) }); }));
 tidy().catch(() => {});
+chrome.tabs.onRemoved.addListener((id) => forget(id).catch(() => {}));
 
 /** A short note on the page. Where no note can be shown, the button says "!" and its window has the words. */
 async function say(tab, text) {

@@ -11,7 +11,8 @@ export async function tidy() { for (const j of await run("readonly", (s) => s.ge
 /** Opens a tool in a new tab, with files or words for it. */
 export async function send(tool, what, near) {
   if (!what) return chrome.tabs.create({ url: `${LAB}/#/t/${tool}`, ...(near && { index: near.index + 1, openerTabId: near.id }) });
-  const t = await chrome.tabs.create({ url: "about:blank", ...(near && { index: near.index + 1, openerTabId: near.id }) }); await keep({ tab: t.id, tool, ...what }); return chrome.tabs.update(t.id, { url: `${LAB}/#/t/${tool}` });
+  // behind the page until all is ready: when a new tab comes to the front, Chrome closes the window of the button, and with it this work
+  const t = await chrome.tabs.create({ url: "about:blank", active: false, ...(near && { index: near.index + 1, openerTabId: near.id }) }); await keep({ tab: t.id, tool, ...what }); return chrome.tabs.update(t.id, { url: `${LAB}/#/t/${tool}`, active: true });
 }
 const two = (n) => String(n).padStart(2, "0");
 /** A picture of what can be seen of the page now. */
