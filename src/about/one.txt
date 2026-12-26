@@ -311,6 +311,15 @@ Drop the photos in. > Choose a shape and the size. > Move the photos inside and 
 How many photos can I use? Up to nine.
 Which sizes are there? Square, 4:5, story and wide.
 
+# magic-eraser
+Magic eraser, free: remove people and things from a photo
+Take strangers, wires, words and litter off a picture. The place behind them is filled in for you.
+Drop a photo in. > Tap a person or a thing, or press “Find the people”. > Press Erase and save the photo.
+Can it remove many people at once? Yes. Choose as many as you like, or take everyone behind in one go.
+Is my photo uploaded? No. The work happens on your own device. Small helpers, about 53 MB in all, are downloaded once. After that it works offline.
+What if a bit is left? Paint over it and press Erase again. Undo brings everything back.
+Does it work on every photo? Grass, sky, walls, sand and trees come out best. Very big things in front of busy places can look a little soft.
+
 # background
 Background remover, free: HD, no watermark, no upload
 Cut out people, products, animals and logos. Fine hair is kept, and you can put a color, a picture or nothing behind it.

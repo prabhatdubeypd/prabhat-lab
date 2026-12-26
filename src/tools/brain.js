@@ -4,6 +4,10 @@ import { canvas, clamp, shrink } from "./use.js";
 
 const HF = "https://huggingface.co/";
 export const HELP = {
+  // MI-GAN by Picsart, MIT: draws what could be behind a thing that is taken away
+  wipe: [HF + "andraniksargsyan/migan/resolve/406830d0fa60666da0071c342ad2fbc8f30c5c64/migan_pipeline_v2.onnx", 28079181, "6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b"],
+  // D-FINE small, Apache 2.0: where the people are
+  folk: [HF + "onnx-community/dfine_s_obj2coco-ONNX/resolve/f69c4ca98cba7ca58aa15b3d4600867808fecf1b/onnx/model_quantized.onnx", 11185088, "e59db2a51c50561c2df841fbd8961943bfc8745ed92545fd4b5dc652aedc08dc"],
   // SlimSAM, Apache 2.0: finds the whole thing under one tap
   see: [HF + "Xenova/slimsam-77-uniform/resolve/5850ab45f587c112167512ffef949107115e26a0/onnx/vision_encoder_quantized.onnx", 8882165, "cce23c7b2e5d4f330932738fb67ba518e04b0d99ccdd1cccd22a7da4e01f2971"],
   point: [HF + "Xenova/slimsam-77-uniform/resolve/5850ab45f587c112167512ffef949107115e26a0/onnx/prompt_encoder_mask_decoder_quantized.onnx", 4903810, "cb90b279f549d2cab7fd6e20c38522438c65d84bdcca3d2a764cff7d857fdce2"],
@@ -37,13 +41,13 @@ const planes = (d, n, norm) => { const x = new Float32Array(n * 3); for (let c =
 
 /* ---- the thing under a tap ---- */
 const seen = new WeakMap();
-/** at: [x, y] from 0 to 1. → a canvas whose alpha is the thing */
+/** at: [x, y] from 0 to 1. For a person: { box, yes: [x, y], no: [[x, y]] }, no = points on the people who stay. Or { yes } alone for a whole person from one point; with tap: true for any whole thing. → a canvas whose alpha is the thing */
 export async function thingAt(img, at, step, signal) {
   const S = 1024, k = S / Math.max(img.width, img.height), w = Math.round(img.width * k), h = Math.round(img.height * k); let e = seen.get(img);
   if (!e) { const p = planes(pixels(img, w, h, S, S), S * S, true); await step(null, "Looking at the photo…"); e = await think("see", { pixel_values: ["float32", p, [1, 3, S, S]] }, step, signal); seen.set(img, e); }
-  await step(null, "Finding the thing…"); const f = (n) => ["float32", e[n].data, e[n].dims], r = await think("point", { input_points: ["float32", Float32Array.from([at[0] * w, at[1] * h]), [1, 1, 1, 2]], input_labels: ["int64", BigInt64Array.from([1n]), [1, 1, 1]], image_embeddings: f("image_embeddings"), image_positional_embeddings: f("image_positional_embeddings") }, step, signal);
+  const who = at.box, whole = !!at.yes, pts = who ? [...who, ...at.yes, ...at.no.flat()] : at.yes || at, tell = who ? [2n, 3n, 1n, ...at.no.map(() => 0n)] : [1n]; await step(null, "Finding the thing…"); const f = (n) => ["float32", e[n].data, e[n].dims], r = await think("point", { input_points: ["float32", Float32Array.from(pts, (v, i) => v * (i % 2 ? h : w)), [1, 1, tell.length, 2]], input_labels: ["int64", BigInt64Array.from(tell), [1, 1, tell.length]], image_embeddings: f("image_embeddings"), image_positional_embeddings: f("image_positional_embeddings") }, step, signal);
   // three guesses, from a part to the whole. A guess that is nearly the whole photo is the background.
-  const n = 256, m = r.pred_masks.data, sc = r.iou_scores.data, mw = Math.round((w / S) * n), mh = Math.round((h / S) * n); let best = 0, top = -1; for (let q = 0; q < 3; q++) { let a = 0; for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) if (m[q * n * n + y * n + x] > 0) a++; const v = sc[q] - (a / (mw * mh) > 0.6 ? 0.5 : 0) + (q === 1 ? 0.03 : 0); if (a > 8 && v > top) { top = v; best = q; } }
+  const n = 256, m = r.pred_masks.data, sc = r.iou_scores.data, mw = Math.round((w / S) * n), mh = Math.round((h / S) * n); let best = 0, top = -1; for (let q = 0; q < 3; q++) { let a = 0; for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) if (m[q * n * n + y * n + x] > 0) a++; const v = sc[q] - (a / (mw * mh) > 0.6 ? 0.5 : 0) + (at.tap ? (q || a / (mw * mh) > 0.35 ? 0 : 0.1) : whole ? (q ? 0 : 0.2) : q === 1 ? 0.03 : 0); if (a > 8 && v > top) { top = v; best = q; } }
   const c = canvas(mw, mh), g = c.getContext("2d"), d = g.createImageData(mw, mh); for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) d.data[(y * mw + x) * 4 + 3] = clamp(m[best * n * n + y * n + x] * 60 + 128, 0, 255); g.putImageData(d, 0, 0); return c;
 }
 /* ---- colors for an old photo ---- */

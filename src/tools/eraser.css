@@ -1,0 +1,7 @@
+.er-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; } .er-bar .b { min-height: 32px; padding: 0 11px; font-size: 12.5px; } .er-bar .ib { width: 32px; height: 32px; background: var(--card); }
+.er-room { display: grid; place-items: center; min-width: 0; max-width: 100%; } .er-room[data-zoom] { display: block; overflow: auto; max-height: min(62dvh, 640px); border-radius: 12px; }
+.er-photo { position: relative; width: calc(min(100%, var(--r) * var(--eh, min(62dvh, 640px))) * var(--z)); aspect-ratio: var(--r); margin: 0 auto; } .er-room[data-zoom] .er-photo { max-width: none; } .er-photo canvas { display: block; width: 100%; height: 100%; border-radius: 12px; touch-action: none; cursor: crosshair; } .er-photo canvas[data-move] { touch-action: auto; cursor: grab; }
+.er-who { position: absolute; translate: -50% -50%; width: 26px; height: 26px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #14170fd9; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; } .er-who[aria-pressed="true"] { background: #ff2d55; }
+[data-ui="phone"] .er-photo { --eh: 44dvh; } [data-ui="tablet"] .er-photo { --eh: 50dvh; }
+.pe-photo > canvas { background: repeating-conic-gradient(#d9dccf 0 25%, #f6f7f1 0 50%) 0 0 / 18px 18px; }
+.er-who[data-far] { width: 19px; height: 19px; font-size: 10px; border-width: 1.5px; }

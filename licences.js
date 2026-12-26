@@ -13,6 +13,12 @@ const OTHERS = [
   ["Whisper (subtitles from speech)", "Apache-2.0", "By OpenAI, ONNX version by onnx-community", "https://huggingface.co/onnx-community"],
   ["Kitten TTS Nano (reads notes aloud)", "Apache-2.0", "By KittenML", "https://huggingface.co/KittenML/kitten-tts-nano-0.2"],
   ["The CMU Pronouncing Dictionary, packed (how English words are said)", "BSD-2-Clause", "Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.", "http://www.speech.cs.cmu.edu/cgi-bin/cmudict"],
+  ["MI-GAN (fills the place of what is erased)", "MIT", "Copyright (c) 2024 Picsart AI Research (PAIR)", "https://github.com/Picsart-AI-Research/MI-GAN"],
+  ["D-FINE small, ONNX version (finds the people in a photo)", "Apache-2.0", "By Yansong Peng and others, ONNX version by onnx-community", "https://huggingface.co/ustc-community/dfine_s_obj2coco"],
+  ["SlimSAM, ONNX version (finds the thing under a tap)", "Apache-2.0", "By Zigeng Chen and others, ONNX version by Xenova", "https://huggingface.co/Xenova/slimsam-77-uniform"],
+  ["DDColor tiny, ONNX version (colors for old photos)", "Apache-2.0", "By Xiaoyang Kang and others", "https://huggingface.co/edgetools/ddcolor"],
+  ["Depth Anything V2 small, ONNX version (how far away things are)", "Apache-2.0", "By Lihe Yang and others, ONNX version by onnx-community", "https://huggingface.co/onnx-community/depth-anything-v2-small"],
+  ["Spleeter, ONNX version (voice and music apart)", "MIT", "Copyright (c) 2019-present, Deezer SA.", "https://huggingface.co/csukuangfj/sherpa-onnx-spleeter-2stems-fp16"],
   ["docx-preview, changed", "Apache-2.0", "Two faults are put right while Pip Lab is built: tab stops in hanging lines, and the places of floating pictures", "https://github.com/VolodymyrBaydalka/docxjs"],
   ["Fluent UI System Icons (icons in Word, Excel, PowerPoint and PDF)", "MIT", "Copyright (c) 2020 Microsoft Corporation", "https://github.com/microsoft/fluentui-system-icons"],
 ];
