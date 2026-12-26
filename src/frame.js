@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 const FIELDS = "input:not([type=file]):not([hidden]), select, textarea, .opts";
 const word = (s) => (s || "").replace(/\s+/g, " ").trim();
 /** Is there a real picture in it? A list with thumbnails or a form is not one. */
-const pictured = (live) => [...live.querySelectorAll("canvas, img, video")].some((x) => x.offsetWidth >= 120 && !x.closest(".sheet, .order"));
+const pictured = (live) => [...live.querySelectorAll("canvas, img, video")].some((x) => x.offsetWidth >= 120 && !x.closest(".sheet, .order, .thumbs"));
 
 /** Which button of the bar an option belongs to in a tool that makes a picture. */
 function kindOf(el) {

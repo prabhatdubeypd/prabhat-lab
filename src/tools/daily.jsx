@@ -1,7 +1,7 @@
 import { ENGLISH } from "../region.js";
 import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { Busy, CopyBtn, Drop, Num, Pick, Seg, Slide, Tick } from "./kit.jsx";
+import { Busy, CopyBtn, Drop, Num, Pick, Seg, Slide, Tick, Two } from "./kit.jsx";
 import { useSaved } from "./data.js";
 import { sheet } from "./sheet.js";
 import { num, useTask } from "./use.js";
@@ -44,8 +44,8 @@ function Maker() {
 export function Units() {
   const [o, setO] = useSaved("units", { kind: "Length", n: "1", from: "Metre", to: "Foot" }), list = UNITS[o.kind], n = num(o.n);
   const at = (u) => convert(n, `${o.kind}|${o.from}`, `${o.kind}|${u}`), show = (x) => (x && (Math.abs(x) >= 1e12 || Math.abs(x) < 1e-5) ? x.toExponential(5) : Number(x.toPrecision(10)).toLocaleString(ENGLISH, { maximumFractionDigits: 8 }));
-  return <div className="c pane"><Seg label="What" value={o.kind} onChange={(kind) => setO({ ...o, kind, from: UNITS[kind][0][0], to: UNITS[kind][1][0] })} options={Object.keys(UNITS)} />
-    <div className="cols"><Num label="Amount" value={o.n} onChange={(x) => setO({ ...o, n: x })} /><Pick label="From" value={o.from} onChange={(from) => setO({ ...o, from })} options={list.map((u) => u[0])} /><Pick label="To" value={o.to} onChange={(to) => setO({ ...o, to })} options={list.map((u) => u[0])} /><button type="button" className="b" onClick={() => setO({ ...o, from: o.to, to: o.from })}><RefreshCw size={16} />Swap</button></div>
+  return <Two options={<><Seg label="What" value={o.kind} onChange={(kind) => setO({ ...o, kind, from: UNITS[kind][0][0], to: UNITS[kind][1][0] })} options={Object.keys(UNITS)} />
+    <div className="cols"><Num label="Amount" value={o.n} onChange={(x) => setO({ ...o, n: x })} /><Pick label="From" value={o.from} onChange={(from) => setO({ ...o, from })} options={list.map((u) => u[0])} /><Pick label="To" value={o.to} onChange={(to) => setO({ ...o, to })} options={list.map((u) => u[0])} /><button type="button" className="b" onClick={() => setO({ ...o, from: o.to, to: o.from })}><RefreshCw size={16} />Swap</button></div></>}>
     <div className="figs"><div className="fig lime"><span>{o.n || 0} {o.from.toLowerCase()} is</span><b>{show(at(o.to))}<i>{o.to.toLowerCase()}</i></b></div></div>
-    <div className="figs">{list.filter((u) => u[0] !== o.from && u[0] !== o.to).map((u) => <div className="fig" key={u[0]}><span>{u[0]}</span><b style={{ fontSize: 20 }}>{show(at(u[0]))}</b></div>)}</div>{o.kind === "Land in India" && <p className="hush">Bigha and katha change from district to district. Ask your land record office before you buy, sell or sign.</p>}</div>;
+    <div className="figs">{list.filter((u) => u[0] !== o.from && u[0] !== o.to).map((u) => <div className="fig" key={u[0]}><span>{u[0]}</span><b style={{ fontSize: 20 }}>{show(at(u[0]))}</b></div>)}</div>{o.kind === "Land in India" && <p className="hush">Bigha and katha change from district to district. Ask your land record office before you buy, sell or sign.</p>}</Two>;
 }

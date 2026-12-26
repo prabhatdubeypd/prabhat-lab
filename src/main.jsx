@@ -8,6 +8,7 @@ import "./lab.css";
 import "./desk.css";
 import "./phone.css";
 import "./small.css";
+import "./calm.css";
 import "./tone.js";
 import "./install.js";
 import "./fromext.js";

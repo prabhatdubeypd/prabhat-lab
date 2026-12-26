@@ -47,7 +47,7 @@
 /* pages to start from: three in a row */
 [data-ui="phone"] .of-start { gap: 11px; } [data-ui="phone"] .of-new { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; } [data-ui="phone"] .of-new button { font-size: 11.5px; gap: 5px; } [data-ui="phone"] .of-new button > span:first-child { padding: 7px; font-size: 4.6px; border-radius: 10px; } [data-ui="phone"] .of-new .is-plus svg { width: 22px; height: 22px; } [data-ui="phone"] .of-files .of-kindrow a { font-size: 12px; }
 /* nothing made yet: the options get the room, not an empty stage */
-[data-ui="phone"] .is-app .tool[data-frame]:not([data-pic], [data-small]):has([data-live] > :is(p, .hush):first-child):not(:has([data-live] > :nth-child(3))) { --panel: 66dvh; }
+[data-ui="phone"] .is-app .tool[data-frame]:not([data-pic], [data-small], [style*="--panel:"]):has([data-live] > :is(p, .hush):first-child):not(:has([data-live] > :nth-child(3))) [data-panel] { max-height: 66dvh; }
 /* numbers, cameras and small makers */
 [data-ui="phone"] .ca-screen { padding: 11px 14px; border-radius: 16px; } [data-ui="phone"] .ca-screen input { min-height: 30px; font-size: 18px; } [data-ui="phone"] .ca-screen output { min-height: 36px; font-size: 25px; } [data-ui="phone"] .rq-top :is(select, input) { min-height: 38px; font-size: 13px; border-radius: 11px; } [data-ui="phone"] .rq-top { border-radius: 15px; } [data-ui="phone"] .gr-zoom button { width: 34px; height: 34px; } [data-ui="phone"] .qs-card { padding: 13px; border-radius: 16px; } [data-ui="phone"] .qs-card h3 { font-size: 16px; }
 /* last touches */

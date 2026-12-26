@@ -1,3 +1,4 @@
+import Tabs from "../ToolBar.jsx";
 import "@fontsource/caveat/400.css";
 import "@fontsource/kalam/400.css";
 import "@fontsource-variable/bricolage-grotesque";
@@ -189,7 +190,7 @@ function Editor({ p, close }) {
       {tab === "frame" && <><Seg label="" value={d.frame.kind} onChange={(kind) => change({ frame: { ...d.frame, kind } })} options={[["none", "None"], ["plain", "Border"], ["soft", "Soft"], ["polaroid", "Polaroid"], ["round", "Round"]]} />{d.frame.kind !== "none" && <><Slide label="Size" min={1} max={25} value={d.frame.size} onChange={(v) => change((s) => ({ frame: { ...s.frame, size: v } }), "fsize")} />{d.frame.kind !== "round" && <Dots label="Color" value={d.frame.color} onChange={(color) => change((s) => ({ frame: { ...s.frame, color } }), "fcolor")} />}</>}</>}
       {note && <p role="status" className="ok">{note}</p>}
     </section>
-    <nav className="pe-tabs" aria-label="Editing">{TABS.map(([k, n, Icon]) => <button key={k} type="button" aria-pressed={k === tab} onClick={() => choose(k)}><Icon size={20} /><span>{n}</span></button>)}</nav>
+    <Tabs className="pe-tabs" label="Editing" list={TABS} value={tab} onPick={choose} />
     {saving && <SaveBox p={p} d={d} make={file} close={() => setSaving(false)} onDone={() => setNote("Saved to your downloads.")} />}
     {many && <ManyBox d={d} look={look} close={() => setMany(false)} />}
   </div>;
