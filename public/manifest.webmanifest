@@ -48,6 +48,18 @@
     {
       "name": "All tools",
       "url": "/#/tools"
+    },
+    {
+      "name": "Make a PDF smaller",
+      "url": "/#/t/compress-pdf"
+    },
+    {
+      "name": "Photo to exact size",
+      "url": "/#/t/exact-size"
+    },
+    {
+      "name": "New note",
+      "url": "/#/t/notes"
     }
   ],
   "launch_handler": {
