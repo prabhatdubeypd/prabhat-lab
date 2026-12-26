@@ -7,6 +7,7 @@ import { toolOf } from "./tools/list.js";
 import Ask from "./Ask.jsx";
 import { Everything } from "./About.jsx";
 import Done from "./Done.jsx";
+import Fresh from "./Fresh.jsx";
 import Undo from "./Undo.jsx";
 import { weak } from "./weak.js";
 import { Dock, Me, Saved, Shelf, Start, Up } from "./Phone.jsx";
@@ -66,8 +67,8 @@ export default function App() {
   if (where === "home" && !name && !embed) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Everything /><Ask /></div></Suspense>;
   if (ui) {
     const tab = TABS.includes(page), tool = page === "t", side = tool && ui !== "phone" && wide, on = tab ? page : tool || page === "open" ? "tools" : page === "build" || !["how", "new", "privacy", "offline", "app"].includes(page) ? "" : "me";
-    const body = tool ? <Tool id={id} /> : page === "tools" ? <Shelf /> : page === "saved" ? <Saved /> : page === "me" ? <Me name={name} onName={save} /> : page === "build" ? <><Up title="Build a website" /><Suspense fallback={<BuildSkel />}><Home /></Suspense></> : ["privacy", "offline", "how", "new", "open", "app"].includes(page) ? <><Up /><Suspense fallback={null}>{page === "privacy" ? <Privacy /> : page === "offline" ? <Ready /> : page === "app" ? <AndroidApp /> : page === "how" ? <Guides id={id} /> : page === "new" ? <News /> : <Inbox />}</Suspense></> : <Start name={name} onName={save} />;
-    return <div className="lab is-app" data-page={tool ? "tool" : undefined} data-side={side || undefined}><Dock page={on} name={name} onName={save} hidden={tool && ui === "phone"} />{side && <Shelf at={id} />}{body}<Ask /><Done key={tool ? id : page} id={tool ? id : ""} /><Undo /></div>;
+    const body = tool ? <Tool id={id} /> : page === "tools" ? <Shelf /> : page === "saved" ? <Saved /> : page === "me" ? <Me name={name} onName={save} /> : page === "build" ? <><Up title="Build a website" /><Suspense fallback={<BuildSkel />}><Home /></Suspense></> : ["privacy", "offline", "how", "new", "open", "app"].includes(page) ? <><Up /><Suspense fallback={null}>{page === "privacy" ? <Privacy /> : page === "offline" ? <Ready /> : page === "app" ? <AndroidApp /> : page === "how" ? <Guides id={id} /> : page === "new" ? <News /> : <Inbox />}</Suspense></> : <Start name={name} />;
+    return <div className="lab is-app" data-page={tool ? "tool" : undefined} data-side={side || undefined}><Dock page={on} name={name} onName={save} hidden={tool && ui === "phone"} tool={tool ? id : ""} />{side && <Shelf at={id} />}{body}<Ask /><Done key={tool ? id : page} id={tool ? id : ""} /><Undo /><Fresh busy={tool} /></div>;
   }
   return <div className="lab" data-page={page === "t" ? "tool" : undefined}><a className="by-pip" href={`${location.origin}/${location.hash}`} target="_blank" rel="noopener noreferrer">Pip Lab</a>{page === "t" ? <Tool id={id} /> : <Shelf />}<Done key={id} id={page === "t" ? id : ""} /><Undo /></div>;
 }

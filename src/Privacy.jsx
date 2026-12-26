@@ -12,10 +12,12 @@ const NET = [
   "If you say yes to counting visits, Google Analytics and our own database are told which pages and tools you open.",
   "The site itself comes from GitHub Pages. Like any web host, it sees that your device asked for a page.",
   "The background remover, the face finder, the handwriting reader and the automatic subtitles download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
+  "Pip’s AI is one download from Hugging Face, and only if you turn it on. It then runs on your device, so what you ask and what it writes are not sent. If your browser has an AI of its own, Pip uses that one, on your device too.",
   "The API tester sends your request straight from your browser to the address you typed. Tokens and passwords are not saved.",
   "If you connect a phone as the teleprompter’s remote, the button presses go between your two devices through our own small server at Supabase. The script, the sound and the video do not.",
   "Citations sends only the ISBN or DOI you typed to Open Library or Crossref, when you press Find.",
-  "If you press the microphone to speak instead of typing, your browser does the listening. In Chrome that means Google hears it. We do not.",
+  "If you press the microphone to speak instead of typing, your browser does the listening. In Chrome that means Google hears it. We do not. The same is true when you talk with Pip. Its answers use a voice on your device. If your device has none for your language, the browser may use its own online voice.",
+  "While a page is open, it now and then asks this site for the name of the newest version, so it can offer the update. Nothing about you goes with it.",
   "The website editor loads the code libraries, fonts and pictures that your own project asks for, from the sites that host them.",
   "If you publish a website, open a GitHub project, share a link or write to us, that part goes where you send it. Only when you choose to.",
 ];

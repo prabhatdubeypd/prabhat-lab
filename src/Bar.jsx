@@ -3,8 +3,8 @@ import { Search, X } from "lucide-react";
 import { backup, restore, wipe, dayOf } from "./tools/data.js";
 import { useRecent } from "./tools/recent.js";
 import { download, say } from "./tools/use.js";
-import { findTools, TOOLS, toolOf } from "./tools/list.js";
-import { answer } from "./tools/ask.js";
+import { findTools, TOOLS } from "./tools/list.js";
+import { askPip } from "./pipai/open.js";
 import { Sure, Tick } from "./tools/kit.jsx";
 import { lang, LANGS, speak } from "./lang.js";
 import { useDark } from "./dark.js";
@@ -27,18 +27,17 @@ export function Sheet({ label, close, children, className = "" }) {
 }
 
 /** ask: the same field also answers sums, dates and "remind me", on Enter or with its own row. */
-export function Finder({ close, ask, onName }) {
-  const [said, setSaid] = useState(null);
+export function Finder({ close, ask }) {
   const box = useRef(null), [q, setQ] = useState(""), [at, setAt] = useState(0);
   useEffect(() => { box.current.showModal(); }, []);
   const list = (q.trim() ? findTools(q) : TOOLS).slice(0, 40);
   const go = (t) => { close(); if (t) location.hash = `#/t/${t.id}`; };
-  const reply = () => { const a = answer(q); if (!a) return; if (a.name) onName?.(a.name.slice(0, 40)); setSaid(a); };
+  const reply = () => { close(); setTimeout(() => askPip(q.trim())); };
   return <dialog ref={box} className="pop finder" aria-label="Find a tool" onClose={close} onClick={(e) => e.target === box.current && close()}>
-    <div className="find"><Search size={18} aria-hidden="true" /><input autoFocus aria-label="Find a tool" placeholder="What do you need to do?" value={q} spellCheck="false" enterKeyHint="search" onChange={(e) => { setQ(e.target.value); setAt(0); setSaid(null); }} onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + list.length) % Math.max(1, list.length)); } if (e.key === "Enter") { e.preventDefault(); if (ask && q.trim() && (!list.length || /^(add|remind|todo|note)\b|\d/i.test(q.trim()))) reply(); else go(list[at]); } }} /><button type="button" className="ib" aria-label="Close" onClick={close}><X size={18} /></button></div>
-    {ask && q.trim() && (said ? <p className="said" role="status">{said.say} {toolOf(said.go) && <a href={`/t/${said.go}/`} onClick={close}>Open {toolOf(said.go).name}</a>}</p> : <button type="button" className="askp" onClick={reply}><i aria-hidden="true" /><span>Ask Pip: <b>{q.trim()}</b></span></button>)}
+    <div className="find"><Search size={18} aria-hidden="true" /><input autoFocus aria-label="Find a tool" placeholder="What do you need to do?" value={q} spellCheck="false" enterKeyHint="search" onChange={(e) => { setQ(e.target.value); setAt(0); }} onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + list.length) % Math.max(1, list.length)); } if (e.key === "Enter") { e.preventDefault(); if (ask && q.trim() && (!list.length || /^(add|remind|todo|note)\b|\d/i.test(q.trim()))) reply(); else go(list[at]); } }} /><button type="button" className="ib" aria-label="Close" onClick={close}><X size={18} /></button></div>
+    {ask && q.trim() && <button type="button" className="askp" onClick={reply}><i aria-hidden="true" /><span>Ask Pip: <b>{q.trim()}</b></span></button>}
     <ul>{list.map((t, i) => <li key={t.id}><a href={`/t/${t.id}/`} aria-current={i === at || undefined} ref={(n) => { if (i === at) n?.scrollIntoView({ block: "nearest" }); }} onClick={close} onPointerEnter={() => t.load().catch(() => {})}><t.Icon size={18} /><b>{t.name}</b><span>{t.what}</span></a></li>)}</ul>
-    {!list.length && !said && <p className="hush pad">No tool does that yet. Try one word, like “pdf” or “photo”.</p>}
+    {!list.length && <p className="hush pad">No tool does that yet. Try one word, like “pdf” or “photo”.</p>}
   </dialog>;
 }
 

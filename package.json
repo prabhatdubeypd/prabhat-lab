@@ -23,6 +23,7 @@
     "@fontsource/cousine": "^5.3.1",
     "@fontsource/kalam": "^5.3.1",
     "@fontsource/tinos": "^5.3.1",
+    "@huggingface/tokenizers": "^0.2.0",
     "@mediabunny/mp3-encoder": "^1.66.8",
     "@neslinesli93/qpdf-wasm": "^0.3.1",
     "@tesseract.js-data/eng": "^1.0.0",

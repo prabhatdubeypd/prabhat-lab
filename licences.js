@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 // Parts that do not come from npm. [name, licence, by, where]
 const OTHERS = [
+  ["Qwen3 0.6B (Pip's AI)", "Apache-2.0", "Copyright 2025 Alibaba Cloud, ONNX version by onnx-community", "https://huggingface.co/Qwen/Qwen3-0.6B"],
   ["TrOCR small handwritten (handwriting reader)", "MIT", "Copyright (c) Microsoft Corporation", "https://huggingface.co/microsoft/trocr-small-handwritten"],
   ["PP-OCRv5 mobile detection (finds lines of writing)", "Apache-2.0", "Copyright (c) PaddlePaddle Authors", "https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx"],
   ["BiRefNet lite and its ONNX version (background remover)", "MIT", "Copyright (c) 2024 ZhengPeng", "https://huggingface.co/ZhengPeng7/BiRefNet_lite"],

@@ -7,6 +7,7 @@ import "@fontsource-variable/fraunces/full.css";
 import "./lab.css";
 import "./desk.css";
 import "./phone.css";
+import "./small.css";
 import "./install.js";
 import "./fromext.js";
 import { installed } from "./install.js";

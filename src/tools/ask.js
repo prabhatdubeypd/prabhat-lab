@@ -52,8 +52,8 @@ const real = (y, m, d) => { const x = new Date(y, m - 1, d); return x.getMonth()
 const next = (m, d, today) => { const y = Number(today.slice(0, 4)), a = real(y, m, d); return a && a >= today ? a : real(y + 1, m, d); };
 const many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-/** → { say, go?: tool id, name?: new name } */
-export function answer(q) {
+/** → { say, go?: tool id, name?: new name }. sure: only what is certain, or null */
+export function answer(q, sure) {
   const t = q.trim().toLowerCase().replace(/[?!.]+$/, ""), now = new Date(), today = dayOf();
   if (!t) return null;
   const go = (id, words) => ({ say: words, go: id });
@@ -62,7 +62,7 @@ export function answer(q) {
   if (/^(hi+|hey+|hello|namaste|hlo|yo)\b/.test(t) && t.length < 20) return { say: "Hello. Ask me a sum, a date, a unit, the time somewhere, or what is on your list." };
   if (/^(thanks|thank you|thx|shukriya|dhanyavaad)/.test(t)) return { say: "Any time." };
   if (/\b(report|support|contact|complain|complaint|bug|feedback|not working|broken)\b/.test(t) && t.length < 60 && !/^(add|remind|todo)/.test(t)) return { say: `Write to ${MAIL}. Report a problem on the Me page starts the email for you.` };
-  if (/(what can you do|help|who are you|how do you work)/.test(t) && t.length < 40) return { say: "I know the clock, sums, units, dates and your own lists, and I can find any tool. I am not an AI, and nothing you type leaves this device. Try “18% of 4500”, “5 feet in cm” or “add task call Ravi tomorrow”." };
+  if (/^(what can you do|help( me)?$|who are you|how do you work)/.test(t) && t.length < 40) return { say: "I know the clock, sums, units, dates and your own lists, and I can find any tool. I am not an AI, and nothing you type leaves this device. Try “18% of 4500”, “5 feet in cm” or “add task call Ravi tomorrow”." };
   if ((m = q.trim().match(/^(?:add (?:a )?(?:task|todo|to-do)|remind me to|todo:?)\s+(.+)$/i))) {
     const w = when(m[1], today), day = w.day || dateIn(m[1]) || today; const text = w.day || w.time || w.again ? w.text : m[1].replace(/\s*\b(?:on\s+)?(today|tomorrow|day after tomorrow|(?:sun|mon|tues|wednes|thurs|fri|satur)day|in \d+ (?:day|week)s?|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+\d{4})?)\s*$/i, "").trim() || m[1];
     put("todo", [...get("todo", []), { id: uid(), text: text.slice(0, 200), day, done: "", ...(w.time && { time: w.time }), ...(w.again && { again: w.again }) }]); return go("todo", `Added “${text.slice(0, 80)}” for ${day === today ? "today" : nice(day, { weekday: "long", day: "numeric", month: "short" })}${w.time ? ` at ${w.time}` : ""}.`);
@@ -94,6 +94,7 @@ export function answer(q) {
   if (/\d/.test(maths) && /^[\d\s.,+\-*/x×÷^%()√]+$/i.test(maths) && /[+\-*/x×÷^%√]/i.test(maths)) { const v = sum(maths); if (v !== null) return { say: `That is ${show(v)}.` }; }
   if (/weather|rain|temperature (today|outside|in )|news|score|cricket|price of|stock/.test(t)) return { say: "That needs the internet and a live service. I only know what is on this device." };
   if (/\bjoke\b/.test(t)) return { say: ["Why did the PDF go to therapy? Too many attachments.", "I told my computer I needed a break. It said: no problem, I will go to sleep.", "There are 10 kinds of people: those who read binary and those who do not."][now.getSeconds() % 3] };
+  if (sure) return null;
   const words = t.replace(/\b(how (do|can|to)|i|want|need|to|a|an|the|my|me|please|can|you|open|show|make|start|find|tool|for|with|of|some|is|there|do|mujhe|chahiye|karna|hai)\b/g, " ").trim(), found = words && findTools(words);
   if (found?.length) return go(found[0].id, found.length === 1 ? `${found[0].name} does that.` : `Try ${found.slice(0, 3).map((x) => x.name).join(", ")}.`);
   return { say: "I do not know that one. I can do sums, units, dates, times and your lists, or find a tool for you." };

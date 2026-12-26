@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpenCheck, Camera, Check, ChevronRight, ClipboardPaste, Coffee, CloudOff, Database, FileText, FolderHeart, Globe, House, Image, Languages, LayoutGrid, LifeBuoy, ListPlus, Mail, Moon, NotebookPen, Pencil, Plus, Search, ShieldCheck, Smartphone, Smile, Sparkle, Star, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenCheck, Camera, Check, ChevronRight, ClipboardPaste, Coffee, CloudOff, Database, FileText, FolderHeart, Globe, House, Image, Languages, LayoutGrid, LifeBuoy, ListPlus, Mail, Mic, Moon, NotebookPen, Pencil, Plus, Search, ShieldCheck, Smartphone, Smile, Sparkle, Star, UserRound, X } from "lucide-react";
 import { Finder, Sheet, Tongue, YourData } from "./Bar.jsx";
 import { Active, Focus, Week } from "./Desk.jsx";
 import Install from "./Install.jsx";
+import { askPip } from "./pipai/open.js";
 import { apple } from "./install.js";
 import { Cup } from "./Chai.jsx";
 import { Pal } from "./Eyes.jsx";
@@ -12,7 +13,7 @@ import { mail, problem } from "./help.js";
 import { LANGS, lang } from "./lang.js";
 import { SETS } from "./sets.js";
 import { ago } from "./core/ago.js";
-import { answer, greeting, today } from "./tools/ask.js";
+import { greeting, today } from "./tools/ask.js";
 import { dayOf, uid, useSaved, useTrouble } from "./tools/data.js";
 import { hand, receive } from "./tools/inbox.js";
 import { GROUPS, findTools, TOOLS, toolOf } from "./tools/list.js";
@@ -23,6 +24,7 @@ import { back, handText, preview, sheet, useUi } from "./ui.js";
 
 /* Pip Lab as an app: one menu at the thumb (or at the side of a tablet) and four short pages. A computer keeps its own page. */
 const NONE = {}, EMPTY = [];
+const Chat = lazy(() => import("./pipai/Chat.jsx"));
 const PipFigure = lazy(() => import("./Pip.jsx").then((m) => ({ default: m.PipFigure })));
 const FIRST = ["scanner", "compress-pdf", "edit-photo", "sign-pdf", "background", "images-to-pdf", "pdf-to-word"];
 const warm = (t) => () => t.load().catch(() => {});
@@ -38,7 +40,7 @@ function Item({ Icon: I, name, note, href, onClick, side, out }) {
 
 /* ---------- the menu, and the panels it opens ---------- */
 const TABS = [["", "Home", House], ["tools", "Tools", LayoutGrid], null, ["saved", "Saved", FolderHeart], ["me", "Me", UserRound]];
-export function Dock({ page, name, onName, hidden }) {
+export function Dock({ page, name, onName, hidden, tool }) {
   const [open, setOpen] = useState(""), trouble = useTrouble(), close = () => setOpen("");
   useEffect(() => {
     const on = (e) => setOpen(e.detail), k = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen("find"); } };
@@ -49,7 +51,7 @@ export function Dock({ page, name, onName, hidden }) {
   }, []);
   return <>{!hidden && <nav className="dock" aria-label="Main"><a className="dock-pip" href="#/" aria-label="Pip Lab, home" tabIndex={-1}><Pal /></a>{TABS.map((x) => { if (!x) return <button type="button" key="+" className="dock-plus" aria-label="Start something" onClick={() => setOpen("plus")}><Plus size={24} /></button>; const [id, n, I] = x; return <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined} onClick={() => { if (page === id) scrollTo({ top: 0, behavior: "smooth" }); }}><I size={21} strokeWidth={page === id ? 2.4 : 1.9} /><span>{n}</span></a>; })}</nav>}
     {trouble && <p role="alert" className="oops wide">{trouble}</p>}
-    {open === "find" && <Finder close={close} onName={onName} ask />}{open === "tongue" && <Tongue close={close} />}{open === "data" && <YourData close={close} name={name} onName={onName} />}{open === "cup" && <Cup close={close} />}{open === "pip" && <PipEdit close={close} name={name} onName={onName} />}{open === "plus" && <Begin close={close} />}</>;
+    {open === "find" && <Finder close={close} ask />}{open === "tongue" && <Tongue close={close} />}{open === "data" && <YourData close={close} name={name} onName={onName} />}{open === "cup" && <Cup close={close} />}{open === "pip" && <PipEdit close={close} name={name} onName={onName} />}{open === "plus" && <Begin close={close} />}{open === "ask" && <Suspense fallback={null}><Chat close={close} id={tool} onName={onName} /></Suspense>}</>;
 }
 
 const TEXTS = ["caption", "handwriting", "qr", "quote", "text-video", "teleprompter", "json", "compare"];
@@ -85,22 +87,21 @@ function Today({ day }) {
     {list.length > 0 && <ul className="things">{list.slice(0, 4).map((x) => <li key={x.id} data-done={!!x.done}><button type="button" className="dot" aria-label={x.done ? `Mark ${x.text} as not done` : `Mark ${x.text} as done`} onClick={() => setTodo((l) => l.map((y) => (y.id === x.id ? { ...y, done: y.done ? "" : day } : y)))}>{x.done && <Check size={13} />}</button><span>{x.text}</span>{x.day < day && !x.done && <em>Late</em>}</li>)}</ul>}
     <form className="quick" onSubmit={add}><input aria-label="Add something for today" placeholder="Add something for today" value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" /><button aria-label="Add"><Plus size={18} /></button></form></section>;
 }
-const TRY = ["18% of 4500", "Time in Dubai", "5 feet in cm", "What is due today?"];
-/** Pip answers sums, times, units, dates and the visitor's own lists, on the device. */
-function AskPip({ onName }) {
-  const [q, setQ] = useState(""), [said, setSaid] = useState(null), tool = said?.go && toolOf(said.go);
-  const reply = (text) => { const a = answer(text); if (!a) return; if (a.name) onName?.(a.name.slice(0, 40)); setSaid({ ...a, q: text.trim() }); setQ(""); };
-  return <section className="c askc" aria-label="Ask Pip"><Suspense fallback={<Pal className="pip" />}><PipFigure /></Suspense><button type="button" className="ib pf-open" aria-label="Edit Pip" title="Edit Pip" onClick={() => sheet("pip")}><Pencil size={16} /></button><div><h2>Ask Pip</h2><div role="status">{said && <p key={said.q}><em>{said.q}</em>{said.say} {tool && <a href={`/t/${tool.id}/`}>Open {tool.name}</a>}</p>}</div></div>
-    <form className="quick" onSubmit={(e) => { e.preventDefault(); reply(q); }}><input aria-label="Ask Pip" placeholder="A sum, a time, a date…" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} enterKeyHint="send" /><button aria-label="Ask"><ArrowRight size={18} /></button></form>
-    {!said && <div className="chips" role="group" aria-label="Examples">{TRY.map((t) => <button type="button" key={t} onClick={() => reply(t)}>{t}</button>)}</div>}</section>;
+const TRY = ["Make a PDF smaller", "18% of 4500", "Time in New York", "What is due today?"];
+/** Pip answers at once about every tool, sums, times and lists. The talk itself opens in its own panel, by typing or by voice. */
+function AskPip() {
+  const [q, setQ] = useState("");
+  return <section className="c askc" aria-label="Ask Pip"><Suspense fallback={<Pal className="pip" />}><PipFigure /></Suspense><button type="button" className="ib pf-open" aria-label="Edit Pip" title="Edit Pip" onClick={() => sheet("pip")}><Pencil size={16} /></button><div><h2>Ask Pip</h2><p>Type it or say it. Pip finds the tool, does sums and writes for you.</p></div>
+    <form className="quick" onSubmit={(e) => { e.preventDefault(); askPip(q.trim()); setQ(""); }}><input aria-label="Ask Pip" placeholder="Ask me anything…" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} enterKeyHint="send" />{q.trim() ? <button aria-label="Ask"><ArrowRight size={18} /></button> : <button type="button" aria-label="Talk with Pip" title="Talk with Pip" onClick={() => askPip("", true)}><Mic size={18} /></button>}</form>
+    <div className="chips" role="group" aria-label="Examples">{TRY.map((t) => <button type="button" key={t} onClick={() => askPip(t)}>{t}</button>)}</div></section>;
 }
-export function Start({ name, onName }) {
+export function Start({ name }) {
   const ui = useUi(), ms = useNow(60000), now = new Date(ms), day = dayOf(now), [uses] = useSaved("uses", NONE), [, setGroup] = useSaved("group", ""), [, , old] = useRecent(), sites = useProjects();
   useEffect(() => { document.title = "Pip Lab"; }, []);
   const mine = useMemo(() => { const n = {}; for (const d of Object.values(uses)) for (const [id, k] of Object.entries(d || {})) n[id] = (n[id] || 0) + k; return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), ...FIRST])].map(toolOf).filter(Boolean).slice(0, 7); }, [uses]);
   const goOn = [...old.slice(0, 3).map((x) => ({ at: x.at, name: x.name, note: `${size(x.size)}, ${ago(x.at)}`, Icon: /pdf/.test(x.type) ? FileText : Image, go: () => { receive([again(x)]); location.hash = "#/open"; } })), ...sites.slice(0, 2).map((p) => ({ at: p.changed, name: p.name, note: `Changed ${ago(p.changed)}`, Icon: Globe, href: `#/edit/${p.id}` }))].sort((a, b) => b.at - a.at).slice(0, 3);
   return <main className="ap ap-home"><header className="hey"><div><h1>{greeting(now, name)}</h1><p>{today(now)}</p></div><a className="me-dot" href="#/me" aria-label="Me"><Pal /></a></header>
-    <AskPip onName={onName} />
+    <AskPip />
     <button type="button" className="find-b" onClick={() => sheet("find")}><Search size={18} aria-hidden="true" /><span>What do you need to do?</span></button>
     <section className="c quickc"><div className="tls">{mine.map((t) => <Tile key={t.id} t={t} />)}<a className="tl" href="/tools/" onClick={() => setGroup("")}><span className="gi is-all"><LayoutGrid size={21} strokeWidth={1.9} /></span><b>All tools</b></a></div></section>
     {goOn.length > 0 && <section className="c goon"><header><h2>Continue</h2></header><ul className="its">{goOn.map((x) => <Item key={x.name + x.at} Icon={x.Icon} name={x.name} note={x.note} href={x.href} onClick={x.go} />)}</ul></section>}

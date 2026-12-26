@@ -8,6 +8,7 @@ import { createReadStream, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { GUIDES } from "./src/guides.js";
+import { NEWS } from "./src/news.js";
 import { parse } from "./src/about/parse.js";
 import { licences } from "./licences.js";
 
@@ -42,6 +43,8 @@ const offline = {
     // everything the pages can reach, except through the code editor
     const seen = new Set(), later = [], walk = (n) => { const f = bundle[n]; if (!f || seen.has(n) || /\/(Code|WordEdit|ExcelEdit|SlideEdit|xlsx)-/.test(n)) return; seen.add(n); if (f.type === "chunk") { later.push(n, ...(f.viteMetadata?.importedCss || [])); [...f.imports, ...f.dynamicImports].forEach(walk); } }; walk(entry.fileName);
     later.push(...files.map((f) => f.fileName).filter((n) => /(pdf|cut)\.worker|\/(jetbrains-mono|fraunces|kalam|caveat)-(latin|devanagari)-(?!ext).*\.woff2$/.test(n)));
+    // read by src/fresh.js: which build is the newest, and one line about it
+    this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ build: entry.fileName.split("/").pop(), what: NEWS[0][1][0][0] }) });
     const code = readFileSync("src/sw.js", "utf8").replace(/^\/\* global.*\r?\n/, ""), sum = (l) => createHash("sha256").update(l.join()).digest("hex").slice(0, 10);
     // the parts a person can keep on the device, with the size they have on the way (src/ready.js)
     const names = files.map((f) => f.fileName), body = (n) => bundle[n]?.code ?? bundle[n]?.source ?? "", way = (l) => [...new Set(l)].filter((n) => bundle[n]).map((n) => [n, /\.(js|mjs|css|json|txt)$/.test(n) ? gzipSync(body(n), { level: 6 }).length : Buffer.byteLength(body(n))]);

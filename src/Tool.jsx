@@ -10,6 +10,9 @@ import { problem } from "./help.js";
 import { ToolSkel } from "./Skel.jsx";
 import After, { ShareTool } from "./After.jsx";
 import About from "./About.jsx";
+import { Pal } from "./Eyes.jsx";
+import { askPip } from "./pipai/open.js";
+import "./pipai/chat.css";
 
 const EMPTY = [];
 const PARTS = Object.fromEntries(TOOLS.map((t) => [t.id, lazy(() => t.load().then((m) => ({ default: m[t.C] })))]));
@@ -47,6 +50,9 @@ function Grab() {
   return <button type="button" className="grab" aria-label="Make the options bigger or smaller" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onClick={tap}><i aria-hidden="true" /></button>;
 }
 
+/** The button in the top corner of a phone has little room, so there it has a short name. */
+const short = (html, ui) => (ui === "phone" ? html.replace("Save as PDF or print", "Save PDF").replace("Download PNG", "Save").replace(/>Download (?:the |my )?(\w)/, (_, a) => `>Save ${a.toLowerCase()}`) : html);
+
 export default function Tool({ id }) {
   const ui = useUi(), box = useRef(null), { more, go, tabs, tab, setTab, on: framed } = useFrame(box, id, ui), [menu, setMenu] = useState(false);
   const t = toolOf(id), [stars, setStars] = useSaved("stars", EMPTY), [share, setShare] = useState(false), [stands, setStands] = useState(""), [turn, setTurn] = useState(0);
@@ -57,7 +63,7 @@ export default function Tool({ id }) {
   if (!t) return <main className="tool"><div className="c pane"><h1>There is no tool here</h1><p>The link may be old.</p><div className="row"><a className="b deep" href="/tools/">See all tools</a></div></div></main>;
   const on = stars.includes(t.id);
   return <main className="tool" ref={box}><header>{ui ? <button type="button" className="ib round" aria-label="Back" onClick={() => back()}><ArrowLeft size={18} /></button> : <a className="ib round" href="/tools/" aria-label="All tools"><ArrowLeft size={18} /></a>}<span className="ic"><t.Icon size={24} /></span><div><h1>{t.name}</h1><p>{t.what}</p></div>
-    <span className="grow" /><span className="safe"><ShieldCheck size={15} />Stays on your device</span><button type="button" className="star is-share" aria-label="Share this tool" onClick={() => setShare(true)}><Share2 size={18} /></button><button type="button" className="star" aria-pressed={on} aria-label={on ? "Remove from favourites" : "Add to favourites"} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={18} /></button>{ui && <button type="button" className="star" aria-label="More" onClick={() => setMenu(true)}><Ellipsis size={19} /></button>}{ui && go && (framed || ui === "desk") && <button type="button" className="b lime st-go" disabled={go.off} dangerouslySetInnerHTML={{ __html: go.text }} onClick={() => go.b.click()} />}</header>
+    <span className="grow" /><span className="safe"><ShieldCheck size={15} />Stays on your device</span>{ui && <button type="button" className="pip-in" aria-label="Ask Pip" title="Ask Pip" onClick={() => askPip()}><Pal /><span>Ask Pip</span></button>}<button type="button" className="star is-share" aria-label="Share this tool" onClick={() => setShare(true)}><Share2 size={18} /></button><button type="button" className="star" aria-pressed={on} aria-label={on ? "Remove from favourites" : "Add to favourites"} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={18} /></button>{ui && <button type="button" className="star" aria-label="More" onClick={() => setMenu(true)}><Ellipsis size={19} /></button>}{ui && go && (framed || ui === "desk") && <button type="button" className="b lime st-go" disabled={go.off} dangerouslySetInnerHTML={{ __html: short(go.text, ui) }} onClick={() => go.b.click()} />}</header>
     <Net key={`${t.id}${turn}`} name={t.name}><Suspense fallback={<Slow />}><Open t={t} onUp={setStands} /></Suspense></Net>
     {framed && tabs.length > 0 && <nav className="st-tabs st-auto" aria-label="Options">{tabs.map((n) => { const I = iconOf(n); return <button key={n} type="button" aria-pressed={n === tab} onClick={() => setTab(n)}><I size={20} /><span>{n}</span></button>; })}</nav>}
     {framed && <Grab key={`${t.id}-grab`} />}{!framed && ui && ui !== "desk" && <><div className="act-bar" data-on={!!(more || go)} aria-hidden={!(more || go)}>{more && <button type="button" className="b down" aria-label="More options" onClick={() => box.current.scrollBy({ top: innerHeight * 0.45, behavior: "smooth" })}><ArrowDown size={18} />{!go && "More options"}</button>}{go && <button type="button" className="b lime" dangerouslySetInnerHTML={{ __html: go.text }} onClick={() => go.b.click()} />}</div></>}
