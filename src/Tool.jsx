@@ -56,7 +56,7 @@ function Grab() {
 }
 
 /** The button in the top corner of a phone has little room, so there it has a short name. */
-const short = (html, ui) => (ui === "phone" ? html.replace("Save as PDF or print", "Save PDF").replace("Download PNG", "Save").replace(/>Download (?:the |my )?(\w)/, (_, a) => `>Save ${a.toLowerCase()}`) : html);
+const short = (html, ui) => (ui === "phone" ? html.replace("Save as PDF or print", "Save PDF").replace("Download PNG", "Save").replace(/>Download (?:the |my )?(\w(?![A-Z]))/, (_, a) => `>Save ${a.toLowerCase()}`) : html);
 
 /** half: which side of the screen it has when two tools stand side by side. */
 export default function Tool({ id, half = "" }) {

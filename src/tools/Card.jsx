@@ -1,0 +1,25 @@
+// A business card with a code that saves the contact, and a page of ten to print and cut.
+import { useState } from "react";
+import { FileText } from "lucide-react";
+import { Board, Busy, Drop, Seg, Tick, Tint } from "./kit.jsx";
+import { UseBrand } from "./brand.jsx";
+import { drawLogo, useLogo } from "./logo.js";
+import { useSaved } from "./data.js";
+import { american } from "../region.js";
+import { inkOn } from "./color.js";
+import { qrPath } from "./pay.js";
+import { canvas, download, fit, picture, toBlob, useFonts, useTask } from "./use.js";
+
+const SIZE = american ? [1050, 600, 252, 144] : [1004, 650, 241, 156];
+export default function Card({ v, text }) {
+  const [saved, setO] = useSaved("bizcard", {}), o = { look: "split", color: "#1f4d35", paper: "#ffffff", ink: "#171b12", logo: true, ...saved }, set = (k) => (x) => setO({ ...o, [k]: x }), [own, setOwn] = useState(null), task = useTask(), mine = useLogo(o.logo), logo = own?.img || mine, fonts = useFonts('700 40px "Inter Tight Variable"', '500 40px "Inter Variable"'), [W, H, pw, ph] = SIZE;
+  const code = (g, x, y, s, dark) => { const [d, n] = qrPath(text), k = s / n; g.save(); g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(x - s * 0.07, y - s * 0.07, s * 1.14, s * 1.14, s * 0.07); g.fill(); g.translate(x, y); g.scale(k, k); g.fillStyle = dark; g.fill(new Path2D(d)); g.restore(); };
+  const front = (g) => {
+    void fonts; const split = o.look === "split", full = o.look === "full", ink = full ? inkOn(o.color) : o.ink, m = 62, q = split ? 236 : 210, B = (s, w = 500) => `${w} ${s}px "Inter Variable", "Kalam", sans-serif`, N = (s) => `700 ${s}px "Inter Tight Variable", "Kalam", sans-serif`; g.fillStyle = full ? o.color : o.paper; g.fillRect(0, 0, W, H); if (split) { g.fillStyle = o.color; g.fillRect(W - 360, 0, 360, H); } else if (!full) { g.fillStyle = o.color; g.fillRect(0, H - 18, W, 18); }
+    const qx = split ? W - 180 - q / 2 : W - m - q, qy = split ? (H - q) / 2 - 14 : H - m - q, room = split ? W - 360 - m * 1.6 : W - m * 2; code(g, qx, qy, q, "#111111"); g.textBaseline = "alphabetic"; g.textAlign = "center"; g.fillStyle = split ? inkOn(o.color) : ink; g.font = B(21); if (split) g.fillText("Scan to save me", qx + q / 2, qy + q + 62);
+    g.textAlign = "left"; g.fillStyle = ink; if (logo) drawLogo(g, logo, m, m, 210, 104); const t = fit(g, v.cname, N, split ? room : room - (logo ? 250 : 0), 70, 66, 24), top = logo ? (split ? 262 : 262) : 128; g.font = N(t.size); g.fillText(t.rows.join(" "), m, top, room); g.font = B(27); g.globalAlpha = 0.78; g.fillText([v.role, v.org].filter(Boolean).join(", "), m, top + 44, split ? room : W - m * 2); g.globalAlpha = 1;
+    const l = [v.phone, v.mail, v.web?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")].filter(Boolean), y = H - m - (l.length - 1) * 42 - (split || full ? 0 : 12); g.font = B(26); l.forEach((s, i) => g.fillText(s, m, y + i * 42, (split ? room : W - m * 2 - q - 40)));
+  };
+  const pdf = () => task.run(async () => { const { PDFDocument, rgb } = await import("pdf-lib"), d = await PDFDocument.create(), [PW, PH] = american ? [612, 792] : [595.28, 841.89], p = d.addPage([PW, PH]), c = canvas(W * 1.5, H * 1.5), g = c.getContext("2d"); g.scale(1.5, 1.5); front(g); const pic = await d.embedPng(await (await toBlob(c)).arrayBuffer()), x0 = (PW - pw * 2) / 2, y0 = (PH - ph * 5) / 2, line = (a, b, x, y) => p.drawLine({ start: { x: a, y: b }, end: { x, y }, thickness: 0.4, color: rgb(0.45, 0.45, 0.45) }); for (let i = 0; i < 10; i++) p.drawImage(pic, { x: x0 + (i % 2) * pw, y: y0 + Math.floor(i / 2) * ph, width: pw, height: ph }); for (let i = 0; i < 3; i++) { const x = x0 + i * pw; line(x, y0 - 4, x, y0 - 16); line(x, y0 + ph * 5 + 4, x, y0 + ph * 5 + 16); } for (let i = 0; i < 6; i++) { const y = y0 + i * ph; line(x0 - 4, y, x0 - 16, y); line(x0 + pw * 2 + 4, y, x0 + pw * 2 + 16, y); } download(new Blob([await d.save()], { type: "application/pdf" }), "business-cards.pdf"); });
+  return <div className="stack"><h3>As a business card</h3><Seg label="Look" value={o.look} onChange={set("look")} options={[["split", "Half color"], ["plain", "Plain"], ["full", "All color"]]} /><div className="cols"><Tint label="Color" value={o.color} onChange={set("color")} />{o.look !== "full" && <><Tint label="Paper" value={o.paper} onChange={set("paper")} /><Tint label="Words" value={o.ink} onChange={set("ink")} /></>}</div><UseBrand onUse={(b) => setO({ ...o, color: b.color, logo: true })} /><div className="row"><Drop small aside title={own ? "Change logo" : "Another logo"} onFiles={([f]) => task.run(async () => setOwn(await picture(f)))} />{mine || o.logo ? <Tick label="Show the logo" value={o.logo} onChange={(x) => { set("logo")(x); if (!x) setOwn(null); }} /> : null}</div><Board w={W} h={H} draw={front} name="business-card"><button type="button" className="b deep" disabled={task.busy} onClick={pdf}><FileText size={16} />10 on a page to print</button></Board><Busy task={task} /><p className="hush">{american ? "3.5 × 2 inches" : "85 × 55 mm"}, with cut marks. Print it at 100% on thick paper.</p></div>;
+}

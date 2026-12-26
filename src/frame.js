@@ -11,6 +11,7 @@ const pictured = (live) => [...live.querySelectorAll("canvas, img, video")].some
 function kindOf(el) {
   if (el.dataset.tab) return el.dataset.tab;
   if (el.querySelector("input[type=file]")) return "Files";
+  if (el.querySelector(".tiles, .signs, .pe-looks")) return "Style";
   const f = el.matches(FIELDS) ? el : el.querySelector(FIELDS); if (!f) return "";
   if (el.querySelector("input[type=color], .pe-dots")) return "Colors";
   if (f.type === "range") return "Adjust";

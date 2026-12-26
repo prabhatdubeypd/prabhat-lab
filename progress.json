@@ -27,5 +27,7 @@
   ["Editor design in every tool", "done", "Same frame as the photo editor on all three sizes"],
   ["All iLovePDF tools, with OCR", "done", "Not made: AI summary and translate PDF, they need paid AI. A web address cannot be opened by HTML to PDF, only a saved page"],
   ["New study, everyday and developer tools", "done", "Calculator, graphs, mind map, habits, birthdays, age, API tester, SQL"],
-  ["Chrome extension", "part", "Built and working on your own Chrome. Not in the Chrome Web Store yet"]
+  ["Chrome extension", "part", "Built and working on your own Chrome. Not in the Chrome Web Store yet"],
+  ["Sound studio, song splitting, beat maker, interviews and scripts for two", "done", "Clap restart was tested with a recorded clap, not a real room"],
+  ["Logo maker, icon sets, brand sheet, business cards, art QR codes, patterns, banners, 3D phone, moving quotes, thumbnail test", "done", "Colors from a website link work only on sites that allow it; a screenshot always works"]
 ]
