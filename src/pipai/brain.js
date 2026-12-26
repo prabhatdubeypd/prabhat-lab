@@ -19,8 +19,8 @@ export const look = () => (asking ??= (async () => {
 })());
 
 async function fetchAll(signal) {
-  const s = await room(); if (!s) throw new Error("This browser keeps nothing on the device, so the AI would be downloaded again each time. Try a normal window.");
-  const left = await navigator.storage?.estimate?.().then((e) => e.quota - e.usage, () => 1e12); if (left < 9e8) throw new Error("There is not enough free space on this device for the AI. It needs about 1 GB.");
+  const s = await room(); if (!s) throw new Error("This browser keeps nothing on the device, so Pip would be downloaded again each time. Try a normal window.");
+  const left = await navigator.storage?.estimate?.().then((e) => e.quota - e.usage, () => 1e12); if (left < 9e8) throw new Error("There is not enough free space on this device for this. Pip needs about 1 GB.");
   for (const u of [WORDS, CONFIG]) if (!(await s.match(u))) { const r = await fetch(u, { credentials: "omit", referrerPolicy: "no-referrer", signal }); if (!r.ok) throw new Error("fetch"); await s.put(u, r); }
   if (await s.match(MODEL[0])) return;
   const r = await fetch(MODEL[0], { credentials: "omit", referrerPolicy: "no-referrer", signal }); if (!r.ok) throw new Error("fetch"); let n = 0, told = 0;
@@ -31,20 +31,20 @@ async function fetchAll(signal) {
 }
 let stopGet = null;
 /** Fetches it when it is not here, and opens it. */
-export async function wake() {
+export async function wake(heads = []) {
   if (now.state === "ready" || now.state === "get" || now.state === "open") return now.state === "ready";
   const c = new AbortController(); stopGet = () => c.abort();
   try {
     set({ state: "get", p: 0, error: "" }); await fetchAll(c.signal); set({ state: "open", how: "here" }); const s = await room(), read = async (u, k) => (await s.match(u))[k]();
     const [model, words, config] = await Promise.all([read(MODEL[0], "arrayBuffer"), read(WORDS, "json"), read(CONFIG, "json")]);
-    worker = new Worker(new URL("./brain.worker.js", import.meta.url), { type: "module" }); await call({ open: { wasm: new URL(ortWasm, document.baseURI).href, model, words, config } }, null, [model]); set({ state: "ready" }); return true;
-  } catch (e) { const stopped = c.signal.aborted; sleep(); set({ state: "", error: stopped ? "" : /fetch|network/i.test(String(e?.message)) ? "The download stopped. Check the internet, then try again." : /memory|buffer|alloc|device|lost/i.test(String(e?.message)) ? "This device does not have enough free memory for the AI. Close other tabs and try again." : e.message }); return false; }
+    worker = new Worker(new URL("./brain.worker.js", import.meta.url), { type: "module" }); await call({ open: { wasm: new URL(ortWasm, document.baseURI).href, model, words, config } }, null, [model]); if (heads.length) await call({ heads }); set({ state: "ready" }); return true;
+  } catch (e) { const stopped = c.signal.aborted; sleep(); set({ state: "", error: stopped ? "" : /fetch|network/i.test(String(e?.message)) ? "The download stopped. Check the internet, then try again." : /memory|buffer|alloc|device|lost/i.test(String(e?.message)) ? "This device does not have enough free memory for this. Close other tabs and try again." : e.message }); return false; }
 }
 export const stopWake = () => stopGet?.();
 export function sleep() { worker?.terminate(); worker = null; turn?.no(new Error("stopped")); turn = null; if (now.how !== "own" && now.state) set({ state: "" }); }
 /** Takes the model off this device again. */
 export async function forget() { sleep(); const s = await room(); for (const u of [MODEL[0], WORDS, CONFIG]) await s?.delete(u); set({ how: "can", state: "" }); }
-const call = (msg, hear, move) => new Promise((ok, no) => { turn = { no }; worker.onmessage = ({ data }) => { if (data.text !== undefined) hear?.(data.text); else if (data.error) { turn = null; no(new Error(data.error)); } else { turn = null; ok(data.done ?? true); } }; worker.onerror = () => { turn = null; no(new Error("The AI stopped. This device may not have enough free memory.")); }; worker.postMessage(msg, move || []); });
+const call = (msg, hear, move) => new Promise((ok, no) => { turn = { no }; worker.onmessage = ({ data }) => { if (data.text !== undefined) hear?.(data.text); else if (data.error) { turn = null; no(new Error(data.error)); } else { turn = null; ok(data.done ?? true); } }; worker.onerror = () => { turn = null; no(new Error("Pip stopped. This device may not have enough free memory.")); }; worker.postMessage(msg, move || []); });
 
 let own = null;
 /** talk: [{ role, content }]. hear(text so far). Resolves with the whole text. */
@@ -52,7 +52,7 @@ export async function speak(talk, hear, how = {}) {
   if (now.state === "busy") return ""; const was = now.how; set({ state: "busy", error: "" });
   try {
     if (was === "own") { const c = new AbortController(); own = c; const s = await self.LanguageModel.create({ initialPrompts: talk.slice(0, -1), signal: c.signal }); let all = ""; try { for await (const x of s.promptStreaming(talk.at(-1).content, { signal: c.signal })) { all = x.startsWith(all) && all ? x : all + x; hear(all); } } catch (e) { if (!c.signal.aborted) throw e; } finally { s.destroy?.(); } return all.trim(); }
-    return (await call({ talk, ...how }, hear)).text;
+    const r = await call({ talk, ...how }, hear); if (import.meta.env.DEV || self.__pipTime) console.log(`pip: first word ${Math.round(r.first)} ms, all ${Math.round(r.all)} ms, ${r.n} words, read ${r.read}`); return r.text;
   } finally { own = null; if (now.state === "busy") set({ state: "ready" }); }
 }
 export const hush = () => { own?.abort(); worker?.postMessage({ stop: true }); };

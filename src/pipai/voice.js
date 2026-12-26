@@ -1,7 +1,7 @@
 // Talking with Pip, for free: the browser listens and the device speaks. Voices that live on the device come first, so the answers stay here.
 const Ear = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canListen = !!Ear, canSpeak = "speechSynthesis" in window;
-export const TALKS = [["en-US", "English"], ["en-IN", "English, India"], ["hi-IN", "Hindi"], ["es-ES", "Spanish"], ["fr-FR", "French"], ["de-DE", "German"], ["pt-BR", "Portuguese"]];
+export const TALKS = [["en-US", "English"], ["en-IN", "English, India"], ["hi-IN", "Hindi"], ["es-ES", "Spanish"], ["fr-FR", "French"], ["de-DE", "German"], ["pt-BR", "Portuguese"], ["bn-IN", "Bengali"], ["mr-IN", "Marathi"], ["ta-IN", "Tamil"], ["te-IN", "Telugu"], ["gu-IN", "Gujarati"], ["kn-IN", "Kannada"], ["ml-IN", "Malayalam"], ["pa-IN", "Punjabi"]];
 export const firstTalk = TALKS.find(([v]) => v === navigator.language)?.[0] || (/^en-(IN|PK|BD|NP|LK)/.test(navigator.language) ? "en-IN" : TALKS.find(([v]) => v.slice(0, 2) === navigator.language?.slice(0, 2))?.[0] || "en-US");
 const WHY = { "not-allowed": "The microphone is not allowed. Allow it next to the address of this page.", "service-not-allowed": "This browser does not allow talking. Try Chrome, Edge or Safari.", network: "Listening needs the internet in this browser.", "audio-capture": "No microphone was found.", "language-not-supported": "This browser cannot hear that language." };
 let ear = null;
@@ -19,16 +19,18 @@ export function listen(lang, hear) {
 let voices = []; const load = () => { voices = speechSynthesis.getVoices(); }; if (canSpeak) { load(); speechSynthesis.addEventListener?.("voiceschanged", load); }
 /** A voice for these words: the right language, on the device before online, and a natural one before a robot. */
 function voiceFor(text, lang) {
-  const want = /[\u0900-\u097F]/.test(text) ? "hi-IN" : lang.startsWith("hi") ? "en-IN" : lang, low = (v) => v.lang.replace("_", "-").toLowerCase(), l = voices.filter((v) => low(v).slice(0, 2) === want.slice(0, 2)), near = l.filter((v) => low(v) === want.toLowerCase());
+  const want = /[\u0900-\u097F]/.test(text) && !lang.startsWith("mr") ? "hi-IN" : lang, low = (v) => v.lang.replace("_", "-").toLowerCase(), l = voices.filter((v) => low(v).slice(0, 2) === want.slice(0, 2)), near = l.filter((v) => low(v) === want.toLowerCase());
   const best = (x) => [...x].sort((a, b) => b.localService - a.localService || /natural|premium|enhanced|neural|siri/i.test(b.name) - /natural|premium|enhanced|neural|siri/i.test(a.name))[0]; return { lang: want, voice: best(near.some((v) => v.localService) || !l.some((v) => v.localService) ? near : l) || best(l) };
 }
 /** Words as a person would say them: no signs, no addresses. */
 const spoken = (t) => t.replace(/```[\s\S]*?```/g, " ").replace(/https?:\/\/\S+/g, " ").replace(/[*_#`>|~]/g, "").replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+/g, " ").trim();
 let turn = 0;
 export const quiet = () => { turn++; if (canSpeak) speechSynthesis.cancel(); };
-/** Speaks, sentence by sentence, because some browsers stop in the middle of a long text. → true when it was not interrupted */
-export async function say(text, lang, rate = 1) {
-  quiet(); const mine = turn, parts = spoken(text).match(/[^.!?।\n]+[.!?।]*/g)?.map((x) => x.trim()).filter(Boolean) || [], { voice, lang: l } = voiceFor(text, lang);
-  for (const p of parts) { if (mine !== turn) return false; await new Promise((ok) => { const u = new SpeechSynthesisUtterance(p); if (voice) u.voice = voice; u.lang = voice?.lang || l; u.rate = rate; const t = setTimeout(ok, 4000 + p.length * 160); u.onend = u.onerror = () => { clearTimeout(t); ok(); }; speechSynthesis.speak(u); }); }
-  return mine === turn;
+/** Speaks while the answer is still being written, sentence by sentence. add(text so far), then end() → true when it was not interrupted */
+export function talker(lang, rate = 1) {
+  quiet(); const mine = turn; let from = 0, chain = Promise.resolve(true), n = 0;
+  const one = (p) => { n++; chain = chain.then(async () => { if (mine !== turn) return false; const { voice, lang: l } = voiceFor(p, lang); await new Promise((ok) => { const u = new SpeechSynthesisUtterance(p); if (voice) u.voice = voice; u.lang = voice?.lang || l; u.rate = rate; const t = setTimeout(ok, 4000 + p.length * 160); u.onend = u.onerror = () => { clearTimeout(t); ok(); }; speechSynthesis.speak(u); }); return mine === turn; }); };
+  const add = (text, last) => { const rest = text.slice(from), m = last ? [rest] : rest.match(/^[\s\S]*[.!?।:\n](?=\s)/); if (!m) return; from += m[0].length; for (const x of m[0].match(/[^.!?।\n]+[.!?।]*/g) || []) { const p = spoken(x); if (/[\p{L}\p{N}]/u.test(p)) one(p); } };
+  return { add: (t) => mine === turn && add(t, false), end: (t) => { if (mine === turn) add(t, true); return chain; }, get started() { return n > 0; } };
 }
+export const say = (text, lang, rate) => talker(lang, rate).end(text);

@@ -12,7 +12,7 @@ const NET = [
   "If you say yes to counting visits, Google Analytics and our own database are told which pages and tools you open.",
   "The site itself comes from GitHub Pages. Like any web host, it sees that your device asked for a page.",
   "The background remover, the face finder, the handwriting reader and the automatic subtitles download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
-  "Pip’s AI is one download from Hugging Face, and only if you turn it on. It then runs on your device, so what you ask and what it writes are not sent. If your browser has an AI of its own, Pip uses that one, on your device too.",
+  "Pip’s writing part, a small language model, is one download from Hugging Face, and only if you turn it on. It then runs on your device, so what you ask and what Pip writes are not sent. If your browser has a language model of its own, Pip uses that one, on your device too.",
   "The API tester sends your request straight from your browser to the address you typed. Tokens and passwords are not saved.",
   "If you connect a phone as the teleprompter’s remote, the button presses go between your two devices through our own small server at Supabase. The script, the sound and the video do not.",
   "Citations sends only the ISBN or DOI you typed to Open Library or Crossref, when you press Find.",

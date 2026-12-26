@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpenCheck, Camera, Check, ChevronRight, ClipboardPaste, Coffee, CloudOff, Database, FileText, FolderHeart, Globe, House, Image, Languages, LayoutGrid, LifeBuoy, ListPlus, Mail, Mic, Moon, NotebookPen, Pencil, Plus, Search, ShieldCheck, Smartphone, Smile, Sparkle, Star, UserRound, X } from "lucide-react";
 import { Finder, Sheet, Tongue, YourData } from "./Bar.jsx";
 import { Active, Focus, Week } from "./Desk.jsx";
@@ -25,6 +25,8 @@ import { back, handText, preview, sheet, useUi } from "./ui.js";
 /* Pip Lab as an app: one menu at the thumb (or at the side of a tablet) and four short pages. A computer keeps its own page. */
 const NONE = {}, EMPTY = [];
 const Chat = lazy(() => import("./pipai/Chat.jsx"));
+/** When the talk breaks, only the talk closes, never the page. */
+class Calm extends Component { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? <Sheet label="Pip stopped" close={this.props.close}><p>Pip stopped. Close this and ask again. Your work is still here.</p></Sheet> : this.props.children; } }
 const PipFigure = lazy(() => import("./Pip.jsx").then((m) => ({ default: m.PipFigure })));
 const FIRST = ["scanner", "compress-pdf", "edit-photo", "sign-pdf", "background", "images-to-pdf", "pdf-to-word"];
 const warm = (t) => () => t.load().catch(() => {});
@@ -51,7 +53,7 @@ export function Dock({ page, name, onName, hidden, tool }) {
   }, []);
   return <>{!hidden && <nav className="dock" aria-label="Main"><a className="dock-pip" href="#/" aria-label="Pip Lab, home" tabIndex={-1}><Pal /></a>{TABS.map((x) => { if (!x) return <button type="button" key="+" className="dock-plus" aria-label="Start something" onClick={() => setOpen("plus")}><Plus size={24} /></button>; const [id, n, I] = x; return <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined} onClick={() => { if (page === id) scrollTo({ top: 0, behavior: "smooth" }); }}><I size={21} strokeWidth={page === id ? 2.4 : 1.9} /><span>{n}</span></a>; })}</nav>}
     {trouble && <p role="alert" className="oops wide">{trouble}</p>}
-    {open === "find" && <Finder close={close} ask />}{open === "tongue" && <Tongue close={close} />}{open === "data" && <YourData close={close} name={name} onName={onName} />}{open === "cup" && <Cup close={close} />}{open === "pip" && <PipEdit close={close} name={name} onName={onName} />}{open === "plus" && <Begin close={close} />}{open === "ask" && <Suspense fallback={null}><Chat close={close} id={tool} onName={onName} /></Suspense>}</>;
+    {open === "find" && <Finder close={close} ask />}{open === "tongue" && <Tongue close={close} />}{open === "data" && <YourData close={close} name={name} onName={onName} />}{open === "cup" && <Cup close={close} />}{open === "pip" && <PipEdit close={close} name={name} onName={onName} />}{open === "plus" && <Begin close={close} />}{open === "ask" && <Calm close={close}><Suspense fallback={null}><Chat close={close} id={tool} onName={onName} /></Suspense></Calm>}</>;
 }
 
 const TEXTS = ["caption", "handwriting", "qr", "quote", "text-video", "teleprompter", "json", "compare"];

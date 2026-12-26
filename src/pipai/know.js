@@ -19,7 +19,7 @@ const DOCS = [
     ["Update new version old outdated what is new", "Pip Lab updates by itself. When a newer version is out while a page is open, a small note at the top offers it.", "#/new"],
   ].map(([q, say, to]) => ({ q, more: "", say, to, whole: true })),
 ].map((d) => ({ ...d, a: new Set(keys(d.q)), b: new Set(keys(d.more)) }));
-const often = new Map(); for (const d of DOCS) for (const w of new Set([...d.a, ...d.b])) often.set(w, (often.get(w) || 0) + 1); const rare = (w) => Math.log(1 + DOCS.length / (often.get(w) || DOCS.length));
+const often = new Map(); for (const d of DOCS) for (const w of new Set([...d.a, ...d.b])) often.set(w, (often.get(w) || 0) + 1); const rare = (w) => Math.log(1 + DOCS.length / (often.get(w) || 3));
 
 /** The best pieces for a question, each with how sure it is (0..1). here: the tool that is open now. */
 export function find(q, here) {
