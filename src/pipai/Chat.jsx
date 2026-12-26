@@ -11,7 +11,7 @@ import { chatter, draft } from "./drafts.js";
 import { facts, find, known, questions } from "./know.js";
 import { grant, wish } from "../wish.js";
 import { taken } from "./open.js";
-import { line, nameOf, plainOf, press, tongueOf, toolIn, voiceOf } from "./tongue.js";
+import { byName, line, nameOf, plainOf, press, tongueOf, toolIn, voiceOf } from "./tongue.js";
 import { canListen, canSpeak, firstTalk, listen, quiet, say, stopListening, talker, TALKS } from "./voice.js";
 import "./chat.css";
 
@@ -47,6 +47,7 @@ export default function Chat({ close, id, onName }) {
     const near = find(easy, id), named = async (x) => (!english && (await toolIn(k, x))) || [toolOf(x).name, ""];
     // "open my excel sheet": Pip opens it
     if (/^(can you |could you |please |pip )*(open|start|launch)\b/i.test(easy) || (far && /\bopen\b/.test(easy))) { const x = findTools(easy.replace(/\b(can|could|you|please|pip|open|start|launch|my|the|a|for me)\b/gi, " ").trim())[0]; if (x && x.id !== id) { const [n] = await named(x.id); setTimeout(() => { if (alive.current) { close(); location.hash = `#/t/${x.id}`; } }, 2600); return add({ text: line(k, "opening", n), tools: [x.id] }); } }
+    if (far && !english && !writes && !(near[0]?.sure > 0.5)) { const l = await byName(k, text); if (l.length) { const sure = l[0][1] > 0.6, [n, what] = await named(l[0][0]); return add({ text: sure ? `${line(k, "tool", n)}${what ? ` ${what}` : ""}` : line(k, "unsure"), tools: l.slice(0, sure ? 2 : 3).map((x) => x[0]) }); } }
     if (far && !writes && near.length) { const l = [...new Set(near.map((x) => x.tool).filter(Boolean))].slice(0, near[0].sure > 0.5 ? 2 : 3); if (l.length) { const [n, what] = await named(l[0]); return add({ text: near[0].sure > 0.5 ? `${line(k, "tool", n)}${what ? ` ${what}` : ""}` : line(k, "unsure"), tools: l }); } }
     const it = !far && !writes && known(text, id); if (it) return add({ text: it.say, steps: it.steps, note: it.note, tools: it.tools, to: it.to });
     const now = brainNow(); if (now.state === "ready") return think(text, writes, voice, k);

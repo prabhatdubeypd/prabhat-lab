@@ -1,18 +1,22 @@
 // Talking with Pip, for free: the browser listens and the device speaks. Voices that live on the device come first, so the answers stay here.
+import { again, why } from "./ears.js";
 const Ear = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canListen = !!Ear, canSpeak = "speechSynthesis" in window;
 export const TALKS = [["en-US", "English"], ["en-IN", "English, India"], ["hi-IN", "Hindi"], ["es-ES", "Spanish"], ["fr-FR", "French"], ["de-DE", "German"], ["pt-BR", "Portuguese"], ["bn-IN", "Bengali"], ["mr-IN", "Marathi"], ["ta-IN", "Tamil"], ["te-IN", "Telugu"], ["gu-IN", "Gujarati"], ["kn-IN", "Kannada"], ["ml-IN", "Malayalam"], ["pa-IN", "Punjabi"]];
 export const firstTalk = TALKS.find(([v]) => v === navigator.language)?.[0] || (/^en-(IN|PK|BD|NP|LK)/.test(navigator.language) ? "en-IN" : TALKS.find(([v]) => v.slice(0, 2) === navigator.language?.slice(0, 2))?.[0] || "en-US");
-const WHY = { "not-allowed": "The microphone is not allowed. Allow it next to the address of this page.", "service-not-allowed": "This browser does not allow talking. Try Chrome, Edge or Safari.", network: "Listening needs the internet in this browser.", "audio-capture": "No microphone was found.", "language-not-supported": "This browser cannot hear that language." };
 let ear = null;
 export const stopListening = () => { ear?.abort(); ear = null; };
 /** One question. It ends by itself when the person stops talking. → the words, or "" when nothing was said */
-export function listen(lang, hear) {
+export function listen(lang, hear, tries = 0) {
   stopListening(); quiet();
   return new Promise((ok, no) => {
-    const e = new Ear(); let all = "", bad = ""; ear = e; e.lang = lang; e.interimResults = true; e.continuous = false; e.maxAlternatives = 1;
+    const e = new Ear(); let all = "", bad = ""; const mine = { abort: () => e.abort() }; ear = mine; e.lang = lang; e.interimResults = true; e.continuous = false; e.maxAlternatives = 1;
     e.onresult = (r) => { all = [...r.results].map((x) => x[0].transcript).join(" ").trim(); hear?.(all); };
-    e.onerror = (x) => { if (x.error !== "no-speech" && x.error !== "aborted") bad = WHY[x.error] || "Listening stopped. Try again."; }; e.onend = () => { if (ear === e) ear = null; else all = ""; if (bad) no(new Error(bad)); else ok(all); };
+    e.onerror = (x) => { if (x.error !== "no-speech" && x.error !== "aborted") bad = x.error || "?"; }; e.onend = () => {
+      if (ear !== mine) return ok(""); if (all || !bad) { ear = null; return ok(all); } // words that did arrive count, whatever happened after them
+      if (!again(bad, tries)) { ear = null; return no(new Error(why(bad))); }
+      const id = setTimeout(() => { if (ear !== mine) return; ear = null; listen(lang, hear, tries + 1).then(ok, no); }, 350 + tries * 700); mine.abort = () => { clearTimeout(id); ok(""); };
+    };
     try { e.start(); } catch { no(new Error("Listening could not start. Try again.")); }
   });
 }

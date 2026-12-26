@@ -1,5 +1,6 @@
 // The script follows the voice: the browser hears words, and this finds where they are in the script.
 import { useEffect, useRef } from "react";
+import { again, why } from "../pipai/ears.js";
 const Ear = window.SpeechRecognition || window.webkitSpeechRecognition;
 /* A phone gives its microphone to one listener only: hearing words while recording could leave the video without sound. */
 export const canFollow = !!Ear, mayRecordToo = canFollow && !/Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -20,12 +21,12 @@ export function place(all, heard, at) {
 export function useFollow({ on, list, lang, start, to, pace, bad }) {
   const say = useRef({}); useEffect(() => { say.current = { to, pace, bad, start }; });
   useEffect(() => {
-    if (!on || !Ear || !list.length) return; const all = index(list), i0 = say.current.start?.() || 0; let at = Math.max(0, all.findIndex((w) => w.i >= i0) - 1), over = false, ear = null, t0 = 0, n0 = at, slow = 0;
+    if (!on || !Ear || !list.length) return; const all = index(list), i0 = say.current.start?.() || 0; let at = Math.max(0, all.findIndex((w) => w.i >= i0) - 1), over = false, ear = null, t0 = 0, n0 = at, slow = 0, tries = 0;
     const go = () => {
       if (over) return; ear = new Ear(); ear.lang = lang; ear.continuous = true; ear.interimResults = true;
-      ear.onresult = (r) => { const words = bare([...r.results].slice(-3).map((x) => x[0].transcript).join(" ")), next = place(all, words, at), now = performance.now(); if (next !== at) { if (!t0) { t0 = now; n0 = at; } at = next; say.current.to(all[at].i, all[at].p); if (now - t0 > 6000) { say.current.pace?.(Math.round(((at - n0) / (now - t0)) * 60000)); t0 = now; n0 = at; } } };
-      ear.onerror = (e) => { if (e.error === "no-speech" || e.error === "aborted") return; over = true; say.current.bad?.(e.error === "not-allowed" ? "The microphone is not allowed." : e.error === "network" ? "Following your voice needs the internet in this browser." : "Your voice cannot be followed here."); };
-      ear.onend = () => { if (!over) slow = setTimeout(go, 250); }; try { ear.start(); } catch { slow = setTimeout(go, 600); }
+      ear.onresult = (r) => { tries = 0; const words = bare([...r.results].slice(-3).map((x) => x[0].transcript).join(" ")), next = place(all, words, at), now = performance.now(); if (next !== at) { if (!t0) { t0 = now; n0 = at; } at = next; say.current.to(all[at].i, all[at].p); if (now - t0 > 6000) { say.current.pace?.(Math.round(((at - n0) / (now - t0)) * 60000)); t0 = now; n0 = at; } } };
+      ear.onerror = (e) => { if (e.error === "no-speech" || e.error === "aborted") return; if (again(e.error, tries)) { tries++; return; } over = true; say.current.bad?.(e.error === "not-allowed" ? "The microphone is not allowed." : e.error === "network" ? why("network") : "Your voice cannot be followed here."); };
+      ear.onend = () => { if (!over) slow = setTimeout(go, 250 + tries * 700); }; try { ear.start(); } catch { slow = setTimeout(go, 600); }
     };
     go(); return () => { over = true; clearTimeout(slow); ear?.abort(); };
   }, [on, list, lang]);
