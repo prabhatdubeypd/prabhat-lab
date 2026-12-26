@@ -127,8 +127,16 @@ export const sheetsFor = (n) => Math.ceil(n / 24);
 /** The pages with nothing on them. */
 export async function blanks(doc, step, signal) {
   const out = [];
-  for (let n = 1; n <= doc.numPages; n++) { await step((n - 1) / doc.numPages, `Looking at page ${n}`); const { canvas: c } = await drawPage(doc, n, 220, { signal }), x = c.width * 0.05, y = c.height * 0.05, d = c.getContext("2d").getImageData(x, y, c.width - x * 2, c.height - y * 2).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 600) dark++; c.width = 0; if (dark / (d.length / 4) < 0.0008) out.push(n); }
+  for (let n = 1; n <= doc.numPages; n++) { await step((n - 1) / doc.numPages, `Looking at page ${n}`); if ((await (await doc.getPage(n)).getTextContent()).items.some((x) => x.str.trim())) continue; const { canvas: c } = await drawPage(doc, n, 220, { signal }), x = c.width * 0.05, y = c.height * 0.05, d = c.getContext("2d").getImageData(x, y, c.width - x * 2, c.height - y * 2).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 600) dark++; c.width = 0; if (dark / (d.length / 4) < 0.0008) out.push(n); }
   return out;
+}
+/** Pages that are there a second time. Pages with words must have the same words; every page must look the same too. */
+export async function twins(doc, step, signal) {
+  const seen = [], out = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    await step((n - 1) / doc.numPages, `Looking at page ${n}`); const p = await doc.getPage(n), t = (await p.getTextContent()).items.map((x) => x.str).join(" ").replace(/\s+/g, " ").trim(), { canvas: c } = await drawPage(doc, n, 300, { signal }), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(d.length / 4); let ink = 0; for (let i = 0; i < g.length; i++) { g[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3; if (g[i] < 200) ink++; } const size = `${c.width}x${c.height}`; c.width = 0;
+    const same = seen.some((o) => { if (o.t !== t || o.size !== size) return false; let far = 0; for (let i = 0; i < g.length; i++) if (Math.abs(g[i] - o.g[i]) > 60) far++; return far <= Math.max(3, Math.min(ink, o.ink) * 0.02); }); if (same) out.push(n); else seen.push({ t, size, g, ink });
+  } return out;
 }
 /** Where the chapters start, from the PDF's own list → [[title, page]] */
 export async function chapters(doc) {

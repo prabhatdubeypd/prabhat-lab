@@ -6,7 +6,8 @@ export const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsh
 const M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const esc = (t) => [...String(t)].filter((c) => c >= " " || c === "\n" || c === "\t" || c === "\r").join("").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const kid = (e, n) => [...(e?.children || [])].find((c) => c.localName === n), kids = (e, n) => [...(e?.children || [])].filter((c) => c.localName === n), all = (e, n) => [...(e?.getElementsByTagNameNS("*", n) || [])], on = (e) => !!e && !/^(0|false|none)$/.test(e.getAttribute("val") ?? "1");
-export const colName = (n) => { let s = ""; for (n += 1; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
+import { colName } from "./colname.js";
+export { colName };
 const colNum = (s) => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1, spot = (r) => { const m = r.match(/\$?([A-Z]+)\$?(\d+)/); return m ? [m[2] - 1, colNum(m[1])] : [0, 0]; };
 export const box = (ref) => { const [a, b = a] = ref.split(":"), p = spot(a), q = spot(b); return { startRow: p[0], startColumn: p[1], endRow: q[0], endColumn: q[1] }; }, refOf = (b) => { const a = `${colName(b.startColumn)}${b.startRow + 1}`, z = `${colName(b.endColumn)}${b.endRow + 1}`; return a === z ? a : `${a}:${z}`; };
 /** The same formula, seen from another cell. */

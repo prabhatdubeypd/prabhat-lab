@@ -12,6 +12,7 @@ import { Board, ChartBox, Shapes } from "./extras.jsx";
 import { canHear, shapeSvg, svgFile, TONGUES, useDictation } from "./bits.js";
 import { copyOut, cover, COVERS, everything, lines, lookOf, paint, para, pasteIn, pictureSet, recase, shade, sortParas, tableLook, TABLES2, textBoxIn } from "./wordbits.js";
 import { small } from "./small.js";
+import { Proof } from "./wordcheck.jsx";
 import { usePinch } from "./pinch.js";
 import { keepDoc } from "./store.js";
 import { DOCX, pageOf, setPage, sound, THEMES } from "./make.js";
@@ -108,7 +109,7 @@ export default function WordEdit({ id, name: first, bytes: given, note, reading:
       { n: "Table of Contents", items: [B("toc", "Table of Contents", () => { if (!run(C.generateTOC)) setOops("Contents are made from headings. Give your headings the style “Heading 1” first."); }, { big: true }), { i: "heading", l: "Heading Level", s: "Add Text", menu: [["Heading1", "Level 1"], ["Heading2", "Level 2"], ["Heading3", "Level 3"], ["Normal", "Not in the Contents"]].map(([k, n]) => [null, n, () => setStyle(k), { on: spot.style === k }]) }, B("nav", "Navigation Pane", () => setNav(!nav), { on: nav })] },
       { n: "Links", items: [{ ...linkT, big: true }, { ...header }, { ...pageNo }] }]],
     ["review", "Review", [
-      { n: "Proofing", items: [{ ...wordCount, big: true }, { ...aloud, big: true }] },
+      { n: "Proofing", items: [{ i: "check", l: "Check and Tidy", big: true, words: "clean format long sentences spaces proof", pop: (shut) => <Proof view={view} run={run} close={shut} choose={(a, b) => { ref.current.getEditorRef().setSelection(a, b); ref.current.scrollToPosition(a); }} /> }, { ...wordCount, big: true }, { ...aloud, big: true }] },
       { n: "Comments", items: [comment] },
       { n: "Tracking", items: [B("track", "Track Changes", () => setMode(mode === "suggesting" ? "editing" : "suggesting"), { big: true, on: mode === "suggesting" }), { i: "accept", l: "Accept", big: true, go: () => one(true), menu: [["accept", "Accept This Change", () => one(true)], ["accept", "Accept All Changes", () => run(C.acceptAllChanges())]] }, { i: "reject", l: "Reject", big: true, go: () => one(false), menu: [["reject", "Reject This Change", () => one(false)], ["reject", "Reject All Changes", () => run(C.rejectAllChanges())]] }, B("next", "Next Change", () => change(1)), B("prev", "First Change", () => change(0))] },
       { n: "Protect", items: [B("read", "Read Only", () => setReading(true), { big: true })] }]],

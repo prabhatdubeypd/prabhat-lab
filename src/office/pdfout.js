@@ -70,7 +70,7 @@ async function answer(d, form, flat) {
   try { F.updateFieldAppearances(font); } catch { F.acroForm.dict.set(N("NeedAppearances"), PDFBool.True); } if (flat) try { F.flatten(); } catch { /* some forms cannot be made fixed; the answers are in it all the same */ } return odd;
 }
 /** The list of bookmarks: [{ t, page: ref, kids }] */
-function outline(d, list) {
+export function outline(d, list) {
   const cx = d.context, root = cx.nextRef(), make = (l, up) => { const refs = l.map(() => cx.nextRef()); let n = 0; l.forEach((b, i) => { const o = { Title: PDFHexString.fromText(b.t), Parent: up, ...(b.page ? { Dest: [b.page, "Fit"] } : {}), ...(i ? { Prev: refs[i - 1] } : {}), ...(i < l.length - 1 ? { Next: refs[i + 1] } : {}) }; n++; if (b.kids?.length) { const k = make(b.kids, refs[i]); Object.assign(o, { First: k.first, Last: k.last, Count: -k.n }); } cx.assign(refs[i], cx.obj(o)); }); return { first: refs[0], last: refs.at(-1), n }; };
   if (!list.length) return d.catalog.delete(N("Outlines")); const k = make(list, root); cx.assign(root, cx.obj({ Type: "Outlines", First: k.first, Last: k.last, Count: k.n })); d.catalog.set(N("Outlines"), root); d.catalog.set(N("PageMode"), N("UseOutlines"));
 }

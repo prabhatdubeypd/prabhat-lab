@@ -43,9 +43,15 @@ export function hitsIn(t, q, { cased, whole }) { const re = new RegExp(`${whole 
 /* found words are coloured by the browser itself, so the page is not drawn again */
 const shown = new Map(), can = typeof Highlight === "function" && !!globalThis.CSS?.highlights; let now = "";
 const push = () => { if (!can) return; const all = [...shown.values()].flat(); CSS.highlights.set("pd-hit", new Highlight(...all.filter((h) => h.k !== now).map((h) => h.r))); CSS.highlights.set("pd-now", new Highlight(...all.filter((h) => h.k === now).map((h) => h.r))); };
+const layers = new Map(), partsOf = (layer) => { const parts = []; let t = ""; for (const e of layer.childNodes) { if (e.tagName === "BR") { t += " "; continue; } const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { parts.push([t.length, w.currentNode]); t += w.currentNode.data; } } return [t, (i, end) => { let p = parts[0]; for (const x of parts) if (x[0] < i + (end ? 0 : 1)) p = x; else break; return p && [p[1], Math.min(p[1].length, i - p[0])]; }]; };
+/** Lights the words that are being read. from, to: places in textOf(). Without a leaf nothing is lit. */
+export function lit(leaf, from, to) {
+  if (!can) return; CSS.highlights.delete("pd-say"); const layer = leaf && layers.get(leaf); if (!layer?.isConnected) return; const [, at] = partsOf(layer), a = at(from), b = at(to, true); if (!a || !b) return; const r = document.createRange(); try { r.setStart(...a); r.setEnd(...b); } catch { return; } CSS.highlights.set("pd-say", new Highlight(r));
+  const q = r.getBoundingClientRect(), box = layer.closest(".pd-pages"), v = box?.getBoundingClientRect(); if (v && q.height && (q.bottom > v.bottom - 70 || q.top < v.top + 10)) box.scrollBy({ top: q.top - v.top - v.height * 0.3, behavior: "smooth" });
+}
 export function mark(leaf, layer, look) {
-  shown.delete(leaf); if (layer && look?.q && can) {
-    const parts = []; let t = ""; for (const e of layer.childNodes) { if (e.tagName === "BR") { t += " "; continue; } const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { parts.push([t.length, w.currentNode]); t += w.currentNode.data; } } const at = (i, end) => { let p = parts[0]; for (const x of parts) if (x[0] < i + (end ? 0 : 1)) p = x; else break; return p && [p[1], Math.min(p[1].length, i - p[0])]; };
+  if (layer) layers.set(leaf, layer); shown.delete(leaf); if (layer && look?.q && can) {
+    const [t, at] = partsOf(layer);
     const l = []; hitsIn(t, look.q, look).forEach((h, i) => { const a = at(h.from), b = at(h.to, true); if (!a || !b) return; const r = document.createRange(); try { r.setStart(...a); r.setEnd(...b); l.push({ r, k: `${leaf}|${i}` }); } catch { /* the page has changed since */ } }); shown.set(leaf, l);
   } push();
 }

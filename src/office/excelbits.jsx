@@ -4,6 +4,16 @@ import { Ic } from "./frame.jsx";
 import { Text } from "../tools/kit.jsx";
 import { FAMILY, PAGES } from "./excellist.js";
 
+/** Mistakes in the sheet, one line each. A press goes to the cell. */
+export function SheetCheck({ look, go, close }) {
+  const [l] = useState(look), fix = l.filter((x) => x.kind === "text");
+  return <div className="stack of-fn"><p role="status">{l.length ? <><b>{l.length}</b> {l.length === 1 ? "thing" : "things"} to look at.</> : <b>No mistakes found in totals, numbers or rows.</b>}</p><div className="of-fns">{l.map((x, i) => <button type="button" className="of-li" key={i} onClick={() => { go(x.y, x.x); if (innerWidth < 768) close(); }}><span><b>{x.a1}</b><small>{x.say}</small></span></button>)}</div>{fix.length > 0 && <button type="button" className="b lime" onClick={() => { go(fix); close(); }}>Make {fix.length === 1 ? "it a number" : `all ${fix.length} real numbers`}</button>}<p className="hush">It looks for wrong totals, numbers kept as words, errors and rows that are there twice. It cannot know if a price itself is right.</p></div>;
+}
+/** A sentence becomes a formula. */
+export function InWords({ heads, ask, go, close, a1, full }) {
+  const [t, setT] = useState(""), r = t.trim().length > 3 ? ask(t) : null, names = heads.map((h) => h.name).filter(Boolean), one = names[1] || names[0] || "Amount";
+  return <form className="stack of-fn" onSubmit={(e) => { e.preventDefault(); if (r?.f) { close(); go(r.f); } }}><Text label="What do you want to know" value={t} onChange={setT} autoFocus placeholder={`total of ${one}`} /><div className="row chips">{[`total of ${one}`, `average of ${one}`, `highest ${one}`, `count where ${names[0] || "Status"} is …`].map((x) => <button type="button" className="b" key={x} onClick={() => setT(x.replace("…", ""))}>{x}</button>)}</div>{names.length > 0 ? <p className="hush">Your columns: {names.slice(0, 12).join(", ")}.</p> : <p className="oops">Choose a cell inside your table first. Its top row must have names.</p>}{r && (r.f ? <><p className="hush of-code">{r.f}</p><p>{r.say}{full && ` ${a1} is not empty, so this takes its place. Choose an empty cell to keep it.`}</p></> : <p role="status">{r.oops}</p>)}<button type="submit" className="b lime" disabled={!r?.f}>Put it in {a1}</button></form>;
+}
 /** Choose a function, fill in what it needs, put it in the cell. */
 export function Functions({ all, family, go, close, a1 }) {
   const [q, setQ] = useState(""), [fam, setFam] = useState(family ?? "all"), [f, setF] = useState(null), [v, setV] = useState([]), w = q.trim().toLowerCase();

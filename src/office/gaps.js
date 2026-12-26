@@ -1,0 +1,28 @@
+// Finds the empty places of a form that is only printed lines, and turns them into boxes that can be filled in.
+import { drawPage } from "../tools/pdf.js";
+import { wordsAt } from "../tools/hide.js";
+
+/** The empty lines and small squares of a page → [{ x, y, w, h, tick, say }] in points, as the page is seen. */
+export async function gaps(doc, n) {
+  const pg = await doc.getPage(n), v = pg.getViewport({ scale: 1 }), W = v.width, H = v.height, { canvas: c } = await drawPage(doc, n, 0, { scale: 2 }), k = c.width / W, w = c.width, h = c.height, d = c.getContext("2d").getImageData(0, 0, w, h).data, ink = new Uint8Array(w * h), out = []; c.width = 0;
+  for (let i = 0; i < ink.length; i++) ink[i] = d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2] < 480 ? 1 : 0;
+  const words = await wordsAt(doc, n).catch(() => []), full = (x0, y0, x1, y1) => { let s = 0, m = 0; for (let y = Math.max(0, y0 | 0); y < Math.min(h, y1); y++) for (let x = Math.max(0, x0 | 0); x < Math.min(w, x1); x++) { s += ink[y * w + x]; m++; } return m ? s / m : 1; };
+  const beside = (b) => { const near = words.filter((q) => Math.abs(q.base - (b.y + b.h - 3)) < Math.max(8, b.h * 0.6) && !/^[_.…]{3,}$/.test(q.t)), left = near.filter((q) => q.x + q.w <= b.x + 4).sort((p, q) => p.x - q.x), l = []; for (const q of left.reverse()) { if (l.length && l[0].x - q.x - q.w > 14) break; l.unshift(q); if (l.length > 5) break; } const right = near.filter((q) => q.x >= b.x + b.w - 2).sort((p, q) => p.x - q.x), r = []; if (b.tick && right[0] && right[0].x - b.x - b.w < 30) { for (const q of right) { const o = r.at(-1); if (o && q.x - o.x - o.w > 9) break; r.push(q); if (r.length > 5) break; } return r.map((q) => q.t).join(" "); } if (l.length && b.x - l.at(-1).x - l.at(-1).w < 60) return l.map((q) => q.t).join(" "); const up = words.filter((q) => q.base < b.y + 2 && b.y - q.base < 22 && q.x < b.x + b.w && q.x + q.w > b.x).map((q) => q.t).slice(0, 5); return up.join(" "); };
+  const clean = (t) => t.replace(/[_.…:*]{2,}|[:*]+$/g, " ").replace(/[^\p{L}\p{N} /-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 50);
+  // long dark lines with white over them
+  const lines = []; for (let y = 2; y < h - 2; y++) { let a = -1, gap = 0; for (let x = 0; x <= w; x++) { const on = x < w && ink[y * w + x]; if (on) { if (a < 0) a = x; gap = 0; } else if (a >= 0 && (++gap > 3 || x === w)) { const b = x - gap + 1; if (b - a > 34 * k) lines.push({ a, b, y }); a = -1; gap = 0; } } }
+  const rows = []; for (const l of lines) { const o = rows.find((q) => l.y - q.y1 <= 2 && Math.abs(q.a - l.a) < 6 * k && Math.abs(q.b - l.b) < 6 * k); if (o) o.y1 = l.y; else rows.push({ a: l.a, b: l.b, y0: l.y, y1: l.y }); }
+  for (const r of rows) { if (r.y1 - r.y0 > 2.6 * k || r.b - r.a > w * 0.86) continue; let up = 0; while (up < 26 * k && full(r.a + 3 * k, r.y0 - up - k, r.b - 3 * k, r.y0 - up) < 0.012) up += k; const tall = up / k; if (tall < 9) continue; const hh = Math.min(18, tall - 1); out.push({ x: r.a / k + 1, y: r.y0 / k - hh, w: (r.b - r.a) / k - 2, h: hh }); }
+  // lines made of dots
+  for (const q of words) if (/[.…]{6,}$/.test(q.t) || /^[.…]{4,}$/.test(q.t)) { const at = q.t.search(/[.…]{4,}/), from = q.x + (q.w * at) / q.t.length; if (q.x + q.w - from > 30) out.push({ x: from, y: q.base - 13, w: q.x + q.w - from, h: 15 }); }
+  // small empty squares
+  const side = (n2) => Math.round(n2 * k); for (const s of [8, 9, 10, 11, 12, 13, 14, 16]) { const z = side(s); for (let y = 1; y < h - z - 1; y++) for (let x = 1; x < w - z - 1; x++) { if (!ink[y * w + x] || !ink[y * w + x + z] || !ink[(y + z) * w + x] || !ink[(y + z) * w + x + z] || !ink[y * w + x + (z >> 1)] || !ink[(y + (z >> 1)) * w + x]) continue; const X = x / k, Y = y / k; if (out.some((o) => o.tick && Math.abs(o.x - X) < 6 && Math.abs(o.y - Y) < 6)) continue; const t = Math.max(1, k * 0.9); if (full(x, y, x + z, y + 1) < 0.9 || full(x, y + z, x + z, y + z + 1) < 0.9 || full(x, y, x + 1, y + z) < 0.9 || full(x + z, y, x + z + 1, y + z) < 0.9 || full(x + 2 * t, y + 2 * t, x + z - 2 * t + 1, y + z - 2 * t + 1) > 0.02 || full(x + z + 2 * t, y, x + z * 1.5, y + 1) > 0.4 || full(x, y - z * 0.4, x + 1, y - 2 * t) > 0.4) continue; out.push({ x: X + 1.2, y: Y + 1.2, w: s - 1.4, h: s - 1.4, tick: true }); } }
+  return out.filter((o) => o.x > 2 && o.x + o.w < W - 1 && o.y > 2 && o.y + o.h < H).sort((a, b) => (Math.abs(a.y + a.h - b.y - b.h) < 6 ? a.x - b.x : a.y - b.y)).slice(0, 300).map((o) => ({ ...o, say: clean(beside(o)) }));
+}
+/** Writes real form boxes into an open file. at: Map of page number → what gaps() gives */
+export async function addBoxes(d, doc, at) {
+  const { StandardFonts, degrees, rgb } = await import("pdf-lib"), F = d.getForm(), font = await d.embedFont(StandardFonts.Helvetica), used = new Set(F.getFields().map((f) => f.getName())), name = (t) => { const b = (t || "Box").replace(/\./g, " "); let x = b, i = 2; while (used.has(x)) x = `${b} ${i++}`; used.add(x); return x; };
+  for (const [n, l] of at) { const v = (await doc.getPage(n)).getViewport({ scale: 1 }), page = d.getPage(n - 1), turn = v.rotation;
+    for (const o of l) { const [ax, ay] = v.convertToPdfPoint(o.x, o.y), [bx, by] = v.convertToPdfPoint(o.x + o.w, o.y + o.h), box = { x: Math.min(ax, bx), y: Math.min(ay, by), width: Math.abs(bx - ax), height: Math.abs(by - ay), borderWidth: 0, textColor: rgb(0.07, 0.07, 0.07), rotate: degrees(0) }; void turn;
+      if (o.tick) F.createCheckBox(name(o.say)).addToPage(page, box); else { const f = F.createTextField(name(o.say)); if (o.h > 34) f.enableMultiline(); f.addToPage(page, { ...box, font }); f.setFontSize(o.h > 34 ? 11 : Math.max(6, Math.min(12, o.h * 0.68))); } } }
+}
