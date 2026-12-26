@@ -11,6 +11,8 @@ const OTHERS = [
   ["MODNet and ormbg, ONNX versions (background remover on small devices)", "Apache-2.0", "By Zhanghan Ke and others, and by Maxwell Meyer", "https://huggingface.co/Xenova/modnet and https://huggingface.co/onnx-community/ormbg-ONNX"],
   ["YuNet (finds faces)", "MIT", "Copyright (c) 2020 Shiqi Yu", "https://huggingface.co/opencv/face_detection_yunet"],
   ["Whisper (subtitles from speech)", "Apache-2.0", "By OpenAI, ONNX version by onnx-community", "https://huggingface.co/onnx-community"],
+  ["Kitten TTS Nano (reads notes aloud)", "Apache-2.0", "By KittenML", "https://huggingface.co/KittenML/kitten-tts-nano-0.2"],
+  ["The CMU Pronouncing Dictionary, packed (how English words are said)", "BSD-2-Clause", "Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.", "http://www.speech.cs.cmu.edu/cgi-bin/cmudict"],
   ["docx-preview, changed", "Apache-2.0", "Two faults are put right while Pip Lab is built: tab stops in hanging lines, and the places of floating pictures", "https://github.com/VolodymyrBaydalka/docxjs"],
   ["Fluent UI System Icons (icons in Word, Excel, PowerPoint and PDF)", "MIT", "Copyright (c) 2020 Microsoft Corporation", "https://github.com/microsoft/fluentui-system-icons"],
 ];

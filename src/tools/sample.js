@@ -2,8 +2,9 @@
 import { canvas, toBlob } from "./use.js";
 
 const NOT = new Set(["passport", "background", "form-kit", "edit-photo-look", "meme"]);
+const BY = { word: "doc", "word-to-pdf": "doc", excel: "sheet", "excel-to-pdf": "sheet", powerpoint: "deck", "powerpoint-to-pdf": "deck", text: "note" };
 /** Which kind of example fits, or nothing. */
-export function kindOf(accept, tool) { if (NOT.has(tool)) return ""; if (/pdf/.test(accept)) return "pdf"; if (/video/.test(accept)) return "video"; if (/audio/.test(accept)) return "sound"; if (/image/.test(accept)) return tool === "signature" ? "sign" : ["scanner", "photo-to-text", "hide"].includes(tool) ? "paper" : "scene"; return ""; }
+export function kindOf(accept, tool) { if (NOT.has(tool)) return ""; if (BY[tool]) return BY[tool]; if (/pdf/.test(accept)) return "pdf"; if (/video/.test(accept)) return "video"; if (/audio/.test(accept)) return "sound"; if (/image/.test(accept)) return tool === "signature" ? "sign" : ["scanner", "photo-to-text", "hide"].includes(tool) ? "paper" : "scene"; return ""; }
 const LINES = ["Community library", "", "Members can borrow four books for two weeks.", "Return them on time, so that others can read them too.", "", "Open Monday to Saturday, 9 am to 7 pm.", "Phone 98765 43210", "12 Lake Road, Pune"];
 function scene(n) { const c = canvas(1600, 1200), g = c.getContext("2d"), sky = g.createLinearGradient(0, 0, 0, 800); const tone = [["#ffd9a0", "#f7a072"], ["#bfe3ff", "#e9f6ff"], ["#2b3a67", "#e58f65"]][n % 3]; sky.addColorStop(0, tone[0]); sky.addColorStop(1, tone[1]); g.fillStyle = sky; g.fillRect(0, 0, 1600, 1200); g.fillStyle = "#fff6d6"; g.beginPath(); g.arc(1130 - n * 260, 330, 110, 0, 7); g.fill(); for (const [y, h, col] of [[640, 210, "#7f9b86"], [760, 160, "#54745f"], [900, 110, "#33513f"]]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, 1200); for (let x = 0; x <= 1600; x += 20) g.lineTo(x, y - Math.sin(x / 190 + y + n) * h * 0.5 - Math.sin(x / 71 + n * 2) * h * 0.18); g.lineTo(1600, 1200); g.fill(); } return c; }
 function paper() { const c = canvas(1240, 1600), g = c.getContext("2d"); g.fillStyle = "#6d5a48"; g.fillRect(0, 0, 1240, 1600); g.translate(620, 800); g.rotate(-0.035); g.fillStyle = "#faf8f2"; g.shadowColor = "#0007"; g.shadowBlur = 40; g.fillRect(-500, -690, 1000, 1380); g.shadowBlur = 0; g.fillStyle = "#1c1c1c"; LINES.forEach((t, i) => { g.font = i ? "34px Georgia, serif" : "700 58px Georgia, serif"; g.fillText(t, -420, -540 + i * 92, 840); }); return c; }
@@ -19,6 +20,10 @@ async function film() {
   } }, STILL); return new File([r.blob], `Example.${r.ext}`, { type: r.blob.type });
 }
 export async function example(kind, many) {
+  if (kind === "note") return [new File([`# ${LINES[0]}\n\n${LINES.slice(2).join("\n")}\n`], "Example.md", { type: "text/markdown" })];
+  if (kind === "sheet") return [new File([["Month,Rent,Food,Travel,Total", "January,900,410,120,1430", "February,900,385,95,1380", "March,900,430,210,1540", "April,900,400,150,1450", "May,900,395,340,1635", "June,900,420,180,1500"].join("\n")], "Example.csv", { type: "text/csv" })];
+  if (kind === "doc") { const { docxOf, DOCX } = await import("../office/make.js"); return [new File([await docxOf([{ s: "Title", runs: [{ t: LINES[0] }] }, ...LINES.slice(2).filter(Boolean).map((t) => ({ runs: [{ t }] })), { s: "Heading1", runs: [{ t: "This month" }] }, { runs: [{ t: "Story hour every Friday at 4 pm. ", b: true }, { t: "Children of all ages are welcome." }] }], { title: "Example" })], "Example.docx", { type: DOCX })]; }
+  if (kind === "deck") { const [{ DECKS, make }, { pack }] = await Promise.all([import("../office/decks.js"), import("../office/slidebits.js")]), d = DECKS.find((x) => x[0] !== "Blank presentation"); return [new File([await pack(await make(d[1], d[2]), "Example")], "Example.pptx", { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" })]; }
   if (kind === "video") return [await film()];
   if (kind === "sound") { const { writeSound } = await import("./sound.js"); return [new File([await writeSound(tune(8), "wav", 0, STILL)], "Example.wav", { type: "audio/wav" })]; }
   if (kind === "pdf") {

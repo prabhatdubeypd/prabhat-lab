@@ -1,4 +1,5 @@
 // Places, lines of writing and small helpers of the PDF screen. A place is kept in parts of the page (0 to 1), as the page was turned at that time.
+import { ENGLISH } from "../region.js";
 import { FACE, LEAD, BASE } from "../tools/change.js";
 import { wordsAt } from "../tools/hide.js";
 import { canvas, lines } from "../tools/use.js";
@@ -48,7 +49,7 @@ const hex = (r, g, b) => `#${[r, g, b].map((v) => Math.round(v).toString(16).pad
 export function tones(c, x, y, w, h) { const X = Math.max(0, Math.floor(x * c.width) - 3), Y = Math.max(0, Math.floor(y * c.height) - 2), W = Math.max(4, Math.min(c.width - X, Math.ceil(w * c.width) + 6)), H = Math.max(4, Math.min(c.height - Y, Math.ceil(h * c.height) + 4)), d = c.getContext("2d", { willReadFrequently: true }).getImageData(X, Y, W, H).data, m = new Map(); for (let i = 0; i < d.length; i += 4) { const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3), e = m.get(k) || [0, 0, 0, 0]; e[0]++; e[1] += d[i]; e[2] += d[i + 1]; e[3] += d[i + 2]; m.set(k, e); } const l = [...m.values()].sort((a, b) => b[0] - a[0]), rgb = (e) => [e[1] / e[0], e[2] / e[0], e[3] / e[0]], paper = rgb(l[0]), far = (e) => { const q = rgb(e); return Math.hypot(q[0] - paper[0], q[1] - paper[1], q[2] - paper[2]); }, ink = l.filter((e) => e[0] > 2).sort((a, b) => far(b) - far(a))[0] || l[0]; return { paper: hex(...paper), ink: far(ink) > 40 ? hex(...rgb(ink)) : "#111111" }; }
 
 /* ---- what is on every page: numbers, header, footer, watermark, paper ---- */
-const DAY = () => new Date().toLocaleDateString("en-IN"), fill = (t, i, n, name) => t.replace(/\{page\}/gi, i).replace(/\{pages\}/gi, n).replace(/\{date\}/gi, DAY()).replace(/\{name\}/gi, name || "");
+const DAY = () => new Date().toLocaleDateString(ENGLISH), fill = (t, i, n, name) => t.replace(/\{page\}/gi, i).replace(/\{pages\}/gi, n).replace(/\{date\}/gi, DAY()).replace(/\{name\}/gi, name || "");
 const ROMAN = (n) => { let s = ""; for (const [v, r] of [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]]) while (n >= v) { s += r; n -= v; } return s; };
 /** i: 0 for the first page. on: pages that have it → { under, over } */
 export function everyPage(deco, i, n, W, H, name) {

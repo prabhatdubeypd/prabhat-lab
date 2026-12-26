@@ -14,7 +14,8 @@ self.addEventListener("message", (e) => { if (e.data === "reader") e.waitUntil(k
 // a tap on a reminder opens the tool it came from
 self.addEventListener("notificationclick", (e) => { e.notification.close(); e.waitUntil((async () => { const u = at(`./${e.notification.data || ""}`), l = await self.clients.matchAll({ type: "window" }); if (l[0]) { await l[0].focus(); await l[0].navigate(u).catch(() => {}); } else await self.clients.openWindow(u); })()); });
 async function page(q) { const c = await caches.open(PAGE), old = await c.match(at("./")); const net = fetch(q).then(async (r) => { if (r.ok) await c.put(at("./"), r.clone()); return r; }); if (!old) return net; net.catch(() => {}); return Promise.race([net.catch(() => old), new Promise((ok) => setTimeout(() => ok(old), 2500))]).then((r) => (r.bodyUsed ? old : r)); }
-async function file(q, name) { const c = await caches.open(name), old = await c.match(q.url); if (old) return old; const r = await fetch(q); if (r.status === 200) c.put(q.url, r.clone()).catch(() => {}); return r; }
+async function file(q, name) { const c = await caches.open(name), old = await c.match(q.url); if (old) return old; const r = await fetch(q).catch(() => new Promise((ok) => setTimeout(ok, 400)).then(() => fetch(q.url))); // one short failure is tried again
+  if (r.status === 200) c.put(q.url, r.clone()).catch(() => {}); return r; }
 // A file shared from another app, for example WhatsApp. It is kept on the device for the page to pick up, and sent nowhere.
 async function shared(q) {
   await caches.delete("lab-in"); const c = await caches.open("lab-in"), d = await q.formData(), l = d.getAll("files").filter((f) => f instanceof File && f.size); let i = 0;

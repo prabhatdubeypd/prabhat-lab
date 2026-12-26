@@ -5,6 +5,9 @@ import { Sheet } from "./Bar.jsx";
 import { due, full, next } from "./more/dates.js";
 import { SETS } from "./sets.js";
 import { sets } from "./region.js";
+import Demo from "./Demo.jsx";
+import { DEMOS } from "./about/demos.js";
+import { toolOf } from "./tools/list.js";
 import { cardsOf, names } from "./homecards.js";
 import { Order, Tick } from "./tools/kit.jsx";
 import { between, dayOf, nice, useSaved } from "./tools/data.js";
@@ -35,6 +38,13 @@ export function Role({ children }) {
 export function HomeEdit({ close }) {
   const [saved, set] = useSaved("home", null), { order, off } = cardsOf(saved);
   return <Sheet label="Your home page" close={close}><p className="hush">Move the cards, and take away the ones you do not need.</p><Order items={order.map((id) => ({ id }))} label={(x) => names[x.id]} onRemove={false} onChange={(l) => set({ order: l.map((x) => x.id), off })} render={(x) => <Tick label={names[x.id]} value={!off.includes(x.id)} onChange={(v) => set({ order, off: v ? off.filter((k) => k !== x.id) : [...off, x.id] })} />} /><div className="row"><button type="button" className="b lime" onClick={close}><Check size={16} />Done</button>{saved && <button type="button" className="b" onClick={() => set(undefined)}>As it was</button>}</div></Sheet>;
+}
+
+/* ---------- another tool every day ---------- */
+const DAILY = Object.keys(DEMOS).filter((id) => toolOf(id));
+export function OneTool({ day }) {
+  const t = DAILY.length ? toolOf(DAILY[(Math.abs(between("2026-01-01", day)) * 37) % DAILY.length]) : null; if (!t) return null;
+  return <a className="c onec" href={`/t/${t.id}/`}><Demo id={t.id} small /><span><small>Tool of the day</small><b>{t.name}</b><i>{t.what}</i></span></a>;
 }
 
 /* ---------- a word a day ---------- */

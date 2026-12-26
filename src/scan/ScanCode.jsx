@@ -1,4 +1,5 @@
 // The QR and barcode scanner: camera, pictures, PDFs and the screen, with a list of everything that was scanned.
+import { ENGLISH } from "../region.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { encode } from "uqr";
 import { Camera, Copy, Download, ExternalLink, FileUp, Flashlight, FlashlightOff, ImageUp, MonitorUp, QrCode, RotateCcw, Share2, Star, SwitchCamera, Trash2, X } from "lucide-react";
@@ -11,7 +12,7 @@ import { KINDS, typeName, understand } from "./codes.js";
 import { inFile, reader } from "./look.js";
 import "./scan.css";
 
-const phone = matchMedia("(pointer: coarse)").matches, day = (t) => new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const phone = matchMedia("(pointer: coarse)").matches, day = (t) => new Date(t).toLocaleString(ENGLISH, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 let air = null; const beep = () => { try { air ??= new AudioContext(); air.resume(); const o = air.createOscillator(), g = air.createGain(), t = air.currentTime; o.frequency.setValueAtTime(1250, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13); o.connect(g).connect(air.destination); o.start(t); o.stop(t + 0.14); } catch { /* no sound, no harm */ } };
 const open = (href, web) => { if (web || /^https?:/i.test(href)) window.open(href, "_blank", "noopener,noreferrer"); else location.href = href; };
 const drawCode = (text) => { const q = encode(text, { ecc: "M", border: 3 }), k = Math.max(4, Math.floor(1000 / q.size)), c = canvas(q.size * k, q.size * k), g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#14170f"; q.data.forEach((r, y) => r.forEach((on, x) => on && g.fillRect(x * k, y * k, k, k))); return c; };
@@ -77,7 +78,7 @@ export function ScanCode() {
   const run = useRef(files); useEffect(() => { run.current = files; });
   useEffect(() => { const paste = (e) => { if (e.target.closest?.("input, textarea")) return; const l = [...(e.clipboardData?.files || [])].filter((f) => /^image|pdf$/.test(f.type)); if (l.length) { e.preventDefault(); run.current(l); } }; addEventListener("paste", paste); return () => removeEventListener("paste", paste); }, []);
   const fromClip = () => task.run(async () => { let l; try { l = await navigator.clipboard.read(); } catch { throw new Error("The clipboard could not be read. Press Ctrl + V instead, or choose the picture."); } const it = l.find((x) => x.types.some((t) => t.startsWith("image/"))); if (!it) throw new Error("There is no picture in the clipboard. Copy a picture of the code first."); const b = await it.getType(it.types.find((t) => t.startsWith("image/"))), o = await inFile(new File([b], "clipboard.png", { type: b.type }), { step: async () => {} }); if (!o.length) throw new Error("No code was found in the copied picture."); found(o); });
-  const table = (l) => download(new Blob([csv([["Code", "Kind", "Type", "How many", "Last time", "Name"], ...l.map((x) => [x.text, KINDS[understand(x.text, x.type).kind], typeName(x.type), String(x.n || 1), new Date(x.when).toLocaleString("en-IN"), x.name || ""])])], { type: "text/csv" }), many && show === "scan" ? "scanned-items.csv" : "scanned-codes.csv");
+  const table = (l) => download(new Blob([csv([["Code", "Kind", "Type", "How many", "Last time", "Name"], ...l.map((x) => [x.text, KINDS[understand(x.text, x.type).kind], typeName(x.type), String(x.n || 1), new Date(x.when).toLocaleString(ENGLISH), x.name || ""])])], { type: "text/csv" }), many && show === "scan" ? "scanned-items.csv" : "scanned-codes.csv");
   const about = new Map(list.map((x) => [x.id, understand(x.text, x.type)])), shown = list.filter((x) => (only === "all" || (only === "star" ? x.star : about.get(x.id)?.kind === only)) && (!q.trim() || `${x.text} ${x.name || ""} ${about.get(x.id)?.title}`.toLowerCase().includes(q.trim().toLowerCase()))), kinds = [...new Set([...about.values()].map((u) => u.kind))], put = (id, v) => setList((l) => l.map((x) => (x.id === id ? { ...x, ...v } : x))), opened = list.find((x) => x.id === sel), total = batch.reduce((a, b) => a + b.n, 0), start = () => { setGot([]); setNote(""); seen.current.clear(); setShow("scan"); setLive(true); reader().catch(() => {}); };
   return <div className="split qs"><div className="c pane">
       <div className="stack" data-tab="Options"><Seg label="Scan" value={mode} onChange={(v) => { setMode(v); setGot([]); setNote(""); }} options={[["one", "One code"], ["many", "Many, and count"]]} />{many && <p className="hush">For stock, tickets or attendance. Take a code away and show it again to count it again.</p>}

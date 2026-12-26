@@ -24,7 +24,7 @@ async function tab(w, h) {
 const say = (where, what) => { bad.push(`${where}: ${what}`); console.log("  not right:", where, what); };
 async function look(w, h, l) {
   const t = await tab(w, h);
-  for (const id of l) { if (!(await t.open(id))) say(`${id} ${w}`, "did not open"); await wait(350); const wide = await t.js("document.documentElement.scrollWidth"); if (wide > w) say(`${id} ${w}`, `is ${wide} wide`); if (await t.js(`/This tool stopped/.test(document.body.innerText)`)) say(`${id} ${w}`, "stopped"); for (const e of t.errors) say(`${id} ${w}`, e); }
+  for (const id of l) { if (!(await t.open(id))) say(`${id} ${w}`, "did not open"); await wait(350); const wide = await t.js("document.documentElement.scrollWidth"); if (wide > w) say(`${id} ${w}`, `is ${wide} wide`); if (await t.js(`/This tool stopped/.test(document.body.innerText)`)) say(`${id} ${w}`, `stopped: ${await t.js(`(document.body.innerText.match(/This tool stopped[^]{0,140}/) || [""])[0]`)}`); for (const e of t.errors) say(`${id} ${w}`, e); }
 }
 /** Real jobs with files that are made here: a photo gets lighter, a sum is right, a note is still there after opening again. */
 async function jobs() {

@@ -1,4 +1,5 @@
 // Plain text, Markdown and CSV: how a file was saved, and what can be done with its lines. Nothing here draws.
+import { ENGLISH } from "../region.js";
 import { decode, mdHtml } from "./old.js";
 import { convert } from "../tools/office.js";
 import { printOut, safe } from "../tools/pageup.js";
@@ -19,10 +20,10 @@ export function textBlob(t, way = "utf-8", ends = "\n", type = "text/plain") {
 }
 export const count = (t) => ({ words: (t.match(/\S+/g) || []).length, letters: [...t].length, bare: t.replace(/\s/g, "").length, lines: t.split("\n").length, paras: t.split(/\n\s*\n/).filter((x) => x.trim()).length });
 const mins = (n) => (n < 1 ? "under a minute" : `about ${Math.round(n)} ${Math.round(n) === 1 ? "minute" : "minutes"}`);
-export const facts = (t) => { const c = count(t); return [["Words", c.words.toLocaleString("en-IN")], ["Letters", c.letters.toLocaleString("en-IN")], ["Letters without spaces", c.bare.toLocaleString("en-IN")], ["Lines", c.lines.toLocaleString("en-IN")], ["Paragraphs", c.paras.toLocaleString("en-IN")], ["To read", mins(c.words / 200)], ["To speak", mins(c.words / 130)]]; };
+export const facts = (t) => { const c = count(t); return [["Words", c.words.toLocaleString(ENGLISH)], ["Letters", c.letters.toLocaleString(ENGLISH)], ["Letters without spaces", c.bare.toLocaleString(ENGLISH)], ["Lines", c.lines.toLocaleString(ENGLISH)], ["Paragraphs", c.paras.toLocaleString(ENGLISH)], ["To read", mins(c.words / 200)], ["To speak", mins(c.words / 130)]]; };
 
 /* ---- lines ---- */
-const byName = new Intl.Collator("en-IN", { numeric: true, sensitivity: "base" }).compare, each = (f) => (t) => t.split("\n").map(f).join("\n");
+const byName = new Intl.Collator(ENGLISH, { numeric: true, sensitivity: "base" }).compare, each = (f) => (t) => t.split("\n").map(f).join("\n");
 const last = (f) => (a, b) => !a.trim() - !b.trim() || f(a, b);
 export const LINES = { az: (t) => t.split("\n").sort(last(byName)).join("\n"), za: (t) => t.split("\n").sort(last((a, b) => byName(b, a))).join("\n"), long: (t) => t.split("\n").sort((a, b) => a.length - b.length).join("\n"), flip: (t) => t.split("\n").reverse().join("\n"), mix: (t) => { const l = t.split("\n"); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l.join("\n"); },
   once: (t) => [...new Set(t.split("\n"))].join("\n"), full: (t) => t.split("\n").filter((l) => l.trim()).join("\n"), trim: each((l) => l.trim()), spaces: each((l) => l.replace(/[ \t]{2,}/g, " ")), join: (t) => t.split("\n").map((l) => l.trim()).filter(Boolean).join(" "), number: (t) => { let n = 0; return each((l) => (l.trim() ? `${++n}. ${l}` : l))(t); }, bare: each((l) => l.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, "")), into: each((l) => `  ${l}`), out: each((l) => l.replace(/^(\t| {1,2})/, "")), tabs: each((l) => l.replace(/\t/g, "  ")) };

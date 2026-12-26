@@ -27,7 +27,7 @@ import { back, handText, preview, sheet, useUi } from "./ui.js";
 import { Beside, Tray } from "./Tabs.jsx";
 import Folders from "./Folders.jsx";
 import Calendar from "./Month2.jsx";
-import { HomeEdit, Live, Role, Word } from "./Homey.jsx";
+import { HomeEdit, Live, Role, OneTool, Word } from "./Homey.jsx";
 import { cardsOf, toolsOf } from "./homecards.js";
 import { fitNow, habit } from "./rhythm.js";
 import { useOpen, useJobs } from "./kept.js";
@@ -128,6 +128,7 @@ export function Start({ name }) {
     goon: goOn.length > 0 && <section className="c goon"><header><h2>Continue</h2></header><ul className="its">{goOn.map((x) => <Item key={x.name + x.at} Icon={x.Icon} name={x.name} note={x.note} href={x.href} onClick={x.go} />)}</ul></section>,
     today: ui === "desk" ? <Week now={now} /> : <Today day={day} />,
     word: <Word day={day} />,
+    one: <OneTool day={day} />,
     sets: <section className="forc"><h2>Made for</h2><div className="fors">{sets(SETS).map(([v, n, ids]) => <a key={v} href="/tools/" onClick={() => setGroup(`set-${v}`)}><span aria-hidden="true">{ids.slice(0, 3).map(toolOf).map((t) => <Icon key={t.id} t={t} />)}</span><b>{n}</b></a>)}</div></section>,
     site: <a className="c sitec" href="#/build"><Pal /><span><b>Build a website</b><small>With templates and a live preview</small></span><ArrowRight size={18} aria-hidden="true" /></a>,
   };

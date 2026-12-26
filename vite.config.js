@@ -4,7 +4,7 @@ import process from "node:process";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { createReadStream, readdirSync, readFileSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { GUIDES } from "./src/guides.js";
@@ -69,7 +69,7 @@ const facts = {
 // A page of its own for every tool and guide: the same app, with its own title, words for search engines and a card for WhatsApp.
 // Pip Lab stands on its own on search engines: its pages do not name the portfolio.
 // The words stand in the page itself, below the gray shapes, because many search engines and assistants do not run scripts. The app shows the same words (src/About.jsx).
-const WRITTEN = "2026-12-24"; // the day the words below were last changed
+const WRITTEN = "2026-12-26"; // the day the words below were last changed
 const pages = {
   name: "pages", apply: "build", enforce: "post",
   generateBundle(_, bundle) {
@@ -91,7 +91,7 @@ const pages = {
     for (const t of tools) {
       const a = about[t.id]; if (!a || a.steps.length < 2 || a.asked.length < 2 || a.asked.some((q) => !q[0] || !q[1])) this.error(`pages: src/about has no complete words for ${t.id}`);
       const url = `${home}t/${t.id}/`, near = tools.filter((x) => x.group === t.group && x !== t);
-      make(`t/${t.id}/`, a.title, `${a.what} Free, no account, and your files stay on your device.`.slice(0, 300), `<h1>${safe(a.title)}</h1><p>${safe(a.what)}</p><h2>How it works</h2><ol>${a.steps.map((s) => `<li>${safe(s)}</li>`).join("")}</ol><h2>Questions</h2>${a.asked.map(([q, r]) => `<h3>${safe(q)}</h3><p>${safe(r)}</p>`).join("")}<p>It is free, with no account and no watermark. The work happens in your own browser, so your files stay on your device.</p><h2>More tools</h2>${li(near.map(link))}`,
+      make(`t/${t.id}/`, a.title, `${a.what} Free, no account, and your files stay on your device.`.slice(0, 300), `<h1>${safe(a.title)}</h1><p>${safe(a.what)}</p><h2>How it works</h2>${existsSync(`public/demo/${t.id}-2.webp`) ? `<img src="/demo/${t.id}-2.webp" width="720" height="461" loading="lazy" alt="${safe(t.name)} at work in the browser">` : ""}<ol>${a.steps.map((s) => `<li>${safe(s)}</li>`).join("")}</ol><h2>Questions</h2>${a.asked.map(([q, r]) => `<h3>${safe(q)}</h3><p>${safe(r)}</p>`).join("")}<p>It is free, with no account and no watermark. The work happens in your own browser, so your files stay on your device.</p><h2>More tools</h2>${li(near.map(link))}`,
         [{ ...app(t.name, a.what, url), alternateName: a.title }, path2(["All tools", `${home}tools/`], [t.name, url]), { "@type": "FAQPage", mainEntity: a.asked.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) }]);
     }
     make("tools/", "All 75+ free online tools for PDF, photos, video, study and work", "Every free tool of Pip Lab on one page: PDF, Word, Excel, PowerPoint, photos, video, students, creators, developers, money and everyday. No account.", `<h1>All tools</h1>${all}`, [path2(["All tools", `${home}tools/`]), { "@type": "ItemList", itemListElement: tools.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, url: `${home}t/${t.id}/` })) }]);

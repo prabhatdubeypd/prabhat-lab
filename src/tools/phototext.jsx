@@ -1,4 +1,5 @@
 // Words out of photos: printed ones, handwriting and tables. Everything is read on this device.
+import { ENGLISH } from "../region.js";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { FilePenLine, FileType, Trash2, Volume2 } from "lucide-react";
 import { Area, Busy, CopyBtn, Drop, Seg, Tick } from "./kit.jsx";
@@ -43,7 +44,7 @@ function Photo() {
   };
   const read = (how = byHand) => task.run((t) => { clear(); return how ? readInk(t) : readPrint(t); });
   const fix = (p, i, v) => { const l = list.map((x, n) => (n === p ? { ...x, lines: x.lines.map((b, k) => (k === i ? { ...b, text: v, sure: 1, words: [[v, 1]] } : b)) } : x)); setList(l); setText(join(l.map((x) => asText(x.lines)))); };
-  const speak = () => { if (loud) { speechSynthesis.cancel(); setLoud(false); return; } setLoud(true); const l = text.match(/[^.!?।\n]{1,220}(?:[.!?।]+|\s|$)/g) || []; l.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = /[\u0900-\u097f]/.test(t) ? "hi-IN" : "en-IN"; if (i === l.length - 1) u.onend = () => setLoud(false); speechSynthesis.speak(u); }); };
+  const speak = () => { if (loud) { speechSynthesis.cancel(); setLoud(false); return; } setLoud(true); const l = text.match(/[^.!?।\n]{1,220}(?:[.!?।]+|\s|$)/g) || []; l.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = /[\u0900-\u097f]/.test(t) ? "hi-IN" : ENGLISH; if (i === l.length - 1) u.onend = () => setLoud(false); speechSynthesis.speak(u); }); };
   const toTool = (id, end) => { hand([new File([text], `From a photo.${end}`, { type: "text/plain" })]); location.hash = `#/t/${id}`; }, lined = list.some((p) => p.lines);
   return <div className="split even"><div className="c pane">{list.length > 0 && <><Found page={page} now={now?.[0] === at ? now[1] : null} onNow={(i) => { setNow([at, i]); setWay("lines"); setTimeout(() => box.current?.querySelector(`[data-l="${at}-${i}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 60); }} />{list.length > 1 && <div className="pt-pages">{list.map((x, i) => <button type="button" className="b" key={x.id} aria-pressed={i === at} onClick={() => setAt(i)}>{i + 1}</button>)}</div>}</>}
       <Drop many camera="Take a photo" title={list.length ? "Add a page" : "Photos with words"} hint="Notes, letters, books, bills. Straight, sharp and well lit works best." onFiles={(l) => task.run(async () => { for (const file of l) { const p = await picture(file); p.img.close?.(); setList((x) => [...x, { id: uid(), file, name: file.name }]); } setText(""); setRows(null); setSure(null); })} small={list.length > 0} />{list.length > 0 && <>

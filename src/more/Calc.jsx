@@ -1,4 +1,5 @@
 // Scientific calculator, equations, statistics and number systems.
+import { india } from "../region.js";
 import { useEffect, useRef, useState } from "react";
 import { Delete, Trash2 } from "lucide-react";
 import { Area, CopyBtn, Fig, Num, Pick, Seg, Slide, Sure, Tick } from "../tools/kit.jsx";
@@ -48,7 +49,7 @@ function Bases() {
     <Num label="With this number" value={w} onChange={(x) => setW(x.replace(/[^\d-]/g, ""))} /><table className="ca-table"><tbody>{[["AND", n & m], ["OR", n | m], ["XOR", n ^ m], ["NOT", ~n], ["Left 1", n << 1n], ["Right 1", two(n) >> 1n], ["Two’s complement", -n]].map(([l, x]) => <tr key={l}><th scope="row">{l}</th><td>{neg(two(x)).toString()}</td><td>{text(x, 16)}</td></tr>)}</tbody></table>{n >= 32n && n < 0x110000n && <p className="hush">As a letter: {String.fromCodePoint(Number(n))}</p>}</>;
 }
 export function Calculator() {
-  const [mode, setMode] = useSaved("calc-mode", "sum"), [set, setSet] = useSaved("calc-set", { deg: true, digits: 10, lakh: true }), pane = useRef(null);
+  const [mode, setMode] = useSaved("calc-mode", "sum"), [set, setSet] = useSaved("calc-set", { deg: true, digits: 10, lakh: india }), pane = useRef(null);
   useEffect(() => { if (innerWidth <= 900) pane.current?.closest(".tool")?.setAttribute("data-small", ""); }, []);
   return <div className="split" ref={pane}><div className="c pane"><Seg label="Angles" value={set.deg ? "d" : "r"} onChange={(v) => setSet({ ...set, deg: v === "d" })} options={[["d", "Degrees"], ["r", "Radians"]]} /><Slide label="Digits" min={3} max={15} value={set.digits} onChange={(v) => setSet({ ...set, digits: v })} /><Tick label="Commas for lakh and crore" value={set.lakh} onChange={(v) => setSet({ ...set, lakh: v })} />
       <p className="hush">On a computer you can type: * for ×, / for ÷, ^ for power, sqrt(, sin(, Enter for =.</p></div>

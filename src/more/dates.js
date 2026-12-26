@@ -1,6 +1,7 @@
 // Days, ages and birthdays. A day is always the text "2026-12-24", so no time zone can move it.
+import { ENGLISH } from "../region.js";
 export const two = (n) => String(n).padStart(2, "0"), iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`, today = () => iso(new Date()), day = (s) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ""); if (!m) return null; const d = new Date(+m[1], m[2] - 1, +m[3], 12); if (+m[1] < 100) d.setFullYear(+m[1]); return d.getMonth() === m[2] - 1 ? d : null; };
-export const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); }, between = (a, b) => Math.round((day(b) - day(a)) / 864e5), nice = (s, o = { day: "numeric", month: "long", year: "numeric" }) => (day(s) ? day(s).toLocaleDateString("en-IN", o) : "");
+export const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); }, between = (a, b) => Math.round((day(b) - day(a)) / 864e5), nice = (s, o = { day: "numeric", month: "long", year: "numeric" }) => (day(s) ? day(s).toLocaleDateString(ENGLISH, o) : "");
 /** Exact age: whole years, then whole months, then days. */
 export function age(from, to) { let a = day(from), b = day(to); if (!a || !b) return null; const back = a > b; if (back) [a, b] = [b, a]; let y = b.getFullYear() - a.getFullYear(), m = b.getMonth() - a.getMonth(), d = b.getDate() - a.getDate(); if (d < 0) { m--; const last = new Date(b.getFullYear(), b.getMonth(), 0, 12).getDate(); d = Math.max(0, last - a.getDate()) + b.getDate(); } if (m < 0) { y--; m += 12; } return { y, m, d, back, days: Math.round((b - a) / 864e5) }; }
 /** Adds years, months and days the way a calendar does: 31 January + 1 month is the last day of February. */

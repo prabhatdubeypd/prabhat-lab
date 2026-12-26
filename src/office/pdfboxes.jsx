@@ -1,4 +1,5 @@
 // The small windows of the PDF screen.
+import { ENGLISH } from "../region.js";
 import "@fontsource/caveat/400.css";
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -25,7 +26,7 @@ export function SignBox({ go, close }) {
 }
 const STAMPS = [["APPROVED", "#2e7d32"], ["PAID", "#1f4fa3"], ["RECEIVED", "#b3261e"], ["DRAFT", "#6b7280"], ["CONFIDENTIAL", "#b3261e"], ["COPY", "#6b7280"], ["ORIGINAL", "#1f4fa3"], ["URGENT", "#c2410c"], ["COMPLETED", "#2e7d32"], ["CANCELLED", "#b3261e"], ["NOT APPROVED", "#b3261e"], ["FINAL", "#1f4fa3"]];
 export function StampBox({ go, close }) {
-  const [own, setOwn] = useState(false), [o, setO] = useSaved("seal", FIRST); const [t, set] = useState(""), [ink, setInk] = useState("#b3261e"), [day, setDay] = useState(false), under = day ? new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "", put = (x, c) => { close(); go(stamped(x, c, under), 0.24); };
+  const [own, setOwn] = useState(false), [o, setO] = useSaved("seal", FIRST); const [t, set] = useState(""), [ink, setInk] = useState("#b3261e"), [day, setDay] = useState(false), under = day ? new Date().toLocaleString(ENGLISH, { dateStyle: "medium", timeStyle: "short" }) : "", put = (x, c) => { close(); go(stamped(x, c, under), 0.24); };
   if (own) return <div className="stack pd-box"><div className="seal-box"><SealView o={o} /></div><SealMake o={o} set={setO} small /><div className="row"><button type="button" className="b lime" onClick={() => { close(); go(seal(o).toDataURL("image/png"), 0.26); }}>Use it</button><button type="button" className="b" onClick={() => setOwn(false)}>Back</button></div></div>;
   return <div className="stack pd-box"><button type="button" className="b" onClick={() => setOwn(true)}>Make your own round stamp</button><div className="pd-stamps">{STAMPS.map(([x, c]) => <button type="button" key={x} style={{ color: c }} onClick={() => put(x, c)}>{x}</button>)}</div><Tick label="With date and time" value={day} onChange={setDay} /><form className="row nowrap" onSubmit={(e) => { e.preventDefault(); if (t.trim()) put(t.trim(), ink); }}><input aria-label="Your own stamp" placeholder="Your own words" maxLength={30} value={t} onChange={(e) => set(e.target.value)} /><input type="color" aria-label="Color" value={ink} onChange={(e) => setInk(e.target.value)} /><button type="submit" className="b lime" disabled={!t.trim()}>Add</button></form><Drop small title="A picture as a stamp" onFiles={async ([f]) => { const p = await picture(f), src = await asData(await toBlob(shrink(p.img, 1000), "image/png")); close(); go(src, 0.24); }} /></div>;
 }

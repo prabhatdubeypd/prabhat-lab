@@ -1,3 +1,4 @@
+import { ENGLISH } from "../region.js";
 import { lazy, Suspense, useState } from "react";
 import Start from "./Start.jsx";
 import { BOOKS } from "./books.js";
@@ -10,7 +11,7 @@ import { remember } from "../tools/recent.js";
 import { Busy } from "../tools/kit.jsx";
 
 const Edit = lazy(() => import("./ExcelEdit.jsx"));
-const mini = (l) => l && <span className="of-mini">{l.map(([a, b], i) => <span key={i}><b>{a}</b><i>{typeof b === "number" ? b.toLocaleString("en-IN") : b}</i></span>)}</span>;
+const mini = (l) => l && <span className="of-mini">{l.map(([a, b], i) => <span key={i}><b>{a}</b><i>{typeof b === "number" ? b.toLocaleString(ENGLISH) : b}</i></span>)}</span>;
 export function Excel() {
   const [doc, setDoc] = useState(null), task = useTask();
   const open = (f, kept) => task.run(async ({ step }) => { await step(null, "Opening your sheet…"); const { note, ...book } = await openBook(f); if (!kept) remember([f]); const id = kept?.id || newId(), name = kept?.name || base(f.name); openTab({ id, kind: "excel", name, file: f }); setDoc({ id, name, book, note, reading: !kept && small() }); });

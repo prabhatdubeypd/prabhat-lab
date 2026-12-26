@@ -1,4 +1,5 @@
 // The Ask box. It sends nothing anywhere: it knows the clock, sums, units, dates and your own lists.
+import { ENGLISH } from "../region.js";
 import { MAIL } from "../help.js";
 import { between, dayOf, get, nice, plus, put, uid } from "./data.js";
 import { convert, UNIT_WORDS } from "./units.js";
@@ -24,7 +25,7 @@ export function sum(text) {
   const add = () => { let v = mul(); while (/[+-]/.test(s[i] || "")) { const o = s[i++], at = i, b = mul(); v += (o === "+" ? 1 : -1) * (/^\d*\.?\d+%$/.test(s.slice(at, i)) ? v * b : b); } return v; };
   try { const v = add(); return i === s.length && Number.isFinite(v) ? v : null; } catch { return null; }
 }
-const show = (n) => (Math.abs(n) >= 1e15 || (n && Math.abs(n) < 1e-6) ? n.toExponential(4) : Number(n.toFixed(6)).toLocaleString("en-IN", { maximumFractionDigits: 6 }));
+const show = (n) => (Math.abs(n) >= 1e15 || (n && Math.abs(n) < 1e-6) ? n.toExponential(4) : Number(n.toFixed(6)).toLocaleString(ENGLISH, { maximumFractionDigits: 6 }));
 
 const ZONES = { london: "Europe/London", "new york": "America/New_York", dubai: "Asia/Dubai", tokyo: "Asia/Tokyo", sydney: "Australia/Sydney", singapore: "Asia/Singapore", paris: "Europe/Paris", berlin: "Europe/Berlin", toronto: "America/Toronto", "los angeles": "America/Los_Angeles", california: "America/Los_Angeles", chicago: "America/Chicago", moscow: "Europe/Moscow", beijing: "Asia/Shanghai", china: "Asia/Shanghai", japan: "Asia/Tokyo", uk: "Europe/London", usa: "America/New_York", canada: "America/Toronto", australia: "Australia/Sydney", germany: "Europe/Berlin", france: "Europe/Paris", nepal: "Asia/Kathmandu", kathmandu: "Asia/Kathmandu", dhaka: "Asia/Dhaka", bangladesh: "Asia/Dhaka", india: "Asia/Kolkata", delhi: "Asia/Kolkata", mumbai: "Asia/Kolkata", vietnam: "Asia/Ho_Chi_Minh", bangkok: "Asia/Bangkok", thailand: "Asia/Bangkok", bali: "Asia/Makassar", qatar: "Asia/Qatar", riyadh: "Asia/Riyadh", karachi: "Asia/Karachi", colombo: "Asia/Colombo", seoul: "Asia/Seoul", korea: "Asia/Seoul" };
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -75,11 +76,11 @@ export function answer(q, sure) {
   if (/\battendance\b/.test(t)) { const l = get("attendance", []).filter((x) => x.held > 0); return go("attendance", l.length ? l.slice(0, 5).map((x) => `${x.name} ${((x.went / x.held) * 100).toFixed(0)}%`).join(", ") : "No subjects are saved yet."); }
   if (/\b(time|clock|baje)\b/.test(t) && !/timer|zone|table|stamp|convert|track/.test(t)) {
     const z = Object.keys(ZONES).sort((a, b) => b.length - a.length).find((c) => new RegExp(`\\b${c}\\b`).test(t));
-    if (z) return go("time", `It is ${now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: ZONES[z] })} on ${now.toLocaleDateString("en-IN", { weekday: "long", timeZone: ZONES[z] })} in ${z.length < 4 ? z.toUpperCase() : z.replace(/\b\w/g, (c) => c.toUpperCase())}.`);
+    if (z) return go("time", `It is ${now.toLocaleTimeString(ENGLISH, { hour: "numeric", minute: "2-digit", timeZone: ZONES[z] })} on ${now.toLocaleDateString(ENGLISH, { weekday: "long", timeZone: ZONES[z] })} in ${z.length < 4 ? z.toUpperCase() : z.replace(/\b\w/g, (c) => c.toUpperCase())}.`);
     if (/\bin [a-z]/.test(t)) return go("time", "I do not know that place. The time converter has every time zone.");
-    return { say: `It is ${now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}.` };
+    return { say: `It is ${now.toLocaleTimeString(ENGLISH, { hour: "numeric", minute: "2-digit" })}.` };
   }
-  if (/how old|(?:born|birthday|dob).*\d/.test(t)) { const y = t.match(/\b(19|20)\d\d\b/), d = dateIn(t); if (y && d && d <= today) { let a = Number(today.slice(0, 4)) - Number(d.slice(0, 4)); if (today.slice(5) < d.slice(5)) a--; return { say: `${a} years old, which is ${between(d, today).toLocaleString("en-IN")} days.` }; } }
+  if (/how old|(?:born|birthday|dob).*\d/.test(t)) { const y = t.match(/\b(19|20)\d\d\b/), d = dateIn(t); if (y && d && d <= today) { let a = Number(today.slice(0, 4)) - Number(d.slice(0, 4)); if (today.slice(5) < d.slice(5)) a--; return { say: `${a} years old, which is ${between(d, today).toLocaleString(ENGLISH)} days.` }; } }
   if (/how (many|long).*(day|week)|days? (until|till|to|since|left)|when is|what day|which day|what.*date|today'?s date|^date$|^day$|week ?number/.test(t)) {
     const d = dateIn(t) || (/date|day/.test(t) && !/until|till|since|left|between/.test(t) ? today : null);
     if (d) { const n = between(today, d); return { say: n === 0 ? `Today is ${nice(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.` : `${nice(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} ${n > 0 ? `is in ${many(n, "day")}` : `was ${many(-n, "day")} ago`}.` }; }

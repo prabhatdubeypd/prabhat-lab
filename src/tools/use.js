@@ -132,8 +132,9 @@ export function lines(g, text, width) {
 }
 /** Picks the biggest size at which the text fits its box. */
 export function fit(g, text, font, w, h, most, least = 10, gap = 1.2) {
+  const words = String(text).split(/\s+/).filter((x) => x.length < 22); // an ordinary word is never cut in two
   let a = least, b = most, best = { size: least, rows: [] };
-  while (a <= b) { const s = Math.floor((a + b) / 2); g.font = font(s); const rows = lines(g, text, w); if (rows.length * s * gap <= h && rows.every((r) => g.measureText(r).width <= w + 1)) { best = { size: s, rows }; a = s + 1; } else b = s - 1; }
+  while (a <= b) { const s = Math.floor((a + b) / 2); g.font = font(s); const rows = lines(g, text, w); if (rows.length * s * gap <= h && words.every((x) => g.measureText(x).width <= w) && rows.every((r) => g.measureText(r).width <= w + 1)) { best = { size: s, rows }; a = s + 1; } else b = s - 1; }
   g.font = font(best.size); if (!best.rows.length) best.rows = lines(g, text, w);
   return best;
 }

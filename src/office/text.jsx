@@ -1,3 +1,4 @@
+import { ENGLISH } from "../region.js";
 import { lazy, Suspense, useState } from "react";
 import Start from "./Start.jsx";
 import { newId } from "./store.js";
@@ -10,7 +11,7 @@ import { Busy } from "../tools/kit.jsx";
 
 const Edit = lazy(() => import("./TextEdit.jsx"));
 const endOf = (n) => (/\.([a-z0-9]{1,8})$/i.exec(n)?.[1] || "txt").toLowerCase();
-const mini = (...l) => <>{l.map((t, i) => <span key={i} style={{ display: "block", minHeight: "1em", fontWeight: /^#/.test(t) ? 700 : 400 }}>{t}</span>)}</>, day = () => new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+const mini = (...l) => <>{l.map((t, i) => <span key={i} style={{ display: "block", minHeight: "1em", fontWeight: /^#/.test(t) ? 700 : 400 }}>{t}</span>)}</>, day = () => new Date().toLocaleDateString(ENGLISH, { day: "numeric", month: "long", year: "numeric" });
 const NEW = [["Empty text", null, () => ["txt", ""]], ["Empty Markdown", mini("# Title", "Some **bold** words", "- one", "- two"), () => ["md", "# Title\n\n"]],
   ["Meeting notes", mini("# Meeting", "Who was there", "## Decided", "- [ ] Next step"), () => ["md", `# Meeting, ${day()}\n\n**Who was there:** \n\n## Talked about\n\n- \n\n## Decided\n\n- \n\n## Next steps\n\n- [ ] Who does what, until when\n`]],
   ["README", mini("# Project", "What it does", "## Start", "```npm start```"), () => ["md", "# Project name\n\nOne or two lines on what it does and who it is for.\n\n## Start\n\n```\nnpm install\nnpm start\n```\n\n## How to use it\n\n1. \n2. \n\n## Licence\n\nMIT\n"]],

@@ -1,6 +1,7 @@
 // What a new Word document can start with. All names and places in it are for the reader to fill in.
+import { ENGLISH } from "../region.js";
 const t = (s) => [{ t: s }], p = (s, more = {}) => ({ runs: s ? t(s) : [], ...more }), b = (s) => ({ runs: [{ t: s, b: true }] }), li = (s, k = "ul") => ({ li: k, runs: t(s) }), row = (...c) => c.map((x) => (x ? [{ runs: t(x) }] : []));
-const today = () => new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+const today = () => new Date().toLocaleDateString(ENGLISH, { day: "numeric", month: "long", year: "numeric" });
 export const PAPERS = [
   ["Blank page", null, () => []],
   ["Letter", ["Your name", "Address", "", "Dear Sir or Madam,", "I am writing to…"], () => [p("Your name", { gap: 0 }), p("Your address", { gap: 0 }), p("Phone and email", { gap: 14 }), p(today(), { gap: 14 }), p("To", { gap: 0 }), p("Name of the person", { gap: 0 }), p("Their address", { gap: 14 }), { runs: [{ t: "Subject: ", b: true }, { t: "what this letter is about", b: true }] }, p("Dear Sir or Madam,"), p("Start with why you are writing. Say it in one or two sentences."), p("Then give the details that matter, with dates and numbers."), p("End with what you would like to happen next."), p("Yours faithfully,", { gap: 30 }), p("Your name")]],
