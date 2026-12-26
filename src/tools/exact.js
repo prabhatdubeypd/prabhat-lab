@@ -127,5 +127,5 @@ export async function tapped(img, at, step, signal) {
   // the person whose frame fits the outline best, if there is one
   let who = null, top = 0.45; for (const b of under) { const f = b.map((v, i) => v * (i % 2 ? H : W)), w = Math.min(f[2], z[2]) - Math.max(f[0], z[0]), h = Math.min(f[3], z[3]) - Math.max(f[1], z[1]), s = w > 0 && h > 0 ? (w * h) / (area(f) + area(z) - w * h) : 0; if (s > top) { top = s; who = b; } } if (who) return { ...(await person(img, who, [who], people, step, signal)), who };
   const share = area(z) / (W * H), near = share < 0.4 ? await closer(img, rough, wider(z, 0.2, Math.max(W, H) * 0.06, W, H), (was, w, h, to) => ({ yes: [to(at)] }), step, signal) : null; let t = rough; if (near) { const c = canvas(W, H); c.getContext("2d").drawImage(near.c, near.x, near.y); t = shrink(c, ROOM); c.width = 0; }
-  const s = sized(W, H), { m, box } = grown(t, s.width, s.height, Math.max(2, Math.max(s.width, s.height) / (near ? 280 : 170))); return box && { m, box: box.map((v) => (v * W) / m.width), keep: [] };
+  const s = sized(W, H), { m, box } = grown(t, s.width, s.height, Math.max(4, Math.max(s.width, s.height) / (near ? 280 : 170))); return box && { m, box: box.map((v) => (v * W) / m.width), keep: [] };
 }
