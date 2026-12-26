@@ -3,6 +3,7 @@ import { Coffee, FileCheck2, RotateCcw, Share2, X } from "lucide-react";
 import { Cup } from "./Chai.jsx";
 import { hand, toolsFor } from "./tools/inbox.js";
 import { toolOf } from "./tools/list.js";
+import { TIPS } from "./tips.js";
 import { canShare, size } from "./tools/use.js";
 import { Shot } from "./tools/kit.jsx";
 import { useUi } from "./ui.js";
@@ -21,5 +22,6 @@ export default function Done({ id }) {
     {ui && file && canShare(blob, name) && <button type="button" className="b lime done-share" onClick={() => navigator.share({ files: [file] }).catch(() => {})}><Share2 size={17} />Share it</button>}
     <p className="ok-line"><i className="joy" aria-hidden="true" /><b>{blob ? "Saved" : "All done"}</b>{blob && <em>{name}, {size(blob.size)}</em>}</p>
     {(next.length > 0 || id) && <div className="row">{id && <button type="button" className="b" onClick={() => { set(null); dispatchEvent(new Event("lab-again")); }}><RotateCcw size={16} />Do another</button>}{!ui && file && canShare(blob, name) && <button type="button" className="b" onClick={() => navigator.share({ files: [file] }).catch(() => {})}><Share2 size={16} />Share it</button>}{next.map((t) => <a key={t.id} className="b" href={`/t/${t.id}/`} onClick={() => { hand([file]); set(null); }}><t.Icon size={16} />{t.name}</a>)}</div>}
+    {TIPS[id] && <p className="done-tip">{TIPS[id]}</p>}{/social|media|design/.test(toolOf(id)?.group || "") && <p className="done-tip" data-nosnippet="">Need it done for you? Write to <a className="as-link" href="mailto:contact@prabhatdubey.com?subject=A%20project">contact@prabhatdubey.com</a></p>}
     <div className="thanks"><p><b>Did Pip help?</b> Pip Lab is free. A chai keeps it going.</p><button type="button" className="b lime" onClick={() => setCup(true)}><Coffee size={16} />Buy Pip a chai</button></div></section>;
 }

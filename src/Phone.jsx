@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpenCheck, Camera, Check, ChevronRight, ClipboardPaste, Coffee, CloudOff, Database, FileText, FolderHeart, Globe, House, Image, Languages, LayoutGrid, LifeBuoy, ListPlus, Mail, Mic, Moon, NotebookPen, Pencil, Plus, Search, ShieldCheck, Smartphone, Smile, Sparkle, Star, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenCheck, Camera, Check, ChevronRight, ClipboardPaste, Coffee, CloudOff, Database, FileText, FolderHeart, Globe, House, Image, Keyboard, Languages, LayoutGrid, LifeBuoy, ListPlus, Mail, Mic, Moon, NotebookPen, Palette, Pencil, Plus, Scale, Search, ShieldCheck, Smartphone, Smile, Sparkle, Star, UserRound, WandSparkles, X } from "lucide-react";
 import { Finder, Sheet, Tongue, YourData } from "./Bar.jsx";
 import { Active, Focus, Week } from "./Desk.jsx";
 import Install from "./Install.jsx";
@@ -9,6 +9,9 @@ import { Cup } from "./Chai.jsx";
 import { Pal } from "./Eyes.jsx";
 import PipEdit from "./PipEdit.jsx";
 import { useDark } from "./dark.js";
+import { Keys, Looks, Month } from "./More.jsx";
+import { near, sets } from "./region.js";
+import { grant, wish } from "./wish.js";
 import { mail, problem } from "./help.js";
 import { LANGS, lang } from "./lang.js";
 import { SETS } from "./sets.js";
@@ -43,9 +46,14 @@ function Item({ Icon: I, name, note, href, onClick, side, out }) {
 /* ---------- the menu, and the panels it opens ---------- */
 const TABS = [["", "Home", House], ["tools", "Tools", LayoutGrid], null, ["saved", "Saved", FolderHeart], ["me", "Me", UserRound]];
 export function Dock({ page, name, onName, hidden, tool }) {
-  const [open, setOpen] = useState(""), trouble = useTrouble(), close = () => setOpen("");
+  const [open, setOpen] = useState(""), trouble = useTrouble(), [dark, setDark] = useDark(), flip = useRef(null), close = () => setOpen("");
+  useEffect(() => { flip.current = () => setDark(!dark); });
   useEffect(() => {
-    const on = (e) => setOpen(e.detail), k = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen("find"); } };
+    const on = (e) => setOpen(e.detail), k = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); return setOpen("find"); }
+      if (e.defaultPrevented || document.querySelector("dialog[open]")) return; const key = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey, menu = !location.hash.startsWith("#/t/") && !location.hash.startsWith("#/edit");
+      if (cmd && key === "s" && !e.shiftKey) { const b = document.querySelector(".tool .st-go, .tool .act-bar .lime"); if (b) { e.preventDefault(); if (!b.disabled) b.click(); } return; } if (cmd && key === "j") { e.preventDefault(); return setOpen("ask"); }
+      if (cmd || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return; if (e.key === "?") return setOpen("keys"); if (!menu) return;
+      if (key === "/") { e.preventDefault(); setOpen("find"); } else if (key === "h") location.hash = "#/"; else if (key === "t") location.hash = "#/tools"; else if (key === "s") location.hash = "#/saved"; else if (key === "d") flip.current(); };
     // the small tap that apps give; iPhones do not offer it to websites
     const tap = (e) => { if (e.pointerType === "touch" && !preview && e.target.closest?.("button, a, [role=button]")) navigator.vibrate?.(7); };
     addEventListener("lab-sheet", on); addEventListener("keydown", k); addEventListener("click", tap);
@@ -53,7 +61,7 @@ export function Dock({ page, name, onName, hidden, tool }) {
   }, []);
   return <>{!hidden && <nav className="dock" aria-label="Main"><a className="dock-pip" href="#/" aria-label="Pip Lab, home" tabIndex={-1}><Pal /></a>{TABS.map((x) => { if (!x) return <button type="button" key="+" className="dock-plus" aria-label="Start something" onClick={() => setOpen("plus")}><Plus size={24} /></button>; const [id, n, I] = x; return <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined} onClick={() => { if (page === id) scrollTo({ top: 0, behavior: "smooth" }); }}><I size={21} strokeWidth={page === id ? 2.4 : 1.9} /><span>{n}</span></a>; })}</nav>}
     {trouble && <p role="alert" className="oops wide">{trouble}</p>}
-    {open === "find" && <Finder close={close} ask />}{open === "tongue" && <Tongue close={close} />}{open === "data" && <YourData close={close} name={name} onName={onName} />}{open === "cup" && <Cup close={close} />}{open === "pip" && <PipEdit close={close} name={name} onName={onName} />}{open === "plus" && <Begin close={close} />}{open === "ask" && <Calm close={close}><Suspense fallback={null}><Chat close={close} id={tool} onName={onName} /></Suspense></Calm>}</>;
+    {open === "keys" && <Keys close={close} />}{open === "looks" && <Looks close={close} />}{open === "find" && <Finder close={close} ask />}{open === "tongue" && <Tongue close={close} />}{open === "data" && <YourData close={close} name={name} onName={onName} />}{open === "cup" && <Cup close={close} />}{open === "pip" && <PipEdit close={close} name={name} onName={onName} />}{open === "plus" && <Begin close={close} />}{open === "ask" && <Calm close={close}><Suspense fallback={null}><Chat close={close} id={tool} onName={onName} /></Suspense></Calm>}</>;
 }
 
 const TEXTS = ["caption", "handwriting", "qr", "quote", "text-video", "teleprompter", "json", "compare"];
@@ -108,7 +116,7 @@ export function Start({ name }) {
     <section className="c quickc"><div className="tls">{mine.map((t) => <Tile key={t.id} t={t} />)}<a className="tl" href="/tools/" onClick={() => setGroup("")}><span className="gi is-all"><LayoutGrid size={21} strokeWidth={1.9} /></span><b>All tools</b></a></div></section>
     {goOn.length > 0 && <section className="c goon"><header><h2>Continue</h2></header><ul className="its">{goOn.map((x) => <Item key={x.name + x.at} Icon={x.Icon} name={x.name} note={x.note} href={x.href} onClick={x.go} />)}</ul></section>}
     {ui === "desk" ? <Week now={now} /> : <Today day={day} />}
-    <section className="forc"><h2>Made for</h2><div className="fors">{SETS.map(([v, n, ids]) => <a key={v} href="/tools/" onClick={() => setGroup(`set-${v}`)}><span aria-hidden="true">{ids.slice(0, 3).map(toolOf).map((t) => <Icon key={t.id} t={t} />)}</span><b>{n}</b></a>)}</div></section>
+    <section className="forc"><h2>Made for</h2><div className="fors">{sets(SETS).map(([v, n, ids]) => <a key={v} href="/tools/" onClick={() => setGroup(`set-${v}`)}><span aria-hidden="true">{ids.slice(0, 3).map(toolOf).map((t) => <Icon key={t.id} t={t} />)}</span><b>{n}</b></a>)}</div></section>
     <a className="c sitec" href="#/build"><Pal /><span><b>Build a website</b><small>With templates and a live preview</small></span><ArrowRight size={18} aria-hidden="true" /></a>
     <Install strip /></main>;
 }
@@ -119,16 +127,19 @@ export function Shelf({ at }) {
   const [q, setQ] = useState(""), [group, setGroup] = useSaved("group", ""), [stars] = useSaved("stars", EMPTY), row = useRef(null), side = at !== undefined;
   useEffect(() => { if (!side) document.title = "All 75+ free online tools | Pip Lab"; }, [side]);
   const set = SETS.find((s) => `set-${s[0]}` === group), tabs = [["", "All"], ...(set ? [[group, set[1]]] : []), ...(stars.length || group === "stars" ? [["stars", "Favourites"]] : []), ...GROUPS], find = q.trim();
-  const list = useMemo(() => (find ? findTools(find) : set ? set[2].map(toolOf).filter(Boolean) : group === "stars" ? TOOLS.filter((t) => stars.includes(t.id)) : findTools("", group)), [find, group, set, stars]);
+  const list = useMemo(() => (find ? findTools(find) : set ? set[2].map(toolOf).filter(Boolean) : group === "stars" ? TOOLS.filter((t) => stars.includes(t.id)) : near(findTools("", group))), [find, group, set, stars]);
   useEffect(() => { const b = row.current?.querySelector('[aria-pressed="true"]'); if (b) row.current.scrollTo({ left: b.offsetLeft - 60, behavior: "smooth" }); }, [group]);
   const seen = useRef(null); useEffect(() => { if (side) seen.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" }); }, [side, at]);
   const body = side ? (find || group ? [["", list]] : GROUPS.map(([g, n]) => [n, list.filter((t) => t.group === g)])).map(([n, l]) => l.length > 0 && <div key={n || "x"}>{n && <h2>{n}</h2>}<ul>{l.map((t) => <li key={t.id}><a href={`/t/${t.id}/`} aria-current={t.id === at || undefined} onPointerDown={warm(t)}><Icon t={t} /><b>{t.name}</b></a></li>)}</ul></div>)
     : find || group ? <ul className="c lns">{list.map((t) => <Line key={t.id} t={t} />)}</ul>
       : GROUPS.map(([g, n]) => <section key={g} className="c shelf"><h2>{n}</h2><div className="tls">{list.filter((t) => t.group === g).map((t) => <Tile key={t.id} t={t} />)}{g === "dev" && <a className="tl" href="#/build"><span className="gi" data-g="dev"><Globe size={21} strokeWidth={1.9} /></span><b>Build a website</b></a>}</div></section>);
+  const does = find && !side ? wish(find) : null, doIt = () => { grant(does); location.hash = `#/t/${does.id}`; };
+  const [uses] = useSaved("uses", NONE), last = useMemo(() => (side || find || group ? [] : [...new Set(Object.keys(uses).sort().reverse().flatMap((d) => Object.keys(uses[d] || {}).reverse()))].map(toolOf).filter(Boolean).slice(0, 4)), [uses, side, find, group]);
   const Box = side ? "aside" : "main";
   return <Box className={side ? "sidel" : "ap ap-tools"} ref={seen} aria-label={side ? "Tools" : undefined}><div className="ap-top">{!side && <h1>75+ free tools</h1>}
-    <div className="find-b"><Search size={18} aria-hidden="true" /><input aria-label="Search the tools" placeholder={side ? "Find a tool" : "Search: pdf, resume, gst, reels…"} value={q} spellCheck="false" enterKeyHint="search" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && list[0]) location.hash = `#/t/${list[0].id}`; }} />{q && <button type="button" className="ib" aria-label="Clear" onClick={() => setQ("")}><X size={16} /></button>}</div>
+    <div className="find-b"><Search size={18} aria-hidden="true" /><input aria-label="Search the tools" placeholder={side ? "Find a tool" : "Search: pdf, resume, gst, reels…"} value={q} spellCheck="false" enterKeyHint="search" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && does) doIt(); else if (e.key === "Enter" && list[0]) location.hash = `#/t/${list[0].id}`; }} />{q && <button type="button" className="ib" aria-label="Clear" onClick={() => setQ("")}><X size={16} /></button>}</div>
     <div className="chips" role="group" aria-label="Show tools for" ref={row}>{tabs.map(([v, n]) => <button type="button" key={v} aria-pressed={!find && group === v} onClick={() => { setQ(""); setGroup(v); if (!side) scrollTo(0, 0); }}>{n}</button>)}</div></div>
+    {does && <button type="button" className="c wish" onClick={doIt}><WandSparkles size={19} aria-hidden="true" /><b>{does.say}</b><ArrowRight size={17} aria-hidden="true" /></button>}{last.length > 1 && <section className="c shelf"><h2>Used last</h2><div className="tls">{last.map((t) => <Tile key={t.id} t={t} />)}</div></section>}
     {body}{!list.length && <p className="c">{group === "stars" && !find ? "No favourites yet. Press the star on a tool." : `Nothing matches “${q}”. Try one word, like “pdf” or “photo”.`}</p>}</Box>;
 }
 
@@ -148,13 +159,13 @@ export function Saved() {
 
 /* ---------- Me ---------- */
 export function Me({ name, onName }) {
-  const [dark, setDark] = useDark(), [typed, setTyped] = useState(name === "friend" ? "" : name), ms = useNow(60000), now = new Date(ms), was = name === "friend" ? "" : name;
+  const ui = useUi(), [dark, setDark] = useDark(), [typed, setTyped] = useState(name === "friend" ? "" : name), ms = useNow(60000), now = new Date(ms), was = name === "friend" ? "" : name;
   useEffect(() => { document.title = "Me | Pip Lab"; }, []);
   return <main className="ap"><section className="c who"><button type="button" className="who-pip" aria-label="Edit Pip" onClick={() => sheet("pip")}><Pal /></button><form onSubmit={(e) => { e.preventDefault(); onName(typed.trim().slice(0, 40)); document.activeElement?.blur(); }}><label><span>Your name</span><input value={typed} maxLength={40} placeholder="What should I call you?" autoComplete="given-name" enterKeyHint="done" onChange={(e) => setTyped(e.target.value)} /></label>{typed.trim() !== was && <button className="b lime">Save</button>}</form></section>
     <div className="two"><Focus now={now} /><Active now={now} /></div>
-    <Install />
-    <section className="c"><ul className="its"><Item Icon={Smile} name="Edit Pip" note="Its shape, eyes, colour and your name" onClick={() => sheet("pip")} /><Item Icon={Languages} name="Language" onClick={() => sheet("tongue")} side={<em data-as-is>{LANGS.find((x) => x[0] === lang)[1]}</em>} /><li><label className="it"><Moon size={19} strokeWidth={1.9} aria-hidden="true" /><span><b>Dark colours</b></span><span className="ticks"><input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /></span></label></li><Item Icon={CloudOff} name="Use without internet" note="Keep all tools on this device" href="#/offline" />{!apple && <Item Icon={Smartphone} name="Android app" note="Open files from WhatsApp with Pip Lab" href="#/app" />}<Item Icon={Database} name="Backup and saved data" note="Download it, or move to another device" onClick={() => sheet("data")} /></ul></section>
-    <section className="c"><ul className="its"><Item Icon={BookOpenCheck} name="Guides" note="Short steps for common jobs" href="/how/" /><Item Icon={Sparkle} name="What’s new" href="#/new" /><Item Icon={ShieldCheck} name="Your files stay with you" note="They are never uploaded" href="#/privacy" /></ul></section>
+    <Month /><Install />
+    <section className="c"><ul className="its"><Item Icon={Smile} name="Edit Pip" note="Its shape, eyes, colour and your name" onClick={() => sheet("pip")} /><Item Icon={Languages} name="Language" onClick={() => sheet("tongue")} side={<em data-as-is>{LANGS.find((x) => x[0] === lang)[1]}</em>} /><li><label className="it"><Moon size={19} strokeWidth={1.9} aria-hidden="true" /><span><b>Dark colours</b></span><span className="ticks"><input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /></span></label></li><Item Icon={Palette} name="Look and sound" note="Colour, bigger words, a sound when it is ready" onClick={() => sheet("looks")} /><Item Icon={CloudOff} name="Use without internet" note="Keep all tools on this device" href="#/offline" />{!apple && <Item Icon={Smartphone} name="Android app" note="Open files from WhatsApp with Pip Lab" href="#/app" />}<Item Icon={Database} name="Backup and saved data" note="Download it, or move to another device" onClick={() => sheet("data")} /></ul></section>
+    <section className="c"><ul className="its"><Item Icon={BookOpenCheck} name="Guides" note="Short steps for common jobs" href="/how/" /><Item Icon={Sparkle} name="What’s new" href="#/new" />{ui === "desk" && <Item Icon={Keyboard} name="Keyboard shortcuts" note="Or press ? on any page" onClick={() => sheet("keys")} />}<Item Icon={Scale} name="Pip Lab and paid tools" note="An honest look" href="#/compare" /><Item Icon={ShieldCheck} name="Your files stay with you" note="They are never uploaded" href="#/privacy" /></ul></section>
     <section className="c"><ul className="its"><Item Icon={LifeBuoy} name="Report a problem" href={problem("Me")} /><Item Icon={Mail} name="Send a message" href={mail("Hello from Pip Lab")} /><Item Icon={Coffee} name="Buy Pip a chai" note="Every tool stays free either way" onClick={() => sheet("cup")} /></ul></section>
     <p className="by-line">Made by <a href="https://www.instagram.com/prabhatcreatives/" target="_blank" rel="noopener noreferrer">Prabhatcreatives</a></p></main>;
 }

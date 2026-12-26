@@ -70,8 +70,10 @@ export function CopyBtn({ text, children = "Copy", className = "b", small }) {
 
 /** What usually helps. */
 const tip = (e) => (/password/i.test(e) ? "Unlock PDF is with the other document tools. You need to know the password." : /internet|network|fetch|did not answer|download/i.test(e) ? "Check your internet, then try again." : /memory|too big|too large|space/i.test(e) ? "Close other tabs, or try a smaller file. A computer can take bigger files than a phone." : /damaged|cannot be opened|could not open|not a picture/i.test(e) ? "Try to open the file in another app first. If it fails there too, the file itself is broken." : "");
+/** Faults that another tool can put right. */
+const CURE = [[/locked with a password|password/i, "unlock-pdf", "Open Unlock PDF"], [/PDF is damaged/i, "repair-pdf", "Try Repair PDF"], [/HEIC/i, "convert-image", "Open Convert images"], [/too big for/i, "compress-image", "Make it smaller first"]];
 export function Busy({ task, children = "Working…" }) {
-  if (task.error) return <div role="alert" className="oops sad"><i aria-hidden="true" /><p>{task.error}{tip(task.error) && <span>{tip(task.error)}</span>}<a className="as-link" href={problem(document.title.replace(/ \| Pip Lab$/, ""), task.error)}>Tell us about it</a></p></div>;
+  if (task.error) return <div role="alert" className="oops sad"><i aria-hidden="true" /><p>{task.error}{tip(task.error) && <span>{tip(task.error)}</span>}{CURE.filter(([re, id]) => re.test(task.error) && !location.hash.includes(id)).slice(0, 1).map(([, id, n]) => <a key={id} className="b" href={`/t/${id}/`}>{n}</a>)}<a className="as-link" href={problem(document.title.replace(/ \| Pip Lab$/, ""), task.error)}>Tell us about it</a></p></div>;
   if (!task.busy) return null;
   return <div className="busy" role="status"><span>{task.note || children}</span>{task.p !== null && <b>{Math.round(task.p * 100)}%{task.left > 2 && <small> about {task.left < 60 ? `${Math.ceil(task.left / 5) * 5} s` : `${Math.ceil(task.left / 60)} min`} left</small>}</b>}<button type="button" className="b" onClick={task.cancel}>Stop</button><i className={task.p === null ? "is-wait" : ""} style={{ width: task.p === null ? undefined : `${task.p * 100}%` }} /></div>;
 }

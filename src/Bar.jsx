@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Search, WandSparkles, X } from "lucide-react";
 import { backup, restore, wipe, dayOf } from "./tools/data.js";
 import { useRecent } from "./tools/recent.js";
 import { download, say } from "./tools/use.js";
 import { findTools, TOOLS } from "./tools/list.js";
+import { grant, wish } from "./wish.js";
+import { near } from "./region.js";
 import { askPip } from "./pipai/open.js";
 import { Sure, Tick } from "./tools/kit.jsx";
 import { lang, LANGS, speak } from "./lang.js";
@@ -30,11 +32,13 @@ export function Sheet({ label, close, children, className = "" }) {
 export function Finder({ close, ask }) {
   const box = useRef(null), [q, setQ] = useState(""), [at, setAt] = useState(0);
   useEffect(() => { box.current.showModal(); }, []);
-  const list = (q.trim() ? findTools(q) : TOOLS).slice(0, 40);
+  const list = (q.trim() ? findTools(q) : near(TOOLS)).slice(0, 40);
   const go = (t) => { close(); if (t) location.hash = `#/t/${t.id}`; };
+  const does = q.trim() ? wish(q) : null, doIt = () => { grant(does); close(); location.hash = `#/t/${does.id}`; };
   const reply = () => { close(); setTimeout(() => askPip(q.trim())); };
   return <dialog ref={box} className="pop finder" aria-label="Find a tool" onClose={close} onClick={(e) => e.target === box.current && close()}>
-    <div className="find"><Search size={18} aria-hidden="true" /><input autoFocus aria-label="Find a tool" placeholder="What do you need to do?" value={q} spellCheck="false" enterKeyHint="search" onChange={(e) => { setQ(e.target.value); setAt(0); }} onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + list.length) % Math.max(1, list.length)); } if (e.key === "Enter") { e.preventDefault(); if (ask && q.trim() && (!list.length || /^(add|remind|todo|note)\b|\d/i.test(q.trim()))) reply(); else go(list[at]); } }} /><button type="button" className="ib" aria-label="Close" onClick={close}><X size={18} /></button></div>
+    <div className="find"><Search size={18} aria-hidden="true" /><input autoFocus aria-label="Find a tool" placeholder="What do you need to do?" value={q} spellCheck="false" enterKeyHint="search" onChange={(e) => { setQ(e.target.value); setAt(0); }} onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + list.length) % Math.max(1, list.length)); } if (e.key === "Enter") { e.preventDefault(); if (does) doIt(); else if (ask && q.trim() && (!list.length || /^(add|remind|todo|note)\b|\d/i.test(q.trim()))) reply(); else go(list[at]); } }} /><button type="button" className="ib" aria-label="Close" onClick={close}><X size={18} /></button></div>
+    {does && <button type="button" className="askp is-wish" onClick={doIt}><WandSparkles size={18} aria-hidden="true" /><span><b>{does.say}</b></span></button>}
     {ask && q.trim() && <button type="button" className="askp" onClick={reply}><i aria-hidden="true" /><span>Ask Pip: <b>{q.trim()}</b></span></button>}
     <ul>{list.map((t, i) => <li key={t.id}><a href={`/t/${t.id}/`} aria-current={i === at || undefined} ref={(n) => { if (i === at) n?.scrollIntoView({ block: "nearest" }); }} onClick={close} onPointerEnter={() => t.load().catch(() => {})}><t.Icon size={18} /><b>{t.name}</b><span>{t.what}</span></a></li>)}</ul>
     {!list.length && <p className="hush pad">No tool does that yet. Try one word, like “pdf” or “photo”.</p>}

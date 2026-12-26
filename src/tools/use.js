@@ -1,3 +1,4 @@
+import { get, made } from "./data.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export const size = (n) => (n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(n < 1e5 ? 1 : 0)} KB` : `${(n / 1e6).toFixed(1)} MB`);
@@ -15,11 +16,16 @@ export function download(blob, name) {
   if (!/^lab-backup/.test(name)) finished(blob, name);
 }
 /** Tells the page that somebody has what they came for. */
-export const finished = (blob = null, name = "") => dispatchEvent(new CustomEvent("lab-done", { detail: { blob, name } }));
+export function finished(blob = null, name = "") { if (blob) made(blob.size); if (get("set-done-sound", false)) chime(); dispatchEvent(new CustomEvent("lab-done", { detail: { blob, name } })); }
+/** Two soft notes, and a small shake on phones that can. */
+export function chime() {
+  navigator.vibrate?.([30, 50, 30]);
+  try { const a = new AudioContext(), g = a.createGain(); g.connect(a.destination); [660, 880].forEach((f, i) => { const o = a.createOscillator(), t = a.currentTime + i * 0.16; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.14); }); g.gain.value = 0.08; setTimeout(() => a.close(), 900); } catch { /* no sound allowed */ }
+}
 /** For work that took a while and finished while the person was looking at something else. */
 function ring() {
   const was = document.title; document.title = `✓ Ready | ${was}`; document.addEventListener("visibilitychange", () => { if (document.title.startsWith("✓")) document.title = was; }, { once: true });
-  try { const a = new AudioContext(), g = a.createGain(); g.connect(a.destination); [660, 880].forEach((f, i) => { const o = a.createOscillator(), t = a.currentTime + i * 0.16; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 0.14); }); g.gain.value = 0.08; setTimeout(() => a.close(), 900); } catch { /* no sound allowed */ }
+  chime();
 }
 export const canShare = (blob, name) => { try { return phone() && !!navigator.canShare?.({ files: [new File([blob], name, { type: blob.type })] }); } catch { return false; } };
 

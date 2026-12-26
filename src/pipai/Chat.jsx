@@ -9,6 +9,7 @@ import { findTools, toolOf } from "../tools/list.js";
 import { BRAIN_MB, brainNow, forget, hush, look, sleep, speak, stopWake, useBrain, wake } from "./brain.js";
 import { chatter, draft } from "./drafts.js";
 import { facts, find, known, questions } from "./know.js";
+import { grant, wish } from "../wish.js";
 import { taken } from "./open.js";
 import { line, nameOf, plainOf, press, tongueOf, toolIn, voiceOf } from "./tongue.js";
 import { canListen, canSpeak, firstTalk, listen, quiet, say, stopListening, talker, TALKS } from "./voice.js";
@@ -41,6 +42,7 @@ export default function Chat({ close, id, onName }) {
     const add = (o) => { put((l) => [...l, { id: uid(), who: "pip", ...o }]); return [o.text, ...(o.steps || [])].join(" "); }, far = k !== "en", easy = far ? plainOf(text) : text, english = k === "en" || k === "hl";
     const small = chatter(text); if (small) return add({ text: small[0] === "@" ? line(k, small.slice(1)) : small });
     const ready = k === "en" && draft(text); if (ready) return add({ text: ready, writes: true, ready: true });
+    const w = wish(easy); if (w) { grant(w); const [n] = [toolOf(w.id).name]; setTimeout(() => { if (alive.current) { close(); location.hash = `#/t/${w.id}`; } }, 2200); return add({ text: far ? line(k, "opening", n) : `${w.say}: opening ${n}, already set. Choose your file there.`, tools: [w.id] }); }
     const writes = WRITES.test(easy), sure = !writes && answer(easy, true); if (sure) { if (sure.name) onName?.(sure.name.slice(0, 40)); return add({ text: far ? sure.say.replace(/^It is (.+?)(?: on \w+)? in (.+)\.$/, "$2: $1").replace(/ is (?=[-\d₹$€£])/, " = ") : sure.say, tools: sure.go ? [sure.go] : [] }); }
     const near = find(easy, id), named = async (x) => (!english && (await toolIn(k, x))) || [toolOf(x).name, ""];
     // "open my excel sheet": Pip opens it

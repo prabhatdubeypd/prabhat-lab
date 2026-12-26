@@ -1,6 +1,7 @@
 // Everything the tools remember lives in this browser. Reads are instant, because it is all loaded once.
 import { useCallback, useSyncExternalStore } from "react";
 import { openDB } from "idb";
+import { remember } from "../versions.js";
 
 const db = openDB("lab-tools", 1, { upgrade(d) { d.createObjectStore("kv"); } });
 const mem = new Map(), subs = new Set(), dirty = new Set();
@@ -40,12 +41,13 @@ addEventListener("visibilitychange", () => { if (document.visibilityState === "h
 addEventListener("pagehide", flush);
 if (tabs) tabs.onmessage = (e) => { const [k, v] = e.data; if (v === undefined) mem.delete(k); else mem.set(k, v); tell(); };
 
-const NO_UNDO = /^(stars|uses|group|pip|todo|notes)$|^set-/;
+const NO_UNDO = /^(stars|uses|group|pip|todo|notes)$|^set-|^old-/;
 export const get = (k, first) => (mem.has(k) ? mem.get(k) : first);
 export function put(k, v) {
   const was = mem.get(k);
   // something was taken out of a saved list by hand: it can come back
   if (Array.isArray(was) && Array.isArray(v) && v.length < was.length && !NO_UNDO.test(k) && navigator.userActivation?.isActive !== false) { const n = was.length - v.length; queueMicrotask(() => dispatchEvent(new CustomEvent("lab-undo", { detail: { n, back: () => put(k, mem.get(k) === v ? was : [...(mem.get(k) || []), ...was.filter((x) => !v.includes(x))]) } }))); }
+  if (v !== undefined && was !== v) remember(k, was);
   if (v === undefined) mem.delete(k); else mem.set(k, v);
   dirty.add(k); tabs?.postMessage([k, v]); tell();
   clearTimeout(timer); timer = setTimeout(flush, 250);
@@ -71,6 +73,8 @@ export function used(id) {
   for (const k of Object.keys(all)) if (between(k, day) > 30) delete all[k];
   put("uses", all);
 }
+/** Counts what was made, for the page Me. */
+export function made(bytes) { const all = { ...get("made", {}) }, day = dayOf(), t = all[day] || { n: 0, b: 0 }; all[day] = { n: t.n + 1, b: t.b + bytes }; for (const k of Object.keys(all)) if (between(k, day) > 60) delete all[k]; put("made", all); }
 /** Adds focused minutes to today. */
 export function focused(minutes) { const all = { ...get("focus", {}) }, day = dayOf(); all[day] = (all[day] || 0) + minutes; put("focus", all); }
 
