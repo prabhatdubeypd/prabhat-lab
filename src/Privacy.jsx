@@ -14,6 +14,7 @@ const NET = [
   "The background remover, the face finder, the handwriting reader and the automatic subtitles download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
   "Pip’s writing part, a small language model, is one download from Hugging Face, and only if you turn it on. It then runs on your device, so what you ask and what Pip writes are not sent. If your browser has a language model of its own, Pip uses that one, on your device too.",
   "The API tester sends your request straight from your browser to the address you typed. Tokens and passwords are not saved.",
+  "If you answer “Was this useful?” under a tool, the name of the tool and your yes or no are added to a count for that day in our own database at Supabase. Nothing about you, your device or your files is saved with it.",
   "If you connect a phone as the teleprompter’s remote, the button presses go between your two devices through our own small server at Supabase. The script, the sound and the video do not.",
   "If you send files between your phone and your computer in My documents, that same server helps the two find each other: it passes on the technical details of the connection, such as local network addresses, and does not keep them. The files go straight from one device to the other over your Wi-Fi, encrypted, and never through a server.",
   "Citations sends only the ISBN or DOI you typed to Open Library or Crossref, when you press Find.",

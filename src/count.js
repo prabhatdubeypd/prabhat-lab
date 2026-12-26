@@ -73,6 +73,11 @@ export function choose(v) {
   choice = v; put(KEY, v); if (v === "yes") begin(); else { last = ""; who = now = null; put(WHO, ""); put(OWN, ""); }
   heard.forEach((f) => f());
 }
+/** Yes or no under a tool: the name of the tool and the answer, and nothing about the visitor. It is sent only by pressing the button. */
+export function answer(tool, yes) {
+  if (!here || !navigator.onLine) return;
+  fetch(`${HOST}/rest/v1/rpc/answer_tool`, { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true, headers: { apikey: PUBLIC, Authorization: `Bearer ${PUBLIC}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_tool: tool, p_yes: yes }) }).catch(() => {});
+}
 const hear = (f) => { heard.add(f); return () => heard.delete(f); };
 /** "yes", "no", or "" when nobody has answered yet. */
 export const useCount = () => useSyncExternalStore(hear, () => (preview ? "no" : choice));
