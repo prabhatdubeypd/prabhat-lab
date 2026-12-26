@@ -6,6 +6,24 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Before Android 13 only this app itself may press the buttons of its small window -->
+    <permission android:name="com.prabhatdubey.piplab.PRESS" android:protectionLevel="signature" />
+    <uses-permission android:name="com.prabhatdubey.piplab.PRESS" />
+    <!-- Only to see which of these camera apps are on the phone, so they get a button. Nothing is sent anywhere. -->
+    <queries>
+        <package android:name="com.snapchat.android" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.instagram.basel" />
+        <package android:name="com.google.android.GoogleCamera" />
+        <package android:name="net.sourceforge.opencamera" />
+        <package android:name="com.blackmagicdesign.android.blackmagiccam" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="us.zoom.videomeetings" />
+    </queries>
     <application
         android:allowBackup="false"
         android:icon="@mipmap/icon"
@@ -152,9 +170,12 @@
         <!-- The teleprompter page sends its script here. Nothing floats before the person presses a button in this window. -->
         <activity
             android:name=".WordsActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density"
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="true"
             android:excludeFromRecents="true"
             android:exported="true"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/Words">
             <intent-filter>
