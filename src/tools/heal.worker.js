@@ -20,7 +20,7 @@ function level(im, hole, w, h, map, rounds) {
   }
   return map;
 }
-/** A soft first guess: the colours around the hole flow in. */
+/** A soft first guess: the colors around the hole flow in. */
 function flow(im, hole, w, h) {
   const left = new Set(); for (let i = 0; i < w * h; i++) if (hole[i]) left.add(i);
   while (left.size) { const got = []; for (const i of left) { const x = i % w; let k = 0, r = 0, g = 0, b = 0; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && !left.has(j)) { k++; r += im[j * 3]; g += im[j * 3 + 1]; b += im[j * 3 + 2]; } if (k) got.push([i, r / k, g / k, b / k]); } if (!got.length) break; for (const [i, r, g, b] of got) { im[i * 3] = r; im[i * 3 + 1] = g; im[i * 3 + 2] = b; left.delete(i); } }

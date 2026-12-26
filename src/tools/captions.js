@@ -5,7 +5,7 @@ export const captionFonts = () => Promise.all([document.fonts.load('600 40px "In
 const text = (g, t, x, y, s, o, color) => { if (!o.back) { g.strokeStyle = "#000"; g.lineWidth = s * 0.18; g.lineJoin = "round"; g.strokeText(t, x, y); } g.fillStyle = color; g.fillText(t, x, y); };
 export const MODES = [["word", "Word by word"], ["pop", "One big word"], ["bar", "Marker"], ["type", "Typing"], ["line", "Whole line"]];
 const face = (o, s, w = 800) => (o.font === "hand" ? `700 ${s * 1.12}px Kalam, sans-serif` : `${w} ${s}px "Inter Variable", "Kalam", sans-serif`), say = (o, t) => (o.upper ? t.toUpperCase() : t);
-/** Three words at a time, with the spoken one in colour. When each word is said is worked out from its length. */
+/** Three words at a time, with the spoken one in color. When each word is said is worked out from its length. */
 export function nowWords(cue, t, many = 3) {
   const w = cue.text.split(/\s+/).filter(Boolean), len = w.map((x) => x.length + 2), all = len.reduce((a, b) => a + b, 0); let at = cue.a, i = 0, was = at;
   for (; i < w.length - 1; i++) { was = at; at += ((cue.b - cue.a) * len[i]) / all; if (t < at) break; was = at; } const from = Math.floor(i / many) * many; return { words: w.slice(from, from + many), hot: i - from, since: Math.max(0, t - was) };

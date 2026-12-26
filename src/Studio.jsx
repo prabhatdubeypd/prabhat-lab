@@ -160,7 +160,7 @@ export default function Studio({ id }) {
     { name: "Private settings (.env values)", run: () => setKeys(settingsIn(files)) },
     { name: "Share or publish", run: () => setSharing(true) },
     { name: wrap ? "Stop wrapping long lines" : "Wrap long lines", run: () => setWrap(!wrap) },
-    { name: dark ? "Light colours" : "Dark colours", run: () => setDark(!dark) },
+    { name: dark ? "Light colors" : "Dark colors", run: () => setDark(!dark) },
     { name: "Rename the project", run: () => setAsk({ kind: "name" }) },
     { name: "Make a copy of the project", run: async () => { const p = await createProject(`${project.name} copy`, files, { env: project.env, guest: project.guest }); location.hash = `#/edit/${p.id}`; } },
   ];
@@ -197,7 +197,7 @@ export default function Studio({ id }) {
         <span className="grow" />
         <div className="seg small" role="group" aria-label="Show"><button aria-pressed={pane === "code"} onClick={() => setPane("code")}>Code</button><button aria-pressed={pane === "preview"} onClick={() => setPane("preview")}>Preview</button></div>
         <button className="icon" aria-label="Search files and actions" title="Files and actions (Ctrl P)" onClick={() => setPalette(true)}><Command size={16} /></button>
-        <button className="icon" aria-label={dark ? "Light colours" : "Dark colours"} onClick={() => setDark(!dark)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
+        <button className="icon" aria-label={dark ? "Light colors" : "Dark colors"} onClick={() => setDark(!dark)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
         <button className="icon" aria-label="Download as a zip" title="Download as a zip" onClick={download}><Download size={16} /></button>
         <button className="btn" aria-label="Share or publish" onClick={() => setSharing(true)}><Share2 size={15} />Share</button>
         <button className="btn go" aria-label="Save version" onClick={() => setAsk({ kind: "save" })}><Save size={15} />Save version{changed.length > 0 && <b className="count">{changed.length}</b>}</button>

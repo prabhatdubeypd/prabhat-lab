@@ -19,10 +19,10 @@ export function Before({ id, close }) {
 const KEYS = [["Ctrl K or /", "Find a tool"], ["Ctrl S", "Press the main button of a tool, such as Save"], ["Ctrl J", "Ask Pip"], ["H", "Home"], ["T", "All tools"], ["S", "Saved"], ["D", "Dark or light"], ["Esc", "Close a panel"], ["?", "This list"]];
 export function Keys({ close }) { return <Sheet label="Keyboard shortcuts" close={close}><ul className="rowsy keys">{KEYS.map(([k, w]) => <li key={k}><span className="t">{w}</span><kbd>{k}</kbd></li>)}</ul><p className="hush">Letters work on the menu pages, not while you type. On a Mac use ⌘ for Ctrl. The video and photo editors have more keys of their own.</p></Sheet>; }
 
-/** Colour, text size and sound. */
+/** Color, text size and sound. */
 export function Looks({ close }) {
   const tone = useTone(), [big, setBig] = useSaved("set-big", false), [sound, setSound] = useSaved("set-done-sound", false);
-  return <Sheet label="Look and sound" close={close}><div className="stack"><div><b className="lbl"><Palette size={16} aria-hidden="true" />Colour</b><div className="tones" role="group" aria-label="Colour">{TONES.map(([v, n, c]) => <button type="button" key={v} aria-pressed={tone === v} onClick={() => setTone(v)}><i style={{ background: c }} />{n}</button>)}</div></div>
+  return <Sheet label="Look and sound" close={close}><div className="stack"><div><b className="lbl"><Palette size={16} aria-hidden="true" />Color</b><div className="tones" role="group" aria-label="Color">{TONES.map(([v, n, c]) => <button type="button" key={v} aria-pressed={tone === v} onClick={() => setTone(v)}><i style={{ background: c }} />{n}</button>)}</div></div>
     <Tick label="Bigger words" value={big} onChange={(v) => { setBig(v); document.documentElement.toggleAttribute("data-big", v); }} /><Tick label="A sound and a small shake when something is ready" value={sound} onChange={(v) => { setSound(v); if (v) chime(); }} />{sound && <button type="button" className="b" onClick={chime}><Volume2 size={16} />Hear it</button>}</div></Sheet>;
 }
 

@@ -15,7 +15,7 @@ const DOCS = [
     ["Does it work offline without internet", "Yes. Open Me, then “Use without internet”, and keep the parts you like. Then the tools open without a connection.", "#/offline"],
     ["Backup move save my data to another phone computer device lost", "Open Me, then “Backup and saved data”. You can download one file with everything you saved, or send it to your other device.", "#/me"],
     ["Install Pip Lab app phone computer home screen android", "Open Me and press Install. On Android there is also an app that opens files from WhatsApp and Gmail.", "#/me"],
-    ["Change language hindi bengali tamil", "Open Me, then Language. There are ten languages.", "#/me"], ["Dark mode colours night theme", "Open Me and switch on “Dark colours”.", "#/me"],
+    ["Change language hindi bengali tamil", "Open Me, then Language. There are ten languages.", "#/me"], ["Dark mode colors night theme", "Open Me and switch on “Dark colors”.", "#/me"],
     ["Update new version old outdated what is new", "Pip Lab updates by itself. When a newer version is out while a page is open, a small note at the top offers it.", "#/new"],
   ].map(([q, say, to]) => ({ q, more: "", say, to, whole: true })),
 ].map((d) => ({ ...d, a: new Set(keys(d.q)), b: new Set(keys(d.more)) }));

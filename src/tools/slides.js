@@ -6,7 +6,7 @@ import { toBlob } from "./use.js";
 const G = CanvasRenderingContext2D.prototype;
 /** Draws a page and leaves the words out. */
 async function wordless(doc, n, scale, signal) { const f = G.fillText, s = G.strokeText; G.fillText = G.strokeText = () => {}; try { return (await drawPage(doc, n, 0, { scale, signal })).canvas; } finally { G.fillText = f; G.strokeText = s; } }
-/** Paints over a place with the colour that is around it. */
+/** Paints over a place with the color that is around it. */
 function wipe(g, k, x0, y0, x1, y1) { const X = Math.max(0, Math.floor(x0 * k)), Y = Math.max(0, Math.floor(y0 * k)), w = Math.min(g.canvas.width - X, Math.ceil((x1 - x0) * k)), h = Math.min(g.canvas.height - Y, Math.ceil((y1 - y0) * k)); if (w < 2 || h < 2) return; const d = g.getImageData(X, Y, w, h).data, n = {}; for (let x = 0; x < w; x++) for (const y of [0, h - 1]) { const i = (y * w + x) * 4, c = `${d[i] >> 3},${d[i + 1] >> 3},${d[i + 2] >> 3}`; (n[c] ??= [0, 0, 0, 0])[0]++; n[c][1] += d[i]; n[c][2] += d[i + 1]; n[c][3] += d[i + 2]; } const [m, r, q, b] = Object.values(n).sort((a, c) => c[0] - a[0])[0]; g.fillStyle = `rgb(${Math.round(r / m)} ${Math.round(q / m)} ${Math.round(b / m)})`; g.fillRect(X, Y, w, h); }
 const deep = (l) => l.flatMap((b) => (b.kind === "table" ? b.cells.flatMap((c) => deep(c.blocks)) : [b]));
 export async function slidesOf(pdf, nums, set, { step, signal }) {

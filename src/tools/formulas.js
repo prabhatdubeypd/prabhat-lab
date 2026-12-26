@@ -106,7 +106,7 @@ Mirror: 1/v + 1/u = 1/f
 Lens: 1/v − 1/u = 1/f
 Bigger or smaller: mirror m = −v/u,  lens m = v/u
 Bending of light: n₁ sin i = n₂ sin r
-Power of a lens: P = 1/f (f in metres)`),
+Power of a lens: P = 1/f (f in meters)`),
   ...L("Physics", "Electricity and modern physics", `
 Ohm: V = IR
 In a row: R = R₁ + R₂ + …

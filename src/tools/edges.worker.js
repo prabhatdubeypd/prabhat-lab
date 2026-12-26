@@ -1,4 +1,4 @@
-// Makes the edge of a cut-out sharp at the photo's full size, takes the old background's colour out of hair and soft edges, and cuts out logos by their colour.
+// Makes the edge of a cut-out sharp at the photo's full size, takes the old background's color out of hair and soft edges, and cuts out logos by their color.
 
 /** The mean of the square around every point. */
 function box(s, w, h, r) {
@@ -10,11 +10,11 @@ function box(s, w, h, r) {
 }
 const mul = (a, b) => { const o = new Float32Array(a.length); for (let i = 0; i < o.length; i++) o[i] = a[i] * b[i]; return o; };
 
-/** px: the photo, W by H. small and mask: the photo and the rough cut-out, w by h. own: a cut-out corrected by hand, W by H. Its shape stays, only the colours are cleaned. */
+/** px: the photo, W by H. small and mask: the photo and the rough cut-out, w by h. own: a cut-out corrected by hand, W by H. Its shape stays, only the colors are cleaned. */
 function sharpen({ px, W, H, small, mask, w, h, own }) {
   const n = w * h, I = [0, 1, 2].map((c) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = small[i * 4 + c] / 255; return o; }), p = new Float32Array(n); for (let i = 0; i < n; i++) p[i] = mask[i] / 255;
   const r = Math.max(2, Math.round(Math.max(w, h) / 420)), eps = 2e-4, near = box(p, w, h, r * 2), band = new Uint8Array(n); for (let i = 0; i < n; i++) band[i] = near[i] > 0.006 && near[i] < 0.994 ? 1 : 0;
-  // the edge follows the colours of the photo (guided filter)
+  // the edge follows the colors of the photo (guided filter)
   const mI = I.map((x) => box(x, w, h, r)), mp = box(p, w, h, r), mIp = I.map((x) => box(mul(x, p), w, h, r)), V = [[0, 0], [0, 1], [0, 2], [1, 1], [1, 2], [2, 2]].map(([a, b]) => box(mul(I[a], I[b]), w, h, r)), A = [0, 1, 2].map(() => new Float32Array(n)), b = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     if (!band[i]) { b[i] = p[i] > 0.5 ? 1 : 0; continue; }
@@ -24,7 +24,7 @@ function sharpen({ px, W, H, small, mask, w, h, own }) {
   }
   const mA = A.map((x) => box(x, w, h, r)), mb = box(b, w, h, r), tight = (v) => Math.max(0, Math.min(1, (v - 0.05) / 0.9)), q = new Float32Array(n);
   for (let i = 0; i < n; i++) q[i] = own ? p[i] : band[i] ? tight(mA[0][i] * I[0][i] + mA[1][i] * I[1][i] + mA[2][i] * I[2][i] + mb[i]) : b[i];
-  // the colour of the subject and of the old background beside every edge point (blur fusion, twice)
+  // the color of the subject and of the old background beside every edge point (blur fusion, twice)
   const inv = q.map((v) => 1 - v), wide = Math.max(8, Math.round(Math.max(w, h) / 45)), slim = Math.max(2, r); let F = I, B = I;
   for (const R of [wide, slim]) { const wf = box(q, w, h, R), wb = box(inv, w, h, R); const f2 = [], b2 = []; for (let c = 0; c < 3; c++) { const f = box(mul(F[c], q), w, h, R), g = box(mul(B[c], inv), w, h, R), of = new Float32Array(n), ob = new Float32Array(n); for (let i = 0; i < n; i++) { const x = wf[i] > 1e-4 ? f[i] / wf[i] : F[c][i], y = wb[i] > 1e-4 ? g[i] / wb[i] : B[c][i]; of[i] = R === slim ? x : Math.max(0, Math.min(1, x + q[i] * (I[c][i] - q[i] * x - (1 - q[i]) * y))); ob[i] = y; } f2.push(of); b2.push(ob); } F = f2; B = b2; }
   const alpha = new Uint8ClampedArray(W * H), kx = w / W, ky = h / H;
@@ -39,7 +39,7 @@ function sharpen({ px, W, H, small, mask, w, h, own }) {
   return { alpha, px };
 }
 
-/** The colour round the picture, as a smooth surface, so paper with uneven light works too. */
+/** The color round the picture, as a smooth surface, so paper with uneven light works too. */
 function ground(px, W, H) {
   const ring = [], e = Math.max(2, Math.round(Math.min(W, H) * 0.012)), step = Math.max(1, Math.round((W + H) / 1500)); for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (x < e || y < e || x >= W - e || y >= H - e) ring.push(y * W + x);
   const bins = new Map(); for (const i of ring) { const k = ((px[i * 4] >> 4) << 8) | ((px[i * 4 + 1] >> 4) << 4) | (px[i * 4 + 2] >> 4); bins.set(k, (bins.get(k) || 0) + 1); } const top = [...bins].sort((a, b) => b[1] - a[1])[0][0], c0 = [(top >> 8) * 16 + 8, ((top >> 4) & 15) * 16 + 8, (top & 15) * 16 + 8], off = (i, c) => Math.hypot(px[i * 4] - c[0], px[i * 4 + 1] - c[1], px[i * 4 + 2] - c[2]);
@@ -58,14 +58,14 @@ function logo({ px, W, H, tol, holes }) {
   const alpha = new Uint8ClampedArray(n), R = 3;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (gone[i]) continue; let edge = false; for (let v = -2; v <= 2 && !edge; v++) for (let u = -2; u <= 2; u++) { const X = x + u, Y = y + v; if (X >= 0 && Y >= 0 && X < W && Y < H && gone[Y * W + X]) { edge = true; break; } } if (!edge) { alpha[i] = 255; continue; }
-    // a soft edge point is a mix of the ground and the colour next to it that lies in the same direction
+    // a soft edge point is a mix of the ground and the color next to it that lies in the same direction
     const p = [0, 1, 2].map((c) => px[i * 4 + c] - G[c][i]); let far = d[i], loud = false; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const X = x + u, Y = y + v; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X; if (d[j] > d[i] * 2.5) loud = true; if (d[j] <= far) continue; const dot = p[0] * (px[j * 4] - G[0][j]) + p[1] * (px[j * 4 + 1] - G[1][j]) + p[2] * (px[j * 4 + 2] - G[2][j]); if (dot > 0.93 * d[i] * d[j]) far = d[j]; }
     if (loud && far === d[i] && d[i] < tol * 3) continue; // a speck the photo's packing left beside a strong edge
     const a = Math.min(1, d[i] / far); if (a > 0.96) { alpha[i] = 255; continue; } alpha[i] = a * 255; for (let c = 0; c < 3; c++) px[i * 4 + c] = G[c][i] + p[c] / Math.max(0.06, a);
   }
   return { alpha, px };
 }
-/** A logo, stamp or signature: the same ground all round it, and few, even colours in what is left. A photo of a thing on white has shine and grain. */
+/** A logo, stamp or signature: the same ground all round it, and few, even colors in what is left. A photo of a thing on white has shine and grain. */
 function kind({ px, W, H }) {
   const { see } = ground(px, W, H), off = (i) => Math.hypot(px[i * 4] - see(i, 0), px[i * 4 + 1] - see(i, 1), px[i * 4 + 2] - see(i, 2)), e = Math.max(2, Math.round(Math.min(W, H) * 0.02)); let ring = 0, same = 0, all = 0, flat = 0, ink = 0, pairs = 0, even = 0; const bins = new Map();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, d = off(i); if (x < e || y < e || x >= W - e || y >= H - e) { ring++; if (d < 26) same++; } all++; if (d < 26) flat++; else if (d > 60) { ink++; if (x && y && off(i - 1) > 60 && off(i - W) > 60) { pairs++; let m = 0; for (let c = 0; c < 3; c++) m = Math.max(m, Math.abs(px[i * 4 + c] - px[i * 4 - 4 + c]), Math.abs(px[i * 4 + c] - px[(i - W) * 4 + c])); if (m < 5) even++; } const k = ((px[i * 4] >> 5) << 6) | ((px[i * 4 + 1] >> 5) << 3) | (px[i * 4 + 2] >> 5); bins.set(k, (bins.get(k) || 0) + 1); } }

@@ -13,7 +13,7 @@ const deco = (kind, at, fill, more = "") => `<p:sp><p:nvSpPr><p:cNvPr id="${nid+
 const l1 = (sz, more = "", inner = "") => `<a:lvl1pPr marL="0" indent="0"${more}><a:buNone/><a:defRPr sz="${sz}">${inner}</a:defRPr></a:lvl1pPr>`;
 const soft = '<a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill>';
 
-/** Colours: words, paper, dark, pale, six accents. deco: shapes behind every slide, and other ones behind the title slide. */
+/** Colors: words, paper, dark, pale, six accents. deco: shapes behind every slide, and other ones behind the title slide. */
 export const DESIGNS = [
   { n: "Plain", c: ["1F2328", "FFFFFF", "33404F", "EEF1F4", "2F6BDE", "E4703A", "2E9E6B", "E9B32A", "7B57C9", "D24B63"], major: "Calibri Light", minor: "Calibri", at: () => "", on: () => "" },
   { n: "Bright", c: ["16213A", "FFFFFF", "1D3C8F", "EAF0FF", "2456E6", "FF7A45", "12B3A6", "FFC53D", "8A4FFF", "F0457B"], major: "Trebuchet MS", minor: "Calibri", at: () => deco("rect", [0, 0, 1280, 14], paint("accent1")), on: () => deco("rect", [0, 0, 1280, 720], paint("accent1")) + deco("ellipse", [980, -170, 520, 520], paint("accent4", 0.9)) + deco("ellipse", [1080, 500, 330, 330], paint("accent2", 0.9)), top: "bg1" },

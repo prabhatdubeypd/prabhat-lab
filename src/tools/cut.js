@@ -49,12 +49,12 @@ let edges, jobs = 0; const waits = new Map();
 const edge = (msg, move) => new Promise((ok, no) => { edges ??= Object.assign(new Worker(new URL("./edges.worker.js", import.meta.url), { type: "module" }), { onmessage: ({ data }) => { const w = waits.get(data.id); waits.delete(data.id); if (data.error) w?.[1](new Error(data.error)); else w?.[0](data); }, onerror: () => { for (const w of waits.values()) w[1](new Error("The edges could not be made. The picture may be too big for this device.")); waits.clear(); edges = null; } }); const id = ++jobs; waits.set(id, [ok, no]); edges.postMessage({ ...msg, id }, move); });
 const pixels = (c) => { const x = canvas(c.width, c.height), g = x.getContext("2d", { willReadFrequently: true }); g.drawImage(c, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
 const made = ({ alpha, px }, W, H) => { const mask = canvas(W, H), fine = canvas(W, H), a = new ImageData(W, H); for (let i = 0; i < alpha.length; i++) a.data[i * 4 + 3] = alpha[i]; mask.getContext("2d", { willReadFrequently: true }).putImageData(a, 0, 0); fine.getContext("2d").putImageData(new ImageData(px, W, H), 0, 0); return { mask, fine }; };
-/** The rough cut-out becomes a sharp one at the size of the photo, without the old background's colour in the hair. */
+/** The rough cut-out becomes a sharp one at the size of the photo, without the old background's color in the hair. */
 export async function refine(img, rough, keep) { const W = img.width, H = img.height, s = shrink(img, 1280), w = s.width, h = s.height, m = canvas(w, h), g = m.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(rough, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, mask = new Uint8Array(w * h); for (let i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3]; const px = pixels(img), small = pixels(s); let own; if (keep) { const o = pixels(shrink(rough, Math.max(W, H))); own = new Uint8Array(W * H); for (let i = 0; i < own.length; i++) own[i] = o[i * 4 + 3]; }
   return made(await edge({ job: "sharpen", px, W, H, small, mask, w, h, own }, [px.buffer, small.buffer, mask.buffer]), W, H); }
-/** After a brush: the shape stays as painted, and the colours along its edge are cleaned again. */
+/** After a brush: the shape stays as painted, and the colors along its edge are cleaned again. */
 export const recolour = async (img, mask) => (await refine(img, mask, true)).fine;
-/** Logos, drawings, stamps and signatures: everything in the colour of the ground goes. */
+/** Logos, drawings, stamps and signatures: everything in the color of the ground goes. */
 export async function graphic(img, { tol = 24, holes = true } = {}) { const px = pixels(img); return made(await edge({ job: "logo", px, W: img.width, H: img.height, tol, holes }, [px.buffer]), img.width, img.height); }
 export async function isGraphic(img) { const s = shrink(img, 420), px = pixels(s); return (await edge({ job: "kind", px, W: s.width, H: s.height }, [px.buffer])).logo; }
 
@@ -68,7 +68,7 @@ export const hasModel = async (which) => { try { return (which === "clear" ? gpu
 async function getModel(which, step) {
   const [MODEL, SIZE] = MODELS[which];
   const store = await caches.open("lab-models").catch(() => null), had = await store?.match(MODEL); if (had) return had.arrayBuffer();
-  const r = await fetch(MODEL, { referrerPolicy: "no-referrer", credentials: "omit" }).catch(() => null); if (!r?.ok) throw new Error("The cut-out helper could not be downloaded. Check the internet connection. It is only needed once. “One colour” and the brush work without it.");
+  const r = await fetch(MODEL, { referrerPolicy: "no-referrer", credentials: "omit" }).catch(() => null); if (!r?.ok) throw new Error("The cut-out helper could not be downloaded. Check the internet connection. It is only needed once. “One color” and the brush work without it.");
   const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; await step(Math.min(0.99, n / SIZE), "Getting the helper, only this once"); }
   const all = new Blob(parts), whole = Number(r.headers.get("x-linked-size") || r.headers.get("content-length")) || 0; if (whole ? all.size !== whole : all.size < SIZE * 0.98) throw new Error("The cut-out helper did not arrive complete. Try again."); if (MODELS[which][2]) { await step(null, "Checking the helper…"); const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await all.arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join(""); if (sum !== MODELS[which][2]) throw new Error("The cut-out helper did not arrive complete. Try again."); } await store?.put(MODEL, new Response(all)).catch(() => {}); return all.arrayBuffer();
 }
@@ -80,7 +80,7 @@ export async function person(img, which, step, signal) {
   const mask = await new Promise((ok, no) => { const stop = () => { kill(); no(new Error("stopped")); }; signal.addEventListener("abort", stop, { once: true }); helper.onmessage = ({ data }) => { signal.removeEventListener("abort", stop); if (data.error || id !== busy) { kill(); no(new Error("The cut-out helper could not start. Check the internet and try again, or do it by hand with the brush.")); } else { holds = which; ok(data.mask); } }; helper.onerror = () => { kill(); no(new Error("The cut-out helper could not start. Check the internet and try again, or do it by hand with the brush.")); }; helper.postMessage({ model, which, wasm: new URL(ortWasm, document.baseURI).href, px, w, h }); });
   const d = g.createImageData(w, h); let sum = 0; for (let i = 0; i < mask.length; i++) { d.data[i * 4 + 3] = mask[i]; sum += mask[i]; } g.putImageData(d, 0, 0); return { mask: c, share: sum / mask.length / 255 };
 }
-/** Hair and soft edges still hold the old background's colour. Those pixels take the colour of the subject beside them. */
+/** Hair and soft edges still hold the old background's color. Those pixels take the color of the subject beside them. */
 export function cleanEdges(img, mask) {
   const W = img.width, H = img.height, solid = canvas(W, H), s = solid.getContext("2d", { willReadFrequently: true }); s.drawImage(mask, 0, 0, W, H); const M = s.getImageData(0, 0, W, H), A = new Uint8Array(W * H); for (let i = 0; i < A.length; i++) { A[i] = M.data[i * 4 + 3]; M.data[i * 4 + 3] = A[i] > 235 ? 255 : 0; } s.putImageData(M, 0, 0); s.globalCompositeOperation = "source-in"; s.drawImage(img, 0, 0);
   const near = canvas(W, H), g = near.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; for (const k of [48, 20, 8]) { const c = canvas(W / k, H / k), q = c.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(solid, 0, 0, c.width, c.height); g.drawImage(c, 0, 0, W, H); }
@@ -103,7 +103,7 @@ export function onlyOne(mask, x, y) {
   let gone = 0; for (let i = 0; i < on.length; i++) { const lost = D.data[i * 4 + 3] > 60 && !on[i]; if (lost) gone++; D.data[i * 4 + 3] = lost ? 255 : 0; }
   g.putImageData(D, 0, 0); const o = mask.getContext("2d"); o.save(); o.globalCompositeOperation = "destination-out"; o.filter = `blur(${mask.width / w}px)`; const e = (mask.width / w) * 1.5; for (const [X, Y] of [[0, 0], [e, 0], [-e, 0], [0, e], [0, -e]]) o.drawImage(c, X, Y, mask.width, mask.height); o.restore(); return gone > 30;
 }
-/** The fine brush: looks at the colours on both sides and brings back only what is hair. */
+/** The fine brush: looks at the colors on both sides and brings back only what is hair. */
 export function hair(img, mask, x, y, r) {
   const X = Math.max(0, Math.floor(x - r)), Y = Math.max(0, Math.floor(y - r)), w = Math.min(img.width, Math.ceil(x + r)) - X, h = Math.min(img.height, Math.ceil(y + r)) - Y; if (w < 3 || h < 3) return;
   const g = mask.getContext("2d", { willReadFrequently: true }), M = g.getImageData(X, Y, w, h), P = img.getContext("2d", { willReadFrequently: true }).getImageData(X, Y, w, h).data, F = [0, 0, 0, 0], B = [0, 0, 0, 0];

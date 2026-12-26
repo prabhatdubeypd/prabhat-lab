@@ -12,7 +12,7 @@ function kindOf(el) {
   if (el.dataset.tab) return el.dataset.tab;
   if (el.querySelector("input[type=file]")) return "Files";
   const f = el.matches(FIELDS) ? el : el.querySelector(FIELDS); if (!f) return "";
-  if (el.querySelector("input[type=color], .pe-dots")) return "Colours";
+  if (el.querySelector("input[type=color], .pe-dots")) return "Colors";
   if (f.type === "range") return "Adjust";
   if (f.type === "checkbox") return "check";
   if (f.matches("select, .opts")) return "Style";

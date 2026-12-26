@@ -1,4 +1,4 @@
-// How Pip looks: the shape, eyes, finish and colour somebody chose.
+// How Pip looks: the shape, eyes, finish and color somebody chose.
 import { COLOURS, EYES, FINISHES, SHAPES } from "./components/pip/content.ts";
 
 export const FIRST = { shape: 0, eyes: 0, finish: 1, colour: 0 };

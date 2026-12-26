@@ -23,7 +23,7 @@ export const TOOLS = [
   t("docs", "images-to-pdf", "ImagesToPdf", "Images to PDF", "Turn photos into one PDF.", FileImage, "jpg png photo"),
   t("docs", "scanner", "Scanner", "Document scanner", "Scan many pages, ID cards and books into one PDF.", ScanLine, "scan camera id card aadhaar book searchable ocr", "scanner"),
   t("docs", "pdf-to-word", "PdfToWord", "PDF to Word", "Get a Word file you can edit. It reads scans and photos too.", FileType2, "docx doc convert ocr scanned editable text hindi", "wordy"),
-  t("docs", "organise-pdf", "OrganisePdf", "Organise PDF pages", "Move, turn, delete, or add pages from another PDF.", LayoutPanelTop, "rotate reorder delete organize"),
+  t("docs", "organise-pdf", "OrganisePdf", "Organize PDF pages", "Move, turn, delete, or add pages from another PDF.", LayoutPanelTop, "rotate reorder delete organize"),
   t("docs", "pdf-to-images", "PdfToImages", "PDF to images", "Every page as a picture, or one long picture.", Images, "jpg png convert"),
   t("docs", "number-pdf", "NumberPdf", "PDF numbers and watermark", "Add page numbers or your name on every page.", Stamp, "page number watermark"),
   t("docs", "word-to-pdf", "WordToPdf", "Word to PDF", "A DOCX becomes a PDF that looks the same.", FileText, "docx doc convert document resume letter", "topdf"),
@@ -32,7 +32,7 @@ export const TOOLS = [
   t("docs", "html-to-pdf", "HtmlToPdf", "HTML to PDF", "A web page file or code on paper.", FileCode2, "web page website code convert", "topdf"),
   t("docs", "pdf-to-excel", "PdfToExcel", "PDF to Excel", "Tables become a sheet you can add up.", FileSpreadsheet, "xlsx xls spreadsheet table bank statement convert", "tooffice"),
   t("docs", "pdf-to-powerpoint", "PdfToPpt", "PDF to PowerPoint", "Every page becomes a slide you can change.", Presentation, "ppt pptx slides convert", "tooffice"),
-  t("docs", "ocr-pdf", "OcrPdf", "OCR PDF", "Make a scan searchable. Reads English and Hindi.", ScanText, "searchable scan text recognise read copy words hindi", "seek"),
+  t("docs", "ocr-pdf", "OcrPdf", "OCR PDF", "Make a scan searchable. Reads English and Hindi.", ScanText, "searchable scan text recognize read copy words hindi", "seek"),
   t("docs", "protect-pdf", "ProtectPdf", "Protect PDF", "Put a password on a PDF.", LockKeyhole, "password lock encrypt secure", "safe"),
   t("docs", "unlock-pdf", "UnlockPdf", "Unlock PDF", "Take the password off a PDF you can open.", LockKeyholeOpen, "password remove decrypt aadhaar bank statement salary", "safe"),
   t("docs", "redact-pdf", "RedactPdf", "Hide words in a PDF", "Black out names and numbers for good.", SquareDashedBottom, "redact black out censor hide aadhaar pan phone private", "seek"),
@@ -85,8 +85,8 @@ export const TOOLS = [
   t("social", "whatsapp", "WhatsApp", "WhatsApp link", "A chat link, QR code and a poster for your shop.", MessageCircle, "wa.me business"),
   t("social", "link-page", "LinkPage", "Link in bio page", "All your links on one page that you own.", Link2, "linktree bio website instagram", "links"),
   t("social", "meme", "Meme", "Meme maker", "Your photo, your joke.", Laugh, "funny caption joke", "clips"),
-  t("design", "palette", "PaletteTool", "Colours from a photo", "Pull a palette out of any picture and keep it.", Palette, "color scheme hex"),
-  t("design", "contrast", "ContrastTool", "Contrast checker", "Can everyone read this? Get the closest colour that works.", Contrast, "wcag accessibility color"),
+  t("design", "palette", "PaletteTool", "Colors from a photo", "Pull a palette out of any picture and keep it.", Palette, "color scheme hex"),
+  t("design", "contrast", "ContrastTool", "Contrast checker", "Can everyone read this? Get the closest color that works.", Contrast, "wcag accessibility color"),
   t("design", "gradients", "Gradients", "Gradients and shadows", "Make them by eye, copy the CSS.", SquareDashed, "css box shadow mesh"),
   t("design", "mockup", "Mockup", "Device mockup", "Screenshots in a laptop or up to 4 phones.", Smartphone, "frame screenshot"),
   t("design", "favicon", "Favicon", "Favicon maker", "Every icon size a website needs.", AppWindow, "icon ico"),
@@ -107,7 +107,7 @@ export const TOOLS = [
   t("dev", "jwt", "JwtTool", "JWT reader", "Look inside a token.", KeyRound, "token decode"),
   t("dev", "base64", "Base64Tool", "Base64 and URL", "Encode and decode text and files.", Binary, "encode decode uri"),
   t("dev", "compare", "CompareTool", "Compare text", "See what changed between two texts or files.", GitCompare, "diff word pdf file"),
-  t("dev", "colours", "ColourTool", "Colour converter", "HEX, RGB, HSL, OKLCH and a full colour scale.", Pipette, "color hex rgb hsl scale tailwind shades"),
+  t("dev", "colours", "ColourTool", "Color converter", "HEX, RGB, HSL, OKLCH and a full color scale.", Pipette, "color hex rgb hsl scale tailwind shades"),
   t("dev", "time", "TimeTool", "Time converter", "Meeting times across places, and timestamps.", Clock, "unix epoch timezone meeting world clock"),
   t("dev", "fake-data", "FakeData", "Test data", "Made-up people, orders and Indian details.", Users, "mock dummy lorem csv pan gstin pin india"),
   t("dev", "api", "ApiTester", "API tester", "Send GET, POST and more. Paste cURL, read the answer.", Webhook, "rest http request client endpoint json headers bearer token curl fetch test get post put delete", "api"),
@@ -153,7 +153,7 @@ export function findTools(q, group = "") {
   const strict = match(q, group, false); return strict.length || !q.trim() ? strict : match(q, group, true);
 }
 function match(q, group, loose) {
-  let words = q.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean); if (loose) words = [...new Set(words.filter((w) => !SKIP.has(w)).map((w) => SAY[w] || w))]; if (loose && !words.length) return [];
+  let words = q.toLowerCase().replace(/colour/g, "color").replace(/organis/g, "organiz").replace(/\bgrey/g, "gray").split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean); if (loose) words = [...new Set(words.filter((w) => !SKIP.has(w)).map((w) => SAY[w] || w))]; if (loose && !words.length) return [];
   const has = (all, w) => (loose ? all.split(/[^\p{L}\p{N}]+/u).some((t) => t === w || (w.length > 4 && t.startsWith(w))) : all.includes(w));
   return TOOLS.filter((x) => !group || x.group === group)
     .map((x) => { const n = x.name.toLowerCase(), all = `${n} ${x.what} ${x.words} ${also.get(x.id) || ""} ${GROUPS.find((g) => g[0] === x.group)[1]}`.toLowerCase(); return [x, (loose ? words.some((w) => has(all, w)) : words.every((w) => has(all, w))) ? words.reduce((s, w) => s + (!has(all, w) ? 0 : n.startsWith(w) ? 4 : n.includes(w) ? 3 : 1), 1) : 0]; })

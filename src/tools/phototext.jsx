@@ -11,7 +11,7 @@ import { asText, evenLight, HAND_MB, hasHand, readPage, withHand } from "./handr
 import "./phototext.css";
 
 /* ---- text from a photo ---- */
-/** Grey, and dark words on white paper even in weak light. */
+/** Gray, and dark words on white paper even in weak light. */
 function ready(img, contrast) {
   const k = Math.min(3, Math.max(1, 1600 / Math.max(img.w, img.h)), 4200 / Math.max(img.w, img.h)), c = flat(img.img, img.w * k, img.h * k); if (!contrast) return c;
   const g = c.getContext("2d", { willReadFrequently: true }), d = g.getImageData(0, 0, c.width, c.height), h = new Uint32Array(256); for (let i = 0; i < d.data.length; i += 4) h[(d.data[i] * 77 + d.data[i + 1] * 150 + d.data[i + 2] * 29) >> 8]++; const all = d.data.length / 4; let lo = 0, hi = 255, n = 0; while ((n += h[lo]) < all * 0.02) lo++; n = 0; while ((n += h[hi]) < all * 0.1) hi--; const s = 255 / Math.max(30, hi - lo); for (let i = 0; i < d.data.length; i += 4) { const v = ((d.data[i] * 77 + d.data[i + 1] * 150 + d.data[i + 2] * 29) / 256 - lo) * s; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; } g.putImageData(d, 0, 0); return c;

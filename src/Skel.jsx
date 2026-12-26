@@ -1,4 +1,4 @@
-// Grey shapes in the place of what is still coming. Their style is in index.html, which paints them before any code arrives.
+// Gray shapes in the place of what is still coming. Their style is in index.html, which paints them before any code arrives.
 const Bars = ({ of }) => of.map((s, i) => <i key={i} style={s} />);
 const C = ({ className = "", style, of }) => <div className={`sk ${className}`} style={style}><Bars of={of} /></div>;
 const L = (width, height = 16, more) => ({ width, height, ...more });

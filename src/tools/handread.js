@@ -27,7 +27,7 @@ export async function withHand(step, signal, job) {
   try { await step(null, "Opening the handwriting reader…"); const wasm = new URL(ortWasm, document.baseURI).href; await Promise.all(Array.from({ length: many }, (_, i) => { const w = new Worker(new URL("./handread.worker.js", import.meta.url), { type: "module" }); team.push(w); return ask(w, { wasm, words: p.words, eyes: p.eyes, pen: p.pen, ...(i ? {} : { lines: p.lines }) }); })); return await job(team); }
   finally { signal?.removeEventListener("abort", stop); stop(); }
 }
-/** Even light and grey ink: a photo in the shade reads like a scan. */
+/** Even light and gray ink: a photo in the shade reads like a scan. */
 export function evenLight(c) {
   const g = c.getContext("2d", { willReadFrequently: true }), W = c.width, H = c.height, s = shrink(c, Math.max(24, Math.round(Math.max(W, H) / 40))), sw = s.width, sh = s.height, d = s.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, sw, sh).data, lum = new Float32Array(sw * sh); for (let i = 0; i < lum.length; i++) lum[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; s.width = 0;
   // the paper around a place is the brightest of what is near

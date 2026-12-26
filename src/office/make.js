@@ -52,7 +52,7 @@ export async function setPage(bytes, { size, wide, margin, top, foot, cols, colo
   }
   z["word/document.xml"] = text(d); return zipSync(z).buffer;
 }
-/** The fonts and colours of the whole document, as in "Themes": the words of one style keep what was set by hand. */
+/** The fonts and colors of the whole document, as in "Themes": the words of one style keep what was set by hand. */
 export const THEMES = [["Office", "Calibri Light", "Calibri", "2F5496"], ["Classic", "Cambria", "Cambria", "1F1F1F"], ["Letter", "Georgia", "Georgia", "7B3F00"], ["Fresh", "Calibri", "Calibri", "0F8A4D"], ["Bold", "Arial", "Arial", "C00000"], ["Paper", "Times New Roman", "Times New Roman", "000000"], ["Night", "Trebuchet MS", "Trebuchet MS", "44336B"], ["Sea", "Verdana", "Calibri", "0B7285"], ["Sunset", "Garamond", "Garamond", "C2410C"]];
 function dress(d, [, head, words, ink], W) {
   const kid = (e, n, first) => { let k = [...e.children].find((c) => c.localName === n); if (!k) { k = d.createElementNS(W, `w:${n}`); if (first) e.insertBefore(k, e.firstChild); else e.append(k); } return k; }, font = (r, f) => { const e = kid(r, "rFonts", true); for (const a of [...e.attributes]) e.removeAttributeNode(a); for (const k of ["ascii", "hAnsi", "cs", "eastAsia"]) e.setAttributeNS(W, `w:${k}`, f); }, root = d.documentElement, all = (n) => [...d.getElementsByTagNameNS(W, n)];

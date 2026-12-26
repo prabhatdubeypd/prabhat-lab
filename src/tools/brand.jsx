@@ -1,4 +1,4 @@
-// Your own colours, name and logo, typed once in the invoice tool and used by every picture maker. And one design in every size.
+// Your own colors, name and logo, typed once in the invoice tool and used by every picture maker. And one design in every size.
 import { useEffect, useState } from "react";
 import { Layers, Stamp } from "lucide-react";
 import { get } from "./data.js";
@@ -10,7 +10,7 @@ const shade = (hex) => { const [L, C, H] = rgbOklch(hexRgb(hex)); return rgbHex(
 /** What is saved about the business, ready for a picture. null when nothing is saved. */
 const brand = () => { const b = get("business", null); return b && (b.name || b.logo) ? { name: b.name || "", logo: b.logo || "", color: b.color || "#5b6e0b", color2: shade(b.color || "#5b6e0b"), ink: inkOn(b.color || "#5b6e0b") } : null; };
 export function UseBrand({ onUse }) {
-  const b = brand(); return <div className="f"><span>My brand colours</span>{b ? <button type="button" className="b" style={{ justifySelf: "start" }} onClick={() => onUse(b)}><Stamp size={16} />Use my brand</button> : <p className="hush">Fill in your business once in the <a className="as-link" href="/t/invoice/">Invoice maker</a>. Then its colour, name and logo work here in one tap.</p>}</div>;
+  const b = brand(); return <div className="f"><span>My brand colors</span>{b ? <button type="button" className="b" style={{ justifySelf: "start" }} onClick={() => onUse(b)}><Stamp size={16} />Use my brand</button> : <p className="hush">Fill in your business once in the <a className="as-link" href="/t/invoice/">Invoice maker</a>. Then its color, name and logo work here in one tap.</p>}</div>;
 }
 const ALL = [["post", 1080, 1350], ["square", 1080, 1080], ["story", 1080, 1920], ["wide", 1600, 900], ["pinterest", 1000, 1500], ["link", 1200, 630]];
 /** One design, every size, in one zip. draw(g, w, h) must work for any shape. */

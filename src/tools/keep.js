@@ -4,7 +4,7 @@ import { drawPage, load, PDFDocument } from "./pdf.js";
 import { hider, wordsAt } from "./hide.js";
 import { toBlob } from "./use.js";
 
-/** The smallest sRGB colour profile. */
+/** The smallest sRGB color profile. */
 function icc() {
   const s15 = (v) => { const n = Math.round(v * 65536); return [(n >> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255]; }, txt = (t) => [...t].map((c) => c.charCodeAt(0)), u32 = (n) => [(n >>> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255], xyz = (a) => [...txt("XYZ "), 0, 0, 0, 0, ...a.flatMap(s15)], curve = [...txt("curv"), 0, 0, 0, 0, ...u32(1), 2, 0x33, 0, 0], name = "sRGB";
   const desc = [...txt("desc"), 0, 0, 0, 0, ...u32(name.length + 1), ...txt(name), 0, ...Array(4 + 4 + 2 + 1 + 67).fill(0)], tags = [["desc", desc], ["cprt", [...txt("text"), 0, 0, 0, 0, ...txt("Public domain"), 0]], ["wtpt", xyz([0.9642, 1, 0.8249])], ["rXYZ", xyz([0.4361, 0.2225, 0.0139])], ["gXYZ", xyz([0.3851, 0.7169, 0.0971])], ["bXYZ", xyz([0.1431, 0.0606, 0.7141])], ["rTRC", curve], ["gTRC", curve], ["bTRC", curve]];
@@ -18,7 +18,7 @@ function trouble(d) {
     const x = o instanceof PDFRawStream ? o.dict : o instanceof PDFDict ? o : null; if (!x) continue; const type = look(x, "Type"), sub = look(x, "Subtype");
     if (type === N("Font") && sub !== N("Type0") && sub !== N("Type3")) { const f = look(x, "FontDescriptor"); if (!(f instanceof PDFDict) || !["FontFile", "FontFile2", "FontFile3"].some((k) => f.has(N(k)))) return "Some letters in it are borrowed from the computer."; }
     if (look(x, "S") === N("JavaScript") || x.has(N("JS")) || look(x, "S") === N("Launch")) return "It has small programs inside."; if (type === N("EmbeddedFile") || sub === N("RichMedia") || sub === N("Movie") || sub === N("Sound") || sub === N("3D")) return "It has other files inside.";
-    if (look(x, "ColorSpace") === N("DeviceCMYK")) return "Its colours are made for a printing press."; if (x.has(N("XFA"))) return "It has an old kind of form."; if (sub === N("Widget") && !x.has(N("AP"))) return "It has empty form boxes."; if (o instanceof PDFRawStream && /LZW|Crypt/.test(String(look(x, "Filter")))) return "It is packed in an old way.";
+    if (look(x, "ColorSpace") === N("DeviceCMYK")) return "Its colors are made for a printing press."; if (x.has(N("XFA"))) return "It has an old kind of form."; if (sub === N("Widget") && !x.has(N("AP"))) return "It has empty form boxes."; if (o instanceof PDFRawStream && /LZW|Crypt/.test(String(look(x, "Filter")))) return "It is packed in an old way.";
   }
   return "";
 }

@@ -26,7 +26,7 @@ export function sharp(img) {
   for (let Y = 1; Y < h - cell; Y += cell) for (let X = 1; X < w - cell; X += cell) { let s = 0, t = 0, n = 0; for (let y = Y; y < Y + cell; y += 2) for (let x = X; x < X + cell; x += 2) { const i = y * w + x, v = 4 * g(i) - g(i - 1) - g(i + 1) - g(i - w) - g(i + w); s += v; t += v * v; n++; } all.push(t / n - (s / n) ** 2); }
   all.sort((a, b) => b - a); return all[Math.floor(all.length * 0.08)] || 0; // the busiest parts: that is where the words are
 }
-/** Coloured ink, stamps and pictures stay in colour. Plain papers become black and white. */
+/** Coloured ink, stamps and pictures stay in color. Plain papers become black and white. */
 export function best(c) {
   const s = shrink(c, 240), d = s.getContext("2d").getImageData(0, 0, s.width, s.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 52) n++; return n / (d.length / 4) > 0.006 ? "clean" : "bw";
 }

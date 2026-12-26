@@ -27,7 +27,7 @@ export function dress(bits, c, k) {
   const sizes = {}; for (const b of bits) { const z = Math.round(b.size * 2) / 2; sizes[z] = (sizes[z] || 0) + b.t.length; } const main = Object.entries(sizes).sort((a, b) => b[1] - a[1]).map(([z]) => Number(z)), kept = []; for (const z of main) if (!kept.some((q) => Math.abs(q - z) <= Math.max(0.5, q * 0.07))) kept.push(z); for (const b of bits) b.size = kept.reduce((p, q) => (Math.abs(q - b.size) < Math.abs(p - b.size) ? q : p), kept[0]);
   pad.width = tmp.width = 0;
 }
-/** Photos, stamps and signatures on coloured paper: areas full of in-between tones. → [{ x0, y0, x1, y1, flat }] in points. */
+/** Photos, stamps and signatures on colored paper: areas full of in-between tones. → [{ x0, y0, x1, y1, flat }] in points. */
 export function photos(c, k) {
   const W = c.width, H = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, s = Math.max(4, Math.round(5 * k)), cw = Math.floor(W / s), ch = Math.floor(H / s), on = new Uint8Array(cw * ch);
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { let n = 0, t = 0; for (let j = 0; j < s; j += 2) for (let i = 0; i < s; i += 2) { const o = ((y * s + j) * W + x * s + i) * 4, l = (d[o] * 77 + d[o + 1] * 150 + d[o + 2] * 29) >> 8; t++; if (l < 218) n++; } if (n / t > 0.72) on[y * cw + x] = 1; }

@@ -27,9 +27,9 @@ export function Pop({ from, close, label, wide, children }) {
 const THEME = ["#ffffff", "#000000", "#e7e6e6", "#44546a", "#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47"], PLAIN = ["#c00000", "#ff0000", "#ffc000", "#ffff00", "#92d050", "#00b050", "#00b0f0", "#0070c0", "#002060", "#7030a0"];
 const mix = (c, k) => `#${[1, 3, 5].map((i) => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)).toString(16).padStart(2, "0"); }).join("")}`;
 const ROWS = [THEME, ...[0.8, 0.6, 0.4, -0.25, -0.5].map((k) => THEME.map((c) => (c === "#ffffff" ? mix(c, -[0.05, 0.15, 0.25, 0.35, 0.5][[0.8, 0.6, 0.4, -0.25, -0.5].indexOf(k)]) : c === "#000000" ? mix(c, [0.5, 0.35, 0.25, 0.15, 0.05][[0.8, 0.6, 0.4, -0.25, -0.5].indexOf(k)]) : mix(c, k))))];
-export function Inks({ value, go, none = "No Colour", marks }) {
+export function Inks({ value, go, none = "No Color", marks }) {
   const v = String(value || "").toLowerCase(), dot = (c, i) => <button type="button" key={c + i} aria-label={c} title={c} aria-pressed={v === c} style={{ background: c }} onClick={() => go(c)} />;
-  return <div className="of-inks">{marks ? <div className="is-marks">{marks.map(dot)}</div> : <><h4>Theme Colours</h4><div>{ROWS.flat().map(dot)}</div><h4>Standard Colours</h4><div>{PLAIN.map(dot)}</div></>}<button type="button" className="of-li" onClick={() => go(null)}><Ic n="bordernone" /><span>{none}</span></button><label className="of-li"><input type="color" value={/^#[\da-f]{6}$/i.test(v) ? v : "#4472c4"} onChange={(e) => go(e.target.value)} /><span>More Colours…</span></label></div>;
+  return <div className="of-inks">{marks ? <div className="is-marks">{marks.map(dot)}</div> : <><h4>Theme Colors</h4><div>{ROWS.flat().map(dot)}</div><h4>Standard Colors</h4><div>{PLAIN.map(dot)}</div></>}<button type="button" className="of-li" onClick={() => go(null)}><Ic n="bordernone" /><span>{none}</span></button><label className="of-li"><input type="color" value={/^#[\da-f]{6}$/i.test(v) ? v : "#4472c4"} onChange={(e) => go(e.target.value)} /><span>More Colors…</span></label></div>;
 }
 /** Choose how big a table is by pointing at it. */
 export function Table({ go }) {
@@ -43,7 +43,7 @@ export function Menu({ items, close }) {
 
 /**
  * One tool: { l: name, i: icon, s: short name, go, on, off } and at most one of
- * pick: [[value, name, style]] with v (a list), ink (a colour), menu: [...] (more ways; with go the button itself does the first one),
+ * pick: [[value, name, style]] with v (a list), ink (a color), menu: [...] (more ways; with go the button itself does the first one),
  * pop: (close) => a panel of its own, gallery: [[value, name, look]], check (a tick box), num: { v, set, step, unit }.
  * big: a tall button. q: also in the phone's quick line.
  */

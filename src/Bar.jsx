@@ -55,7 +55,7 @@ export function YourData({ close, name, onName }) {
       <Sure ask="Delete all saved tool data" onYes={async () => { await wipe(); setNote("Everything saved in the tools is gone."); }}>Delete it all</Sure></div>
     <input ref={file} hidden type="file" accept=".json,.txt,application/json,text/plain" onChange={async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const n = await restore(f); onName(localStorage.getItem("lab_name") || name); setNote(`Brought back ${n} saved ${n === 1 ? "list" : "lists"}.`); } catch (x) { setNote(say(x)); } }} />
     {note && <p role="status" className="ok">{note}</p>}
-    <Tick label="Dark colours" value={dark} onChange={setDark} />
+    <Tick label="Dark colors" value={dark} onChange={setDark} />
     <div><Tick label="Keep the last files I open, to open them again" value={keeps} onChange={setKeeps} /><p className="hush">{keeps ? `${old.length} kept on this device, at most 12. Turning it off deletes them.` : "Off. Leave it off on a computer that others use too."}</p></div>
     <p><a className="as-link" href="#/offline" onClick={close}>Use Pip Lab without internet</a></p>
     <Install />

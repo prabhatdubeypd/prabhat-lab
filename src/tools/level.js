@@ -9,7 +9,7 @@ export function lean(c) {
   const step = Math.max(2, 2 * Math.ceil(pts.length / 60000)), score = (a) => { const t = Math.tan((a * Math.PI) / 180), rows = new Float32Array(h * 2); for (let i = 0; i < pts.length; i += step) { const y = pts[i + 1] - pts[i] * t + h, q = y | 0, f = y - q; if (q > 0 && q < h * 2 - 1) { rows[q] += 1 - f; rows[q + 1] += f; } } let v = 0; for (const r of rows) v += r * r; return v; };
   let at = 0, top = -1; for (let a = -10; a <= 10; a += 0.5) { const v = score(a); if (v > top) { top = v; at = a; } } const flat = score(0); for (let a = at - 0.4; a <= at + 0.41; a += 0.1) { const v = score(a); if (v > top) { top = v; at = a; } } return Math.abs(at) < 0.25 || Math.abs(at) > 9.8 || top < flat * 1.04 ? 0 : at;
 }
-/** The page turned straight, on paper of the same size. white: also takes the grey and the shadows out. */
+/** The page turned straight, on paper of the same size. white: also takes the gray and the shadows out. */
 export function level(c, { white = true } = {}) {
   const a = lean(c), o = canvas(c.width, c.height), g = o.getContext("2d"), G = c.getContext("2d", { willReadFrequently: true }); let paper = "#fff";
   if (white) { const p = G.getImageData(0, 0, c.width, c.height); clean(p.data, c.width, c.height, "clean"); G.putImageData(p, 0, 0); } else { const e = G.getImageData(0, 0, c.width, Math.max(2, Math.round(c.height * 0.02))).data, m = [[], [], []]; for (let i = 0; i < e.length; i += 52) for (let q = 0; q < 3; q++) m[q].push(e[i + q]); paper = `rgb(${m.map((l) => l.sort((x, y) => x - y)[l.length >> 1]).join()})`; }

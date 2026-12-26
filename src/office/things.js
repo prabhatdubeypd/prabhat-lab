@@ -66,7 +66,7 @@ export function rich(runs, url, id = "u") {
 }
 const linkOf = (p) => p?.body?.customRanges?.find((c) => c.rangeType === 0 && c.properties?.url)?.properties.url;
 
-/* ---- tables made with Excel's own table styles: their colours are only shown, the file keeps its style ---- */
+/* ---- tables made with Excel's own table styles: their colors are only shown, the file keeps its style ---- */
 function tableLook(book, id, part) {
   const { data, keep, look: L } = book, d = parse(strFromU8(keep.z[part])).documentElement, info = kid(d, "tableStyleInfo"), name = at(info, "name") || "", m = name.match(/^TableStyle(Light|Medium|Dark)(\d+)$/); if (!m) return; const b = box(at(d, "ref")), n = Number(m[2]) - 1, tone = n % 7 ? L.accents[(n % 7) - 1] : m[1] === "Light" ? "000000" : "404040", family = Math.floor(n / 7), mix = (h, k) => `#${[0, 2, 4].map((i) => Math.round(255 - (255 - parseInt(h.slice(i, i + 2), 16)) * k).toString(16).padStart(2, "0")).join("")}`; if (!tone) return;
   const solid = m[1] !== "Light" || family === 1, head = at(d, "headerRowCount") !== "0", total = Number(at(d, "totalsRowCount") || 0), band = at(info, "showRowStripes") === "1", s = data.sheets[id], line = { s: 1, cl: { rgb: `#${tone}` } }, whole = m[1] === "Medium" && family === 1;

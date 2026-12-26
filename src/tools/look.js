@@ -1,7 +1,7 @@
-// The drawing behind the photo editor: where the picture sits, its colours, what lies on top, and the frame.
+// The drawing behind the photo editor: where the picture sits, its colors, what lies on top, and the frame.
 import { canvas } from "./use.js";
 
-export const LIGHT = [["light", "Light"], ["contrast", "Contrast"], ["high", "Highlights"], ["low", "Shadows"], ["sat", "Colour"], ["warm", "Warmth"], ["tint", "Tint"], ["sharp", "Sharpness", 0], ["fade", "Fade", 0], ["dark", "Dark edges", 0], ["grain", "Grain", 0]];
+export const LIGHT = [["light", "Light"], ["contrast", "Contrast"], ["high", "Highlights"], ["low", "Shadows"], ["sat", "Color"], ["warm", "Warmth"], ["tint", "Tint"], ["sharp", "Sharpness", 0], ["fade", "Fade", 0], ["dark", "Dark edges", 0], ["grain", "Grain", 0]];
 export const FILTERS = [["none", "Original", {}], ["vivid", "Vivid", { contrast: 18, sat: 38, light: 4 }], ["golden", "Golden", { warm: 48, light: 8, sat: 10, fade: 12 }], ["film", "Film", { fade: 38, contrast: 12, sat: -14, warm: 12, grain: 22, lo: [-0.01, 0.015, 0.03] }], ["clean", "Clean", { light: 14, contrast: 8, low: 26, high: -10 }], ["cool", "Cool", { warm: -42, contrast: 10 }], ["teal", "Cinema", { contrast: 20, sat: 6, lo: [-0.05, 0.02, 0.07], hi: [0.06, 0.02, -0.05] }], ["rose", "Rose", { tint: 26, light: 8, fade: 18, sat: -6 }], ["retro", "Retro", { fade: 45, warm: 34, sat: -22, contrast: 8, dark: 26 }], ["mono", "Mono", { sat: -100, contrast: 10 }], ["noir", "Noir", { sat: -100, contrast: 52, dark: 38, grain: 16 }], ["sepia", "Sepia", { sat: -100, fade: 12, lo: [0.05, 0, -0.05], hi: [0.05, 0.01, -0.09] }]];
 export const mix = (adj, filter, amount) => { const f = FILTERS.find((x) => x[0] === filter)?.[2] || {}, k = amount / 100, out = { ...adj }; for (const [n, v] of Object.entries(f)) out[n] = Array.isArray(v) ? v.map((x) => x * k) : Math.max(-100, Math.min(100, (adj[n] || 0) + v * k)); return out; };
 
@@ -53,7 +53,7 @@ export function retouch(c, d, geo) {
   const put = (layer, mask) => { const g = layer.getContext("2d"); g.globalCompositeOperation = "destination-in"; g.drawImage(mask, 0, 0); g.globalCompositeOperation = "source-over"; const o = canvas(W, H), q = o.getContext("2d", { willReadFrequently: true }); q.drawImage(now, 0, 0); q.drawImage(layer, 0, 0); now = o; }, copy = (x) => { const o = canvas(W, H); o.getContext("2d", { willReadFrequently: true }).drawImage(x, 0, 0); return o; };
   if (d.skin) now = smooth(now, d.skin, who);
   for (const p of on) { let l = colour(now, p.adj); if (p.blur) l = soften(l, (p.blur / 100) * W * 0.03); put(l === now ? copy(l) : l, partMask(p, d, geo, W)); }
-  if (d.behind && who) { // the subject is taken out first, so its colour does not glow around it
+  if (d.behind && who) { // the subject is taken out first, so its color does not glow around it
     const r = (d.behind / 100) * Math.max(W, H) * 0.028, hole = copy(now), h = hole.getContext("2d"); h.globalCompositeOperation = "destination-out"; for (let i = 0; i < 8; i++) h.drawImage(who, Math.cos((i / 8) * 6.283) * W * 0.004, Math.sin((i / 8) * 6.283) * W * 0.004); const b = soften(now, r), q = b.getContext("2d"), s = soften(hole, r); q.filter = "none"; for (let i = 0; i < 4; i++) q.drawImage(s, 0, 0); q.globalCompositeOperation = "source-over"; const top = copy(now), t = top.getContext("2d"); t.globalCompositeOperation = "destination-in"; t.drawImage(who, 0, 0); q.drawImage(top, 0, 0); now = b;
   }
   return now;

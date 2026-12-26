@@ -21,7 +21,7 @@ Will it open in Microsoft PowerPoint again? Yes, it saves a normal PPTX file.
 
 # text
 Text editor online for TXT, Markdown, CSV, JSON and code
-A quick editor for plain files with line numbers, colours for code, find and replace, and a preview for Markdown.
+A quick editor for plain files with line numbers, colors for code, find and replace, and a preview for Markdown.
 Open a file, or start to type. > Find and replace, or change upper and lower case. > Save it in the same kind of file.
 Can I read a Markdown file? Yes. Switch to the preview and it looks like a finished page.
 Can it open big log files? Yes, files of several MB open. Very big ones depend on the memory of your device.
@@ -36,7 +36,7 @@ Can I send a file from my phone to my computer? Yes. Press Connect a device and 
 
 # read-pdf
 PDF reader online, free: read, search, highlight, comment
-Read PDFs in the browser with search, bookmarks, thumbnails, night colours and read aloud. Highlight words, add notes and drawings, fill in forms and save the PDF with them.
+Read PDFs in the browser with search, bookmarks, thumbnails, night colors and read aloud. Highlight words, add notes and drawings, fill in forms and save the PDF with them.
 Open a PDF. > Read page by page or scroll, and search for a word. > Highlight or add a note, then save the PDF.
 Can I read a PDF without internet? Yes. After the first visit it opens offline too.
 Can I open PDFs from WhatsApp with it? Install Pip Lab on your phone, then share the PDF to it.
@@ -93,7 +93,7 @@ Can I keep the PDF small? Yes, choose a lighter quality before you make it.
 # scanner
 Document scanner online: phone camera to PDF, free
 Scan papers with your camera. It finds the edges, straightens the page and makes the paper white. Many pages, ID cards on one sheet, and books are supported.
-Take a photo of the page, or choose one. > Check the corners and choose colour, grey or black and white. > Add more pages and save a PDF or pictures.
+Take a photo of the page, or choose one. > Check the corners and choose color, gray or black and white. > Add more pages and save a PDF or pictures.
 Can I search the words in my scan? Yes. Turn on searchable words for English, Hindi or handwriting.
 Does it put a watermark on my scans? No.
 
@@ -105,7 +105,7 @@ Does it work with scanned PDFs? Yes. The words are read with OCR in English and 
 Will it look exactly the same? Letters, tables and columns come close. Complicated designs can need a small correction.
 
 # organise-pdf
-Organise PDF pages: move, turn, delete and add, free
+Organize PDF pages: move, turn, delete and add, free
 See all pages of a PDF at once, drag them into a new order, turn or delete some, and add pages from another PDF.
 Open the PDF. > Drag, turn or delete the pages. > Save the new PDF.
 Can I add an empty page? Yes, anywhere between the others.
@@ -232,7 +232,7 @@ Will every office accept it? If the office gives you a checking tool, try the fi
 
 # edit-photo
 Photo editor online, free: filters, erase, blur, text
-Edit photos in the browser: light and colour, filters, crop, words, stickers, frames, blur behind a person, smooth skin and erase things.
+Edit photos in the browser: light and color, filters, crop, words, stickers, frames, blur behind a person, smooth skin and erase things.
 Open a photo, or start with a design. > Choose a tool at the side and move the sliders. > Save as PNG, JPG or WebP.
 Is there a watermark? No.
 Can I erase a person or thing? Yes. Paint over it and the place is filled in. Plain places work best.
@@ -251,7 +251,7 @@ Convert images: JPG, PNG and WebP, free
 Change the kind of many pictures at once, for example WebP to JPG or PNG to WebP.
 Drop the pictures in. > Choose JPG, PNG or WebP. > Save them.
 Can it open HEIC from an iPhone? In browsers that can read HEIC, such as Safari.
-Does the empty background stay? In PNG and WebP it does. JPG gets a colour behind it.
+Does the empty background stay? In PNG and WebP it does. JPG gets a color behind it.
 
 # exact-size
 Resize photo to 20 KB, 50 KB or exact pixels, free
@@ -313,7 +313,7 @@ Which sizes are there? Square, 4:5, story and wide.
 
 # background
 Background remover, free: HD, no watermark, no upload
-Cut out people, products, animals and logos. Fine hair is kept, and you can put a colour, a picture or nothing behind it.
+Cut out people, products, animals and logos. Fine hair is kept, and you can put a color, a picture or nothing behind it.
 Drop up to 20 photos in. > Wait a moment while it finds the person or thing. > Choose the new background and save as PNG or JPG.
 Why does the first photo take longer? Its helper is downloaded once. After that it even works offline.
 Can I correct it by hand? Yes, erase and bring back with a brush.

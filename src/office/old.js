@@ -17,7 +17,7 @@ async function doc(b) {
   const clean = (s) => [...s.replaceAll("\v", "\n").replaceAll("\u001e", "-")].filter((c) => c >= " " || c === "\n" || c === "\t").join(""), blocks = []; let cell = [], row = [], rows = [], text = ""; const shut = () => { if (rows.length) blocks.push({ rows }); rows = []; };
   for (const ch of show) { if (ch === "\x07") { if (!text && !cell.length && row.length) { rows.push(row); row = []; } else { cell.push({ runs: text ? [{ t: clean(text) }] : [] }); row.push(cell); cell = []; } text = ""; } else if (ch === "\r" || ch === "\x0c") { const l = { runs: text ? [{ t: clean(text) }] : [] }; if (row.length) cell.push(l); else { shut(); blocks.push(l); if (ch === "\x0c") blocks.push({ page: true }); } text = ""; } else text += ch; } shut(); if (text) blocks.push({ runs: [{ t: clean(text) }] });
   // a paragraph before a table's first row is told apart only by its end mark, so a first cell can hold a few lines
-  return { blocks, note: "This is an old .doc file. The words and tables are here, but colours, fonts and pictures are not. Save gives a new DOCX." };
+  return { blocks, note: "This is an old .doc file. The words and tables are here, but colors, fonts and pictures are not. Save gives a new DOCX." };
 }
 
 /* ---- .odt from LibreOffice and Google Docs ---- */

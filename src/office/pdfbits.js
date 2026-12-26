@@ -44,7 +44,7 @@ export function takeBlock(b, W, H, ink) {
 export const clip = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const hex = (r, g, b) => `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
-/** The colour of the paper and of the ink in one place of a drawn page. */
+/** The color of the paper and of the ink in one place of a drawn page. */
 export function tones(c, x, y, w, h) { const X = Math.max(0, Math.floor(x * c.width) - 3), Y = Math.max(0, Math.floor(y * c.height) - 2), W = Math.max(4, Math.min(c.width - X, Math.ceil(w * c.width) + 6)), H = Math.max(4, Math.min(c.height - Y, Math.ceil(h * c.height) + 4)), d = c.getContext("2d", { willReadFrequently: true }).getImageData(X, Y, W, H).data, m = new Map(); for (let i = 0; i < d.length; i += 4) { const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3), e = m.get(k) || [0, 0, 0, 0]; e[0]++; e[1] += d[i]; e[2] += d[i + 1]; e[3] += d[i + 2]; m.set(k, e); } const l = [...m.values()].sort((a, b) => b[0] - a[0]), rgb = (e) => [e[1] / e[0], e[2] / e[0], e[3] / e[0]], paper = rgb(l[0]), far = (e) => { const q = rgb(e); return Math.hypot(q[0] - paper[0], q[1] - paper[1], q[2] - paper[2]); }, ink = l.filter((e) => e[0] > 2).sort((a, b) => far(b) - far(a))[0] || l[0]; return { paper: hex(...paper), ink: far(ink) > 40 ? hex(...rgb(ink)) : "#111111" }; }
 
 /* ---- what is on every page: numbers, header, footer, watermark, paper ---- */

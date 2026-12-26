@@ -10,12 +10,12 @@ export function brighter(img) {
   const up = Math.min(255 / top, 3.2), m = Math.min(250, mid * up), e = clamp(Math.log(112 / 255) / Math.log(m / 255), 0.42, 1), L = Float32Array.from({ length: 256 }, (_, y) => { const v = Math.min(1, (y * up) / 255), w = 255 * v ** e; return y ? Math.min(6.5, (w + (y - w) * 0.06) / y) : 1; });
   return change(img, (d) => { for (let i = 0; i < d.length; i += 4) { const y = d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722, k = L[y | 0], z = y * k, c = 1.06; for (let q = 0; q < 3; q++) d[i + q] = z + (d[i + q] * k - z) * c; } });
 }
-/** Yellow lamps and blue shade: the colour of the light is worked out and taken away. */
+/** Yellow lamps and blue shade: the color of the light is worked out and taken away. */
 export function whiter(img) {
   const D = read(shrink(img, 400)).data, s = [0, 0, 0]; let n = 0; for (let i = 0; i < D.length; i += 4) { const m = Math.max(D[i], D[i + 1], D[i + 2]), l = Math.min(D[i], D[i + 1], D[i + 2]); if (m > 250 || m < 25 || (m - l) / m > 0.62) continue; for (let c = 0; c < 3; c++) s[c] += (D[i + c] / 255) ** 6; n++; } if (n < 200) return null;
   const e = s.map((v) => (v / n) ** (1 / 6)), g = e.map((v) => clamp(1 + (e[1] / v - 1) * 0.85, 0.6, 1.8)); if (Math.max(...g) / Math.min(...g) < 1.04) return null; const keep = 1 / (g[0] * 0.2126 + g[1] * 0.7152 + g[2] * 0.0722), T = g.map((v) => Uint8ClampedArray.from({ length: 256 }, (_, i) => i * v * keep)); return change(img, (d) => { for (let i = 0; i < d.length; i += 4) { d[i] = T[0][d[i]]; d[i + 1] = T[1][d[i + 1]]; d[i + 2] = T[2][d[i + 2]]; } });
 }
-/** The light and colours of one photo, given to another. */
+/** The light and colors of one photo, given to another. */
 export function likeThat(img, other) {
   const look = (c) => { const D = read(shrink(c, 400)).data, H = new Float64Array(256), m = [0, 0], q = [0, 0]; let n = 0; for (let i = 0; i < D.length; i += 4) { const y = D[i] * 0.299 + D[i + 1] * 0.587 + D[i + 2] * 0.114, b = (D[i + 2] - y) * 0.564, r = (D[i] - y) * 0.713; H[y | 0]++; m[0] += b; m[1] += r; q[0] += b * b; q[1] += r * r; n++; } const sum = new Float64Array(256); let k = 0; for (let i = 0; i < 256; i++) sum[i] = (k += H[i]) / n; const a = m.map((v) => v / n); return { sum, m: a, s: q.map((v, i) => Math.sqrt(Math.max(1, v / n - a[i] * a[i]))) }; };
   const a = look(img), b = look(other), L = new Float32Array(256); let j = 0; for (let i = 0; i < 256; i++) { while (j < 255 && b.sum[j] < a.sum[i]) j++; L[i] = i + clamp(j - i, -70, 70) * 0.6; } for (let t = 0; t < 12; t++) for (let i = 1; i < 255; i++) L[i] = (L[i - 1] + 2 * L[i] + L[i + 1]) / 4; const k = a.s.map((v, i) => clamp(b.s[i] / v, 0.55, 1.6) * 0.8 + 0.2), M = a.m.map((v, i) => v + (b.m[i] - v) * 0.8);

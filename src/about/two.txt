@@ -54,7 +54,7 @@ Can I copy a table into Excel? Yes. Choose table, and save it as a spreadsheet.
 # resume
 Resume maker, free: no watermark, save as PDF
 Fill in your details, choose a look and save a clean resume. Paste a job advert to see which words are missing.
-Type your details. > Choose a design and colour. > Save it as PDF.
+Type your details. > Choose a design and color. > Save it as PDF.
 Is it good for freshers? Yes. Put projects, skills and studies first.
 Can machines read it? Yes. The PDF has real text, which application systems need.
 
@@ -67,7 +67,7 @@ Can it train my weak keys? Yes. It remembers where you slip and gives you words 
 
 # handwriting
 Text to handwriting converter, free: notes on lined paper
-Typed words become handwritten pages with lines, a margin and ink colours. You can also use your own handwriting.
+Typed words become handwritten pages with lines, a margin and ink colors. You can also use your own handwriting.
 Paste your text. > Choose the writing, ink and paper. > Save the pages as pictures or PDF.
 Can it write like me? Yes. Write each letter once on a sheet, take a photo, and it uses your letters.
 Does every letter look the same? No, they move a little, as in real writing.
@@ -111,7 +111,7 @@ Can I get a table of values? Yes, and take it to Excel.
 
 # mind-map
 Mind map maker online, free: PNG and PDF
-Type ideas and they arrange themselves around your topic. Fold parts, change colours, and turn a list of notes into a map.
+Type ideas and they arrange themselves around your topic. Fold parts, change colors, and turn a list of notes into a map.
 Press a topic and type. > Tab adds an idea under it, Enter adds one next to it. > Save as a picture, PDF or text.
 Can I move an idea? Yes, drag it onto another one.
 Does it work on a phone? Yes, with the buttons under the map.
@@ -128,7 +128,7 @@ Resize image for Instagram, YouTube, LinkedIn and more, free
 One photo in the right size for every platform, with the empty part filled or cut the way you like.
 Drop the photo in. > Choose the platforms. > Move the cut and save all sizes.
 Which sizes are there? Posts, stories, covers and profile pictures of the big platforms.
-Must I cut the photo? No. A blurred or coloured edge can fill the space.
+Must I cut the photo? No. A blurred or colored edge can fill the space.
 
 # carousel
 Instagram carousel splitter, free: seamless slides
@@ -160,8 +160,8 @@ Will I remember it? Posts for today also stand on the first page of Pip Lab.
 
 # thumbnail
 YouTube thumbnail maker, free: 1280 × 720, no watermark
-Big words and strong colours for a thumbnail that can be read on a phone, with a preview of how people will see it.
-Add your photo or choose a colour. > Write a few big words. > Save it as JPG.
+Big words and strong colors for a thumbnail that can be read on a phone, with a preview of how people will see it.
+Add your photo or choose a color. > Write a few big words. > Save it as JPG.
 What size does YouTube want? 1280 × 720 and under 2 MB.
 Can I cut myself out of the photo? Yes. Do it with the Background remover, then add the picture here.
 
@@ -198,7 +198,7 @@ Which shapes can it show? The new 3:4, and also 4:5 and square.
 
 # quote
 Quote maker, free: words into pictures, up to 100 at once
-Turn a list of quotes into posts with your colours, letters and name.
+Turn a list of quotes into posts with your colors, letters and name.
 Paste one quote on each line. > Choose the look. > Save all pictures in a ZIP.
 Can my account name stand on them? Yes.
 Which sizes are there? Square, portrait and story.
@@ -225,23 +225,23 @@ Can I use my own photo? Yes.
 Is there a watermark? No.
 
 # palette
-Colour palette from an image, free: HEX codes
-Take the main colours out of any photo and copy them for your design.
-Drop a photo in. > Press a colour to copy it. > Save the palette.
+Color palette from an image, free: HEX codes
+Take the main colors out of any photo and copy them for your design.
+Drop a photo in. > Press a color to copy it. > Save the palette.
 Which codes do I get? HEX, and code for CSS.
 Can I pick a single point? Yes, press it in the photo.
 
 # contrast
 Contrast checker, free: WCAG AA and AAA
-See if text can be read on its background, and get the closest colour that passes.
-Type or pick two colours. > Read the result. > Take the better colour if it fails.
+See if text can be read on its background, and get the closest color that passes.
+Type or pick two colors. > Read the result. > Take the better color if it fails.
 What number do I need? 4.5 to 1 for normal text, 3 to 1 for big text.
-Does it think of colour blindness? The rule is about light and dark, which helps everyone.
+Does it think of color blindness? The rule is about light and dark, which helps everyone.
 
 # gradients
 CSS gradient and box shadow generator, free
 Make gradients and shadows by eye and copy the CSS.
-Choose colours. > Move the points until it looks right. > Copy the code.
+Choose colors. > Move the points until it looks right. > Copy the code.
 Does it work in all browsers? Yes, in all new ones.
 Which kinds are there? Lines, circles, around a point and mesh, and shadows for boxes.
 
@@ -338,7 +338,7 @@ For what is it good? Editing, painting, cleaning, fitness and building work.
 
 # text-video
 Text animation maker, free: words that move
-Your lines come in one by one, on a colour or a picture, for reels and stories.
+Your lines come in one by one, on a color or a picture, for reels and stories.
 Write one thought on each line. > Choose look and speed. > Save the video.
 Can I add music? Yes, your own sound file.
 Which size is it? Upright, square or wide.
@@ -380,8 +380,8 @@ Is anything uploaded? No.
 
 # colours
 HEX to RGB converter, free: HSL, OKLCH and CMYK
-Change a colour from one code to all others, and get a full scale from light to dark.
-Type a colour in any code. > Copy the one you need. > Take the scale for your design.
+Change a color from one code to all others, and get a full scale from light to dark.
+Type a color in any code. > Copy the one you need. > Take the scale for your design.
 Is CMYK exact? No screen can show print exactly. It is a close start.
 What is OKLCH good for? Its steps look even to the eye.
 
@@ -415,9 +415,9 @@ Does it run my query? No.
 
 # code-image
 Code to image converter, free: pretty screenshots
-Make a clean picture of code with colours, a window and a background, to share in posts and slides.
+Make a clean picture of code with colors, a window and a background, to share in posts and slides.
 Paste the code. > Choose the look, line numbers and lines to point at. > Save the picture.
-Which languages get colours? Most of them. Words, numbers, texts and remarks are found in any common language.
+Which languages get colors? Most of them. Words, numbers, texts and remarks are found in any common language.
 Is there a watermark? No.
 
 # invoice
@@ -427,7 +427,7 @@ Type your details once. > Add client, items and GST. > Save the PDF.
 Does it work out CGST, SGST and IGST? Yes.
 Are my clients saved? Yes, in this browser only.
 Does it work outside India? Yes. Choose your country, and the money sign and the tax name change with it.
-Can I use my own logo and colour? Yes. They are saved once and used in the other picture tools too.
+Can I use my own logo and color? Yes. They are saved once and used in the other picture tools too.
 
 # gst
 GST calculator, free: add or remove GST
@@ -515,7 +515,7 @@ Can it count goods? Yes. Scan many codes and save the list for Excel.
 
 # qr
 QR code generator, free: link, Wi-Fi, UPI, contact
-Make QR codes that never run out, with your colours and logo, one or a whole list.
+Make QR codes that never run out, with your colors and logo, one or a whole list.
 Choose what the code should do. > Type it in and choose the look. > Save as PNG or SVG.
 Does the code stop working one day? No. Everything is inside the code itself.
 Can I change where it goes later? No, not without a new code.
@@ -529,7 +529,7 @@ What is a strong password? A long one. 16 letters and numbers, or five random wo
 
 # units
 Unit converter, free: length, weight, land and more
-Change metres, feet, kilos, tola, bigha, acres, litres and temperatures, and read lakh and crore.
+Change meters, feet, kilos, tola, bigha, acres, liters and temperatures, and read lakh and crore.
 Choose the kind. > Type a number. > Read it in all units.
 How big is a bigha? It is different in every state, so choose yours.
 Does it know money? No. Exchange rates change every day and need the internet.

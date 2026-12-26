@@ -18,7 +18,7 @@ export function Khata() {
 }
 
 /* ---- trip ---- */
-const PACK = { always: ["ID card", "Tickets", "Phone charger", "Power bank", "Medicines", "Toothbrush and paste", "Underwear", "Water bottle", "Some cash"], beach: ["Sunscreen", "Slippers", "Swimwear", "Towel", "Cap"], hills: ["Warm jacket", "Woollen cap", "Good shoes", "Raincoat", "Torch"], city: ["Comfortable shoes", "Small bag", "Metro card"], temple: ["Traditional clothes", "Scarf or dupatta", "Socks"], work: ["Laptop and charger", "Formal clothes", "Papers for the meeting"], kids: ["Snacks", "Extra clothes", "A favourite toy", "Wet wipes"] };
+const PACK = { always: ["ID card", "Tickets", "Phone charger", "Power bank", "Medicines", "Toothbrush and paste", "Underwear", "Water bottle", "Some cash"], beach: ["Sunscreen", "Slippers", "Swimwear", "Towel", "Cap"], hills: ["Warm jacket", "Woollen cap", "Good shoes", "Raincoat", "Torch"], city: ["Comfortable shoes", "Small bag", "Metro card"], temple: ["Traditional clothes", "Scarf or dupatta", "Socks"], work: ["Laptop and charger", "Formal clothes", "Papers for the meeting"], kids: ["Snacks", "Extra clothes", "A favorite toy", "Wet wipes"] };
 const bytesOf = (b) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
 /** Tickets, bookings and ID copies, kept in this browser so they open without internet. */
 function Tickets({ list, set }) {

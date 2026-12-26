@@ -67,7 +67,7 @@ const facts = {
 };
 // A page of its own for every tool and guide: the same app, with its own title, words for search engines and a card for WhatsApp.
 // Pip Lab stands on its own on search engines: its pages do not name the portfolio.
-// The words stand in the page itself, below the grey shapes, because many search engines and assistants do not run scripts. The app shows the same words (src/About.jsx).
+// The words stand in the page itself, below the gray shapes, because many search engines and assistants do not run scripts. The app shows the same words (src/About.jsx).
 const WRITTEN = "2026-12-24"; // the day the words below were last changed
 const pages = {
   name: "pages", apply: "build", enforce: "post",
@@ -103,7 +103,7 @@ const pages = {
     this.emitFile({ type: "asset", fileName: "llms.txt", source: `# Pip Lab\n\n> 75+ free online tools for PDF, Word, Excel, PowerPoint, photos, video, study, money and code. No account and no watermark. The work happens in the visitor's own browser: files are not uploaded.\n\nGood to know: works on phone, tablet and computer, can be installed, and works without internet after the first visit.\n\n${groups.map(([g, name]) => `## ${name}\n\n${tools.filter((t) => t.group === g).map((t) => `- [${t.name}](${home}t/${t.id}/): ${about[t.id].what}`).join("\n")}`).join("\n\n")}\n\n## Guides\n\n${GUIDES.map((g) => `- [${g[1]}](${home}how/${g[0]}/): ${g[3]}`).join("\n")}\n` });
   },
 };
-// The stylesheet comes after the grey shapes, so they are on screen while it loads. The page's code still waits for it.
+// The stylesheet comes after the gray shapes, so they are on screen while it loads. The page's code still waits for it.
 const paintFirst = { name: "paint-first", apply: "build", enforce: "post", transformIndexHtml: { order: "post", handler: (h) => { const l = h.match(/ *<link rel="stylesheet"[^>]*>\n?/g) || [], s = h.match(/ *<script type="module"[^>]*><\/script>\n?/g) || []; for (const x of [...l, ...s]) h = h.replace(x, ""); return h.replace("</head>", `${l.map((x) => x.trim().replace('rel="stylesheet"', 'rel="preload" as="style"')).join("")}${s.map((x) => x.trim().replace(/<script type="module"/, '<link rel="modulepreload"').replace(/ src=/, " href=").replace("></script>", ">")).join("")}</head>`).replace("</body>", `${l.map((x) => x.trim()).join("")}${s.map((x) => x.trim()).join("")}</body>`); } } };
 
 /** Two faults of docx-preview are put right while it is packed: tab stops in hanging lines, and where floating pictures stand (told to office.js in a class name). */

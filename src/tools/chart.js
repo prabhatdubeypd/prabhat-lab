@@ -5,7 +5,7 @@ const shorter = (v) => (Math.abs(v) >= 1e7 ? `${Math.round(v / 1e5) / 10}M` : Ma
 const TINTS = ["5B8C2A", "F2A33A", "3B82C4", "C0504D", "7E57C2", "1FA39A"], plainTint = (e) => { const c = val(kid(e, "srgbClr")); return c ? `#${c}` : ""; };
 /**
  * A chart part of an Office file → a picture (svg words).
- * tint(element) → its colour or ""; accents: the six colours of the file.
+ * tint(element) → its color or ""; accents: the six colors of the file.
  */
 export function chartSvg(c, w, h, tint = plainTint, accents = TINTS) {
   const plot = all(c, "plotArea")[0], type = kids(plot).find((e) => /Chart$/.test(e.localName)); if (!type) return ""; const read = (s, n) => { const e = kid(s, n), l = all(e, "pt"); const o = []; for (const p of l) o[val(p, "idx")] = kid(p, "v")?.textContent ?? ""; return Array.from(o, (v) => v ?? ""); }, ser = all(plot, "ser").map((s, i) => ({ name: all(kid(s, "tx"), "v")[0]?.textContent || `Series ${i + 1}`, cat: read(s, "cat").length ? read(s, "cat") : read(s, "xVal"), v: (read(s, "val").length ? read(s, "val") : read(s, "yVal")).map(Number), c: tint(kid(s, "spPr", "solidFill")) || tint(kid(s, "spPr", "ln", "solidFill")) || `#${accents[i % 6] || "5b6e0b"}`, kind: s.parentNode.localName })); if (!ser.length || !ser[0].v.length) return "";

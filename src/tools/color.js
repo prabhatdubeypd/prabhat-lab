@@ -9,9 +9,9 @@ export function rgbCmyk(c) { const [r, g, b] = c.map((v) => v / 255), k = 1 - Ma
 const lum = (h) => { const [r, g, b] = hexRgb(h).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 export const inkOn = (h) => (ratio(h, "#171b12") > ratio(h, "#ffffff") ? "#171b12" : "#ffffff");
-/** Any colour the browser understands → hex, or null */
+/** Any color the browser understands → hex, or null */
 export function anyHex(t) { let s = t.trim(); if (/^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(s)) s = `#${s}`; if (/^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}$/.test(s)) s = `rgb(${s})`; if (!s || !CSS.supports("color", s) || /^(currentcolor|inherit|initial|unset|transparent|var)/i.test(s)) return null; const g = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d"); g.fillStyle = s; g.fillRect(0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return d[3] < 255 ? null : rgbHex([d[0], d[1], d[2]]); }
-/** The main colours of a picture, biggest first. */
+/** The main colors of a picture, biggest first. */
 export function palette(img, n) {
   const k = Math.min(1, 140 / Math.max(img.width, img.height)), c = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(img.width * k)), height: Math.max(1, Math.round(img.height * k)) }), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data, pts = [];
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { const [L, C, H] = rgbOklch([d[i], d[i + 1], d[i + 2]]); pts.push([L, C * Math.cos((H * Math.PI) / 180) * 1.6, C * Math.sin((H * Math.PI) / 180) * 1.6]); } if (!pts.length) return [];

@@ -66,7 +66,7 @@ export function emptyBook() {
   return zipSync(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, strToU8(v)])));
 }
 
-/** Colours, however the editor wrote them down, as six letters and numbers. */
+/** Colors, however the editor wrote them down, as six letters and numbers. */
 export const hex = (c) => { const v = c?.rgb ?? c; if (typeof v !== "string") return null; const m = v.match(/^#([\da-f]{6})/i) || v.match(/^#([\da-f])([\da-f])([\da-f])$/i); if (m) return (m.length === 4 ? m.slice(1).map((x) => x + x).join("") : m[1]).toUpperCase(); const q = v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/); return q ? q.slice(1).map((x) => Number(x).toString(16).padStart(2, "0")).join("").toUpperCase() : null; };
 /** Adds looks to styles.xml as they are needed. */
 function stylist(z, n) {
