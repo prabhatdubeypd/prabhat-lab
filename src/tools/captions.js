@@ -1,4 +1,5 @@
 // Words on a video. The same drawing is used for looking and for the finished file.
+import { emojiFor } from "./filmplus.js";
 import { lines } from "./use.js";
 export const CAPTION = { size: 5, color: "#ffffff", hot: "#dfff4f", back: true, y: 88, mode: "line" };
 export const captionFonts = () => Promise.all([document.fonts.load('600 40px "Inter Variable"'), document.fonts.load('800 40px "Inter Variable"'), document.fonts.load("400 40px Kalam")]).catch(() => {});
@@ -20,5 +21,10 @@ export function caption(g, W, H, cues, t, o) {
     const s = (Math.min(H, W * 1.2) * o.size) / 100; g.font = face(o, s, 600); g.textAlign = o.mode === "type" ? "left" : "center"; const whole = say(o, on.map((x) => x.text).join("\n")), l = lines(g, whole, W * 0.86), y0 = Math.min(H - s * 0.8 - (l.length - 1) * s * 1.35, y - ((l.length - 1) * s * 1.35) / 2); let left = o.mode === "type" ? Math.ceil(whole.length * Math.min(1, (t - on[0].a) / Math.max(0.3, (on[0].b - on[0].a) * 0.8))) : 1e9;
     l.forEach((x, i) => { const v = y0 + i * s * 1.35, w = g.measureText(x).width, shown = x.slice(0, Math.max(0, left)); left -= x.length + 1; if (!shown) return; if (o.back) { g.fillStyle = "rgba(0,0,0,.66)"; g.beginPath(); g.roundRect(W / 2 - w / 2 - s * 0.4, v - s * 0.7, w + s * 0.8, s * 1.4, s * 0.25); g.fill(); } text(g, shown, o.mode === "type" ? W / 2 - w / 2 : W / 2, v, s, o, o.color); });
   }
-  g.restore();
+  g.restore(); if (o.emoji) sticks(g, W, H, on[0], t, o, y);
+}
+/** The little picture of a spoken word jumps up over the subtitle, at the moment the word is said. */
+function sticks(g, W, H, cue, t, o, y) {
+  const w = cue.text.split(/\s+/).filter(Boolean), len = w.map((x) => x.length + 2), all = len.reduce((a, b) => a + b, 0); let at = cue.a, got = null; w.forEach((x, i) => { if (at <= t) { const e = emojiFor(x); if (e && t - at < 1.6) got = [e, t - at]; } at += ((cue.b - cue.a) * len[i]) / all; }); if (!got) return;
+  const [e, u] = got, k = Math.min(1, u / 0.18), z = u < 0.18 ? 1.25 * (1 - (1 - k) ** 3) : 1 + 0.25 * Math.max(0, 1 - (u - 0.18) / 0.12), s = Math.max(H, W) * o.size * 0.026; g.save(); g.globalAlpha = Math.min(1, (1.6 - u) / 0.2); g.translate(W / 2, y - Math.max(H, W) * o.size * 0.012 - s * 0.95); g.rotate(Math.sin(u * 5) * 0.08); g.scale(z, z); g.font = `${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(e, 0, 0); g.restore();
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Download, FolderOpen, ScanFace, Undo2, X } from "lucide-react";
 import { Board, Busy, Drop, Fig, Framer, Num, Order, Pick, Save, Seg, Shot, Slide, Text, Tick, Tint } from "./kit.jsx";
+import { SortPics } from "./SortPics.jsx";
 import { useSaved } from "./data.js";
 import { closeness, heavier, under } from "./check.js";
 import { faces, known } from "./faces.js";
@@ -23,6 +24,9 @@ const sized = (p, most) => { const k = most ? Math.min(1, most / Math.max(p.w, p
 const SIDES = [["0", "Keep the size"], ["2560", "Large, 2560"], ["1920", "Full HD, 1920"], ["1280", "Medium, 1280"], ["800", "Small, 800"]];
 const encode = async (p, type, q, most) => { const [w, h] = sized(p, most); let b = await toBlob(type === "image/png" || type === "image/webp" ? (() => { const c = canvas(w, h), g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(p.img, 0, 0, c.width, c.height); return c; })() : flat(p.img, w, h), type, q); if (b.type !== type) { type = "image/jpeg"; b = await toBlob(flat(p.img, w, h), type, q); } return [b, EXT[type]]; };
 export function CompressImage() {
+  const [job, setJob] = useState("small"); return <div className="stack"><Seg label="" value={job} onChange={setJob} options={[["small", "Make them smaller"], ["sort", "Keep only the best"]]} />{job === "small" ? <Smaller /> : <SortPics />}</div>;
+}
+function Smaller() {
   const [way, setWay] = useSaved("set-compress-image-way", "auto"), [q, setQ] = useSaved("set-compress-image-q", 72), [side, setSide] = useSaved("set-compress-image-side", "0"), [type, setType] = useSaved("set-compress-image-type", "image/jpeg");
   return <Batch title="Drop your photos here" stamp={`${way}${q}${side}${type}`} make={async (p) => { if (way === "auto") { const img = Number(side) && Math.max(p.w, p.h) > side ? shrink(p.img, Number(side)) : p.img; let a = 38, z = 94, got = null; for (let i = 0; i < 6 && a <= z; i++) { const m = (a + z) >> 1, r = await encode(p, type, m / 100, Number(side)); if ((await closeness(img, r[0])) >= 40.5) { got = r; z = m - 1; } else a = m + 1; } got ||= await encode(p, type, 0.95, Number(side)); return got[0].size >= p.bytes && side === "0" ? [p.file, EXT[p.type] || got[1]] : got; } const [b, e] = await encode(p, type, q / 100, Number(side)); return b.size >= p.bytes && side === "0" && p.type === type ? [p.file, e] : [b, e, (await closeness(p.img, b)) < 38.3]; }} controls={<><Seg label="How small" value={way} onChange={setWay} options={[["auto", "Smallest that looks the same"], ["own", "I choose the quality"]]} />{way === "own" && <Slide label="Quality" min={20} max={95} value={q} onChange={setQ} show={(v) => `${v}%`} />}<Pick label="Longest side" value={side} onChange={setSide} options={SIDES} /><Seg label="Save as" value={type} onChange={setType} options={[["image/jpeg", "JPG"], ["image/webp", "WebP"]]} /><p className="hush">{way === "auto" ? "Every photo is tried a few times and compared with the first one. The smallest one without a difference you can see is kept." : "Around 70 looks the same to most eyes."} WebP is smaller, but some old forms only take JPG.</p></>} />;
 }

@@ -114,3 +114,9 @@
 .buddy { position: fixed; z-index: 70; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: var(--card); box-shadow: 0 4px 16px #0003; display: grid; place-items: center; touch-action: none; cursor: grab; transition: transform .2s var(--spring); } .buddy .pal { width: 34px; height: 32px; pointer-events: none; } .buddy:active { transform: scale(.94); } .buddy[data-drag] { cursor: grabbing; transform: scale(1.1); } html[data-focus] .buddy { display: none; }
 ::view-transition-group(grow) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); } ::view-transition-old(grow), ::view-transition-new(grow) { height: 100%; width: 100%; object-fit: cover; object-position: top; overflow: hidden; border-radius: 18px; }
 @media (prefers-reduced-motion: no-preference) { .is-app .fig b { animation: roll .28s var(--out); } @keyframes roll { from { transform: translateY(35%); opacity: 0; } } .is-app :is(.tl, .fors a, .it, .c.sitec, .find-b):active { transform: scale(.97); transition: transform .1s; } }
+
+/* small choices in a row: stickers and sounds of the video editor */
+.row.chips { gap: 6px; flex-wrap: wrap; overflow: visible; } .is-app .row.chips .b { min-height: 34px; height: auto; padding: 5px 11px; font-size: 13px; background: var(--card-2); }
+[data-ui="desk"] .movie { --room: calc(100dvh - 262px); }
+.cues.hits { max-height: none; overflow: visible; } .cues.hits li { display: flex; align-items: center; gap: 8px; } .cues.hits li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; } .cues.hits input[type="range"] { width: 90px; flex: none; }
+.ways-film > .f:first-child { justify-self: center; max-width: 100%; }

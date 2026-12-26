@@ -1,10 +1,11 @@
 // The quick helpers of the video editor: noise, loudness, beats, pauses, short clips, colours and covers. All sums, nothing is sent.
 import { shortWords } from "./topics.js";
 
-const RAMP = 0.72;
-/** How far a clip is in its own film, when u of its time has passed. A ramp starts at speed, slows down in the middle and speeds up again. */
-export const run = (c, u) => (c.ramp ? u + (RAMP * Math.sin(2 * Math.PI * u)) / (2 * Math.PI) : u);
-export const pace = (c, u) => c.speed * (c.ramp ? 1 + RAMP * Math.cos(2 * Math.PI * u) : 1);
+/** The speed of a clip along its time. slowAt: where it is slow, 0 to 1. much: how slow, 0 to 90. */
+const curves = new Map(), curve = (c) => { const p = c.slowAt ?? 0.5, m = (c.much ?? 80) / 100, k = `${p}|${m}`; let l = curves.get(k); if (!l) { const n = 240, f = (u) => 1 - m * Math.exp(-(((u - p) / 0.17) ** 2)); l = [0]; for (let i = 0; i < n; i++) l.push(l[i] + f((i + 0.5) / n) / n); l.f = f; curves.set(k, l); if (curves.size > 60) curves.delete(curves.keys().next().value); } return l; };
+/** How far a clip is in its own film, when u of its time has passed. */
+export const run = (c, u) => { if (!c.ramp) return u; const l = curve(c), x = u * 240, i = Math.min(239, x | 0); return (l[i] + (l[i + 1] - l[i]) * (x - i)) / l[240]; };
+export const pace = (c, u) => { if (!c.ramp) return c.speed; const l = curve(c); return (c.speed * l.f(u)) / l[240]; };
 export const source = (c, u) => c.a + (c.b - c.a) * run(c, Math.min(1, Math.max(0, u)));
 
 /* ---- sound ---- */
