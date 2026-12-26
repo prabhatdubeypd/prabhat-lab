@@ -10,6 +10,7 @@ import { problem } from "./help.js";
 import { ToolSkel } from "./Skel.jsx";
 import After, { ShareTool } from "./After.jsx";
 import About from "./About.jsx";
+import FirstLook from "./FirstLook.jsx";
 import { Before } from "./More.jsx";
 import { Pal } from "./Eyes.jsx";
 import { askPip } from "./pipai/open.js";
@@ -68,6 +69,6 @@ export default function Tool({ id }) {
     <Net key={`${t.id}${turn}`} name={t.name}><Suspense fallback={<Slow />}><Open t={t} onUp={setStands} /></Suspense></Net>
     {framed && tabs.length > 0 && <nav className="st-tabs st-auto" aria-label="Options">{tabs.map((n) => { const I = iconOf(n); return <button key={n} type="button" aria-pressed={n === tab} onClick={() => setTab(n)}><I size={20} /><span>{n}</span></button>; })}</nav>}
     {framed && <Grab key={`${t.id}-grab`} />}{!framed && ui && ui !== "desk" && <><div className="act-bar" data-on={!!(more || go)} aria-hidden={!(more || go)}>{more && <button type="button" className="b down" aria-label="More options" onClick={() => box.current.scrollBy({ top: innerHeight * 0.45, behavior: "smooth" })}><ArrowDown size={18} />{!go && "More options"}</button>}{go && <button type="button" className="b lime" dangerouslySetInnerHTML={{ __html: go.text }} onClick={() => go.b.click()} />}</div></>}
-    {!ui && <After key={`${t.id}-after`} t={t} onShare={() => setShare(true)} />}{share && <ShareTool t={t} close={() => setShare(false)} />}
+    {!ui && <After key={`${t.id}-after`} t={t} onShare={() => setShare(true)} />}{ui && <FirstLook key={`${t.id}-look`} id={t.id} />}{share && <ShareTool t={t} close={() => setShare(false)} />}
     {menu && <Sheet label={t.name} close={() => setMenu(false)}><p>{t.what}</p><div className="row"><button type="button" className="b lime" onClick={() => { setMenu(false); setShare(true); }}><Share2 size={16} />Share</button><button type="button" className="b" aria-pressed={on} onClick={() => setStars((l) => (on ? l.filter((x) => x !== t.id) : [...l, t.id]))}><Star size={16} />{on ? "Remove from favourites" : "Add to favourites"}</button><a className="b" href={problem(t.name)}>Report a problem</a></div><Before id={t.id} close={() => setMenu(false)} /><After t={t} onShare={() => { setMenu(false); setShare(true); }} /><nav className="near" aria-label="More tools">{near.map((x) => <a key={x.id} href={`/t/${x.id}/`} onClick={() => setMenu(false)}><x.Icon size={16} />{x.name}</a>)}</nav><About t={t} near={false} /></Sheet>}{stands === t.id && <About key={`${t.id}-about`} t={t} hidden={framed} />}</main>;
 }

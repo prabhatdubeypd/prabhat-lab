@@ -32,6 +32,7 @@ One place for the documents you opened or made in Pip Lab, and one button that o
 Press Open a file and choose it. > It opens in the reader or editor for its kind. > Find it here again next time.
 Where are my documents kept? In this browser, on this device. There is no account and no cloud.
 What if I clear my browser data? Then they are gone, so save a copy of what matters.
+Can I send a file from my phone to my computer? Yes. Press Connect a device and scan the code. Files go straight across your Wi-Fi and are not uploaded.
 
 # read-pdf
 PDF reader online, free: read, search, highlight, comment
@@ -46,6 +47,8 @@ Join several PDFs in the order you want. Good for marksheets, bills, notes and a
 Drop all the PDFs in. > Drag them into order. > Join them and save the new PDF.
 Is there a limit on files? No fixed limit. Very big files need more memory on your device.
 Does the quality change? No. The pages are copied as they are.
+Is there a limit on pages or size? No fixed limit. It depends on the memory of your device; a few hundred pages are fine on most.
+Can I mix photos and PDFs? Yes, photos become pages in the same file.
 
 # split-pdf
 Split PDF: take out pages or cut into parts, free
@@ -60,6 +63,8 @@ Make a PDF smaller until it fits the limit of a form or email. Type the size you
 Drop the PDF in. > Type the size, for example 200 KB. > Press Make it smaller, look at the pages and save.
 Can every PDF become 100 KB? No. A long scan may become hard to read. The tool tells you when it cannot reach the size.
 Will the text stay sharp? Text pages stay sharp. Mostly the pictures become lighter.
+How do I get a PDF under 1 MB? Choose the target size. The tool tries stronger settings until the file is under it, and tells you if the text would get hard to read.
+Do the words stay sharp? Yes. Words stay words when the file has them, and only the pictures are made lighter.
 
 # sign-pdf
 Sign PDF online, free: draw, type or add a photo of your signature
@@ -67,6 +72,7 @@ Put your signature, name, date and ticks on a PDF, on one page or on all of them
 Open the PDF. > Draw your signature, type it, or take a photo of one on paper. > Drag it to its place and save the PDF.
 Is this a digital signature with a certificate? No. It is a picture of your signature, which many offices accept. Some ask for a certificate, and that is something else.
 Is my signature saved? Only in this browser, if you want to use it again.
+Can I sign many files at once? Yes. Place the signature once, then put it on other PDFs too and get them in one zip.
 
 # edit-pdf
 Edit PDF online, free: change words, add text and pictures
@@ -74,6 +80,8 @@ Change a line that is already in the PDF, or add text, pictures, shapes, drawing
 Open the PDF. > Press a line to change it, or choose what to add. > Save the new PDF.
 Can I edit a scanned PDF? A scan is only a picture. Make it searchable with OCR PDF first, or cover the old words and write new ones.
 Are the old words really gone? They are covered. To remove private words for good, use Hide words in a PDF.
+Can I fill in a form that has no boxes to type in? Yes. Press Find the Blanks, and the lines and boxes on the page turn into places to type.
+Can I change the words that are already there? Yes, tap a line and type. If the font is not on your device, the closest one is used.
 
 # images-to-pdf
 JPG to PDF: turn photos into one PDF, free
@@ -232,9 +240,11 @@ Can I erase a person or thing? Yes. Paint over it and the place is filled in. Pl
 # compress-image
 Compress images to 20 KB, 50 KB or 100 KB, free
 Make photos lighter for websites, email and forms, many at the same time.
-Drop the photos in. > Move the quality, or type a size. > Save one, or all in a ZIP.
-Can I choose the exact size? Yes, type the most KB a photo may have.
+Drop the photos in. > Leave it on “Smallest that looks the same”, or choose the quality. > Save one, or all in a ZIP.
+Can I get a photo under 50 KB? Yes, the tool Exact size does that: type the limit and it keeps the photo under it.
 Do photos get smaller on the screen? Only if you choose that too.
+How does it find the smallest size? Every photo is tried a few times and compared with the first one. The smallest one without a difference you can see is kept.
+Can I look before I save? Yes. Slide the handle over the photo to see before and after.
 
 # convert-image
 Convert images: JPG, PNG and WebP, free
@@ -249,6 +259,7 @@ Get a photo or signature under the size an exam, bank or government form asks fo
 Drop the photo in. > Type the limit in KB and the size in pixels or cm. > Press Make it and save.
 The form wants 20 to 50 KB. Can it do that? Yes. Fill in At least too, and the file lands in between.
 Does it add anything to the photo? No, there is no watermark.
+What if the form wants a smaller size than looks good? You get a clear note that the photo looks soft, so you can allow more KB or fewer pixels.
 
 # passport
 Passport size photo maker, free: with a print sheet
@@ -256,6 +267,7 @@ Make passport and visa photos at home. The head is placed for you, and one sheet
 Stand in front of a plain wall in daylight and take a photo. > Choose the country size. > Save the photo, or a sheet to print.
 I need a white background. How? Use the Background remover first and choose white.
 How do I print it? At 100%, not fit to page.
+Will my photo be accepted? The size and the place of the head follow the usual rules, but each office decides for itself. Check the notice of your form too.
 
 # signature
 Signature background remover: clean signature from a photo
@@ -305,6 +317,8 @@ Cut out people, products, animals and logos. Fine hair is kept, and you can put 
 Drop up to 20 photos in. > Wait a moment while it finds the person or thing. > Choose the new background and save as PNG or JPG.
 Why does the first photo take longer? Its helper is downloaded once. After that it even works offline.
 Can I correct it by hand? Yes, erase and bring back with a brush.
+Is the picture sent to a server? No. It is cut out on your own device, so private photos stay private.
+Can it keep the shadow? Yes, there is a soft shadow to switch on, so a product does not look glued on.
 
 # form-kit
 Exam form photo and signature maker, free

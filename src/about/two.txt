@@ -18,6 +18,7 @@ Study in rounds with short breaks, hear a sound when a round ends, and see how m
 Choose the length of a round. > Press start and study. > Take the break when it rings.
 What is a good start? 25 minutes of study and 5 minutes of break.
 Does it ring when I open another tab? Yes, as long as the page stays open.
+Can I see how much I studied? Yes. A small chart shows the last seven days next to the week before.
 
 # flashcards
 Flashcard maker online, free: learn with repetition
@@ -25,6 +26,8 @@ Make cards with a question and an answer. The ones you forget come back sooner.
 Type or paste your cards. > Turn a card and say if you knew it. > Come back tomorrow for the ones that are due.
 Can I bring in a list? Yes, paste lines with a question and an answer.
 Do I need an account? No. Cards stay in this browser.
+Can it make cards from my notes? Yes. Paste notes or choose a PDF or Word file, and it finds the facts and turns them into cards. You choose which to keep.
+Can a card have a picture or my voice? Yes, both. They stay in this browser.
 
 # timetable
 Timetable maker, free: print or save your class week
@@ -46,6 +49,7 @@ Read the words in a photo and copy them. Printed English and Hindi, handwriting 
 Take a photo or choose one. > Choose printed or handwriting. > Read it, correct it and copy.
 Can it read my handwriting? Neat writing in English reads well. Lines it is not sure of are marked, with the piece of the photo next to them.
 Is my photo sent somewhere? No. The reading happens on your device.
+Can I copy a table into Excel? Yes. Choose table, and save it as a spreadsheet.
 
 # resume
 Resume maker, free: no watermark, save as PDF
@@ -81,6 +85,8 @@ Paste your questions and take a real timed test with minus marks, then see where
 Paste questions with their answers. > Set the time and the marks. > Take the test and read your result.
 How do I write the questions? The question, then A) B) C) D), then “Answer: B”. A spreadsheet works too.
 Does it have question papers? No. Use questions from your book or teacher, or papers you are allowed to use.
+Can it make the questions for me? Yes, from your notes, a PDF or your flashcards. The wrong choices are the answers of your other cards.
+Does it show my weak topics? Yes. Write “Topic: Algebra” above some questions, and your results show which topics need more work.
 
 # formulas
 Formula sheet: maths, physics and chemistry, to print
@@ -420,6 +426,8 @@ Make bills and quotations with GST, your logo and a UPI code to pay.
 Type your details once. > Add client, items and GST. > Save the PDF.
 Does it work out CGST, SGST and IGST? Yes.
 Are my clients saved? Yes, in this browser only.
+Does it work outside India? Yes. Choose your country, and the money sign and the tax name change with it.
+Can I use my own logo and colour? Yes. They are saved once and used in the other picture tools too.
 
 # gst
 GST calculator, free: add or remove GST

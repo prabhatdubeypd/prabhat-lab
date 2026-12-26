@@ -14,7 +14,8 @@ import "./fromext.js";
 import { installed } from "./install.js";
 import App from "./App.jsx";
 import { begin, lang } from "./lang.js";
-import { goodNet, rest } from "./weak.js";
+import { goodNet, rest, weak } from "./weak.js";
+if (weak) document.documentElement.dataset.lite = "";
 
 // Links to tools have real addresses, for search engines and for a new tab. A plain click stays in the app.
 addEventListener("click", (e) => { if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const a = e.target.closest?.("a[href^='/']"), m = a && !a.target && a.getAttribute("href").match(/^\/(t|how|tools)(?:\/([\w-]+))?\/$/); if (!m) return; e.preventDefault(); location.hash = `#/${m[1]}${m[2] ? `/${m[2]}` : ""}`; });
@@ -36,4 +37,4 @@ if (import.meta.env.PROD) {
 }
 
 // Last of all, when the page is ready and resting: Pip in the tab.
-addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => import("./tabpip.js").then((m) => m.livePip()).catch(() => {})));
+addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => { import("./tabpip.js").then((m) => m.livePip()).catch(() => {}); import("./ring.js").then((m) => m.watch()).catch(() => {}); }));

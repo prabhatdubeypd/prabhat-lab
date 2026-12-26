@@ -10,7 +10,7 @@ const pack = (c, type) => { let b = packed.get(c); if (!b) { b = toBlob(c, type,
 const unpack = async (b) => { const i = await createImageBitmap(b), c = canvas(i.width, i.height); c.getContext("2d").drawImage(i, 0, 0); i.close(); packed.set(c, Promise.resolve(b)); return c; };
 
 export async function keep({ id, name, png }, d, thumb) {
-  const data = { ...d, img: await pack(d.img, png ? "image/png" : "image/jpeg"), base: d.base ? await pack(d.base, png ? "image/png" : "image/jpeg") : null, mask: d.mask ? await pack(d.mask, "image/png") : null, items: await Promise.all(d.items.map(async (o) => (o.type === "pic" ? { ...o, img: await pack(o.img, "image/png") } : o))) };
+  const data = { ...d, orig: undefined, img: await pack(d.img, png ? "image/png" : "image/jpeg"), base: d.base ? await pack(d.base, png ? "image/png" : "image/jpeg") : null, mask: d.mask ? await pack(d.mask, "image/png") : null, items: await Promise.all(d.items.map(async (o) => (o.type === "pic" ? { ...o, img: await pack(o.img, "image/png") } : o))) };
   const t = (await store()).transaction(["meta", "data"], "readwrite"); t.objectStore("meta").put({ id, name, png, thumb, at: Date.now() }); t.objectStore("data").put(data, id);
   const all = (await t.objectStore("meta").getAll()).sort((a, b) => b.at - a.at); for (const x of all.slice(MOST)) { t.objectStore("meta").delete(x.id); t.objectStore("data").delete(x.id); } await t.done;
 }

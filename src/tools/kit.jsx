@@ -88,7 +88,10 @@ export function Save({ blob, name: given, children = "Download", note, was }) {
     {canShare(blob, name) && <button type="button" className="b" onClick={() => navigator.share({ files: [new File([blob], name, { type: blob.type })] }).catch(() => {})}><Share2 size={16} />Share</button>}
     <span className="hush">{size(blob.size)}{note ? `, ${note}` : ""}</span></div></div>;
 }
-export function Shot({ blob, alt = "Result", className = "" }) { const url = useUrl(blob); return url ? <img className={`shot ${className}`} src={url} alt={alt} /> : null; }
+/** was: the picture before. Then a handle slides between the two. */
+export function Shot({ blob, was, alt = "Result", className = "" }) { const url = useUrl(blob), old = useUrl(was), [at, setAt] = useState(50), [same, setSame] = useState(false); if (!url) return null; if (!old) return <img className={`shot ${className}`} src={url} alt={alt} />;
+  const seen = (e) => { const a = e.currentTarget, b = a.parentElement.querySelector("img"); setSame(Math.abs(a.naturalWidth / a.naturalHeight - b.naturalWidth / b.naturalHeight) < 0.02); };
+  return <div className="wipe" data-same={same || undefined}><img className={`shot ${className}`} src={url} alt={alt} /><img className="shot" src={old} alt="" onLoad={seen} style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }} /><i aria-hidden="true" style={{ left: `${at}%` }} /><b aria-hidden="true">Before</b><b aria-hidden="true">After</b><input type="range" aria-label="Slide between before and after" value={at} onChange={(e) => setAt(Number(e.target.value))} /></div>; }
 export function Player({ blob, audio }) { const url = useUrl(blob); return !url ? null : audio ? <audio className="player" controls src={url} /> : <video className="player" controls playsInline src={url} />; }
 
 /** A live drawing that can be saved. draw(g, w, h) runs after every change. */
