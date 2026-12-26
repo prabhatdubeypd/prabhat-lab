@@ -1,6 +1,7 @@
 // The video editor's engine: puts clips, photos, words and music together. Nothing leaves the device.
 import { ALL_FORMATS, AudioBufferSource, BlobSource, BufferTarget, CanvasSink, CanvasSource, Input, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeAudio, canEncodeVideo } from "mediabunny";
 import { slice, stereo, stretch } from "./sound.js";
+import { level, quiet, soften, source } from "./filmfix.js";
 import { caption, captionFonts } from "./captions.js";
 import { canvas, cover, lines } from "./use.js";
 
@@ -15,10 +16,10 @@ export function keep(img, max) { const k = Math.min(1, max / Math.max(img.width,
 let tiny;
 /** One picture of a clip. t: 0..1, how far the clip is. */
 export function paint(g, W, H, img, w, h, c, fit, t) {
-  g.globalAlpha = 1; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); if (!img || !w || !h) return; const grow = c.photo && c.zoom ? 1 + 0.1 * t : 1, put = (k) => { const a = w * k, b = h * k; g.drawImage(img, (W - a) * c.x, (H - b) * c.y, a, b); };
+  g.globalAlpha = 1; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); if (!img || !w || !h) return; const grow = (c.photo && c.zoom) || c.push === "slow" ? 1 + 0.1 * t : c.push === "near" ? 1.17 : 1, tone = [c.tone, c.grade].filter(Boolean).join(" "); g.filter = tone || "none"; const put = (k) => { const a = w * k, b = h * k; g.drawImage(img, (W - a) * c.x, (H - b) * c.y, a, b); g.filter = "none"; };
   g.imageSmoothingQuality = "medium"; if (fit === "fill") return put(Math.max(W / w, H / h) * grow);
-  tiny ??= canvas(1, 1); const tw = Math.max(8, Math.round(W / 40)), th = Math.max(8, Math.round(H / 40)); if (tiny.width !== tw || tiny.height !== th) { tiny.width = tw; tiny.height = th; } const q = tiny.getContext("2d", { willReadFrequently: true }), k = Math.max(tw / w, th / h) * 1.15; q.drawImage(img, (tw - w * k) / 2, (th - h * k) / 2, w * k, h * k); g.imageSmoothingQuality = "high"; g.drawImage(tiny, 0, 0, W, H); g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, 0, W, H);
-  const s = Math.min(W / w, H / h) * grow; g.drawImage(img, (W - w * s) / 2, (H - h * s) / 2, w * s, h * s);
+  tiny ??= canvas(1, 1); const tw = Math.max(8, Math.round(W / 40)), th = Math.max(8, Math.round(H / 40)); if (tiny.width !== tw || tiny.height !== th) { tiny.width = tw; tiny.height = th; } const q = tiny.getContext("2d", { willReadFrequently: true }), k = Math.max(tw / w, th / h) * 1.15; q.drawImage(img, (tw - w * k) / 2, (th - h * k) / 2, w * k, h * k); g.imageSmoothingQuality = "high"; g.drawImage(tiny, 0, 0, W, H); g.filter = "none"; g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, 0, W, H); g.filter = tone || "none";
+  const s = Math.min(W / w, H / h) * grow; g.drawImage(img, (W - w * s) / 2, (H - h * s) / 2, w * s, h * s); g.filter = "none";
 }
 export const STYLES = [["plain", "Plain"], ["lime", "Lime box"], ["dark", "Dark box"], ["hand", "Handwriting"]];
 /** Words, subtitles and soft changes over the picture. */
@@ -34,8 +35,8 @@ export function dress(g, W, H, t, p, at) {
 
 /** All the sound in one piece: the clips, and music that steps back when somebody speaks. */
 async function mix(p, at, { step, signal }) {
-  const R = 48000, len = Math.ceil(total(p.clips) * R), talk = p.clips.some((c) => c.m?.audio && c.vol > 0); if (!talk && !p.music) return null;
-  let voice = null; if (talk) { const o = new OfflineAudioContext(2, len, R); for (const [i, c] of p.clips.entries()) { if (!c.m?.audio || !c.vol) continue; if (signal.aborted) throw new Error("stopped"); await step(null, "Getting the sound ready…"); const b = stretch(await stereo(c.m, c.a, c.b), c.speed), s = o.createBufferSource(), v = o.createGain(), [a, z] = at[i], g = c.vol / 100; s.buffer = b; v.gain.setValueAtTime(0, a); v.gain.linearRampToValueAtTime(g, a + 0.012); v.gain.setValueAtTime(g, Math.max(a + 0.012, z - 0.012)); v.gain.linearRampToValueAtTime(0, z); s.connect(v).connect(o.destination); s.start(a, 0, z - a); } voice = await o.startRendering(); }
+  const R = 48000, len = Math.ceil(total(p.clips) * R), talk = p.clips.some((c) => c.m?.audio && c.vol > 0 && !c.ramp); if (!talk && !p.music) return null;
+  let voice = null; if (talk) { const o = new OfflineAudioContext(2, len, R); for (const [i, c] of p.clips.entries()) { if (!c.m?.audio || !c.vol || c.ramp) continue; if (signal.aborted) throw new Error("stopped"); await step(null, "Getting the sound ready…"); let raw = await stereo(c.m, c.a, c.b); if (p.clean) raw = await quiet(raw, step); const b = stretch(raw, c.speed), s = o.createBufferSource(), v = o.createGain(), [a, z] = at[i], g = (c.vol / 100) * (p.even ? level(raw) : 1); s.buffer = b; v.gain.setValueAtTime(0, a); v.gain.linearRampToValueAtTime(g, a + 0.012); v.gain.setValueAtTime(g, Math.max(a + 0.012, z - 0.012)); v.gain.linearRampToValueAtTime(0, z); s.connect(v).connect(o.destination); s.start(a, 0, z - a); } voice = await o.startRendering(); if (p.even) soften(voice); }
   let out = voice; if (p.music) {
     const o = new OfflineAudioContext(2, len, R), s = o.createBufferSource(), v = o.createGain(), full = p.music.vol / 100, end = len / R; s.buffer = await o.decodeAudioData(await p.music.file.arrayBuffer()).catch(() => { throw new Error("The music file could not be opened. Try an MP3."); }); s.loop = true; v.gain.setValueAtTime(full, 0);
     if (voice && p.music.duck) { const d = voice.getChannelData(0), n = R / 10; let low = false, hold = 0; for (let i = 0; i * n < d.length; i++) { let q = 0; const z = Math.min(d.length, (i + 1) * n); for (let j = i * n; j < z; j += 4) q += d[j] * d[j]; const loud = Math.sqrt(q / ((z - i * n) / 4)) > 0.015; hold = loud ? 7 : hold - 1; const want = hold > 0; if (want !== low) { low = want; v.gain.setTargetAtTime(low ? full * 0.22 : full, Math.max(0, i / 10 - 0.1), 0.15); } } }
@@ -43,6 +44,12 @@ async function mix(p, at, { step, signal }) {
   }
   let top = 0; for (let c = 0; c < 2; c++) for (const x of out.getChannelData(c)) if (Math.abs(x) > top) top = Math.abs(x); if (top > 0.99) for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= 0.98 / top; }
   return out;
+}
+let far, front;
+/** The person sharp, the rest soft. */
+export function apart(img, w, h, mask) {
+  far ??= canvas(1, 1); front ??= canvas(1, 1); for (const c of [far, front]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const f = front.getContext("2d"), g = far.getContext("2d");
+  f.globalCompositeOperation = "source-over"; f.clearRect(0, 0, w, h); f.drawImage(mask, 0, 0, w, h); f.globalCompositeOperation = "source-in"; f.drawImage(img, 0, 0, w, h); g.filter = `blur(${Math.round(Math.max(w, h) / 90)}px)`; g.drawImage(img, 0, 0, w, h); g.filter = "none"; g.drawImage(front, 0, 0); return far;
 }
 /** Makes the finished video. */
 export async function make(p, tools) {
@@ -53,8 +60,8 @@ export async function make(p, tools) {
   out.addVideoTrack(src, { frameRate: FPS }); if (snd) out.addAudioTrack(snd); await out.start(); const t0 = performance.now(); let i = 0;
   const pictures = async () => {
     for (const [k, x] of p.clips.entries()) {
-      const [a, b] = at[k], last = k === p.clips.length - 1 ? n : Math.round(b * FPS), times = []; for (let j = i; j < last; j++) times.push(Math.min(x.b - 0.001, x.a + Math.max(0, j / FPS - a) * x.speed));
-      const put = async (img, w, h) => { if (signal.aborted) throw new Error("stopped"); if (g.isContextLost?.()) throw new Error("The device ran out of graphics memory. Close other tabs and apps, and try again."); const t = i / FPS; paint(g, W, H, img, w, h, x, p.fit, (t - a) / (b - a)); dress(g, W, H, t, p, at); await src.add(t, 1 / FPS); if (++i % 10 === 0) await step(i / n, "Making your video…"); };
+      const [a, b] = at[k], last = k === p.clips.length - 1 ? n : Math.round(b * FPS), times = []; for (let j = i; j < last; j++) times.push(Math.min(x.b - 0.001, source(x, (j / FPS - a) / (b - a)))); let mask = null; const look = { ...x, grade: p.grade };
+      const put = async (img, w, h) => { if (signal.aborted) throw new Error("stopped"); if (g.isContextLost?.()) throw new Error("The device ran out of graphics memory. Close other tabs and apps, and try again."); const t = i / FPS; if (x.blur && img) { mask = await tools.person(img); if (mask) img = apart(img, w, h, mask); } paint(g, W, H, img, w, h, look, p.fit, (t - a) / (b - a)); dress(g, W, H, t, p, at); await src.add(t, 1 / FPS); if (++i % 10 === 0) await step(i / n, "Making your video…"); };
       if (x.photo) { while (i < last) await put(x.photo, x.photo.width, x.photo.height); continue; }
       const input = new Input({ source: new BlobSource(x.m.file), formats: ALL_FORMATS }); let had = null;
       try { const s = Math.min(1, Math.max(W / x.m.w, H / x.m.h) * 1.05); for await (const f of new CanvasSink(await input.getPrimaryVideoTrack(), { width: Math.round((x.m.w * s) / 2) * 2, height: Math.round((x.m.h * s) / 2) * 2, fit: "fill", poolSize: 3 }).canvasesAtTimestamps(times)) { had = f?.canvas || had; await put(had, had?.width, had?.height); } } finally { input.dispose?.(); }
