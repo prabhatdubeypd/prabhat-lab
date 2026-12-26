@@ -18,13 +18,13 @@ export function place(all, heard, at) {
   return best;
 }
 /** Listens while on. to(line, part) moves the script; pace(words a minute) says how fast somebody speaks. */
-export function useFollow({ on, list, lang, start, to, pace, bad }) {
-  const say = useRef({}); useEffect(() => { say.current = { to, pace, bad, start }; });
+export function useFollow({ on, list, lang, start, to, pace, bad, redo }) {
+  const say = useRef({}); useEffect(() => { say.current = { to, pace, bad, start, redo }; });
   useEffect(() => {
-    if (!on || !Ear || !list.length) return; const all = index(list), i0 = say.current.start?.() || 0; let at = Math.max(0, all.findIndex((w) => w.i >= i0) - 1), over = false, ear = null, t0 = 0, n0 = at, slow = 0, tries = 0;
+    if (!on || !Ear || !list.length) return; const all = index(list), i0 = say.current.start?.() || 0; let at = Math.max(0, all.findIndex((w) => w.i >= i0) - 1), over = false, said = 0, ear = null, t0 = 0, n0 = at, slow = 0, tries = 0;
     const go = () => {
-      if (over) return; ear = new Ear(); ear.lang = lang; ear.continuous = true; ear.interimResults = true;
-      ear.onresult = (r) => { tries = 0; const words = bare([...r.results].slice(-3).map((x) => x[0].transcript).join(" ")), next = place(all, words, at), now = performance.now(); if (next !== at) { if (!t0) { t0 = now; n0 = at; } at = next; say.current.to(all[at].i, all[at].p); if (now - t0 > 6000) { say.current.pace?.(Math.round(((at - n0) / (now - t0)) * 60000)); t0 = now; n0 = at; } } };
+      if (over) return; said = 0; ear = new Ear(); ear.lang = lang; ear.continuous = true; ear.interimResults = true;
+      ear.onresult = (r) => { tries = 0; const heard = r.results[r.results.length - 1], lastWord = bare(heard[0].transcript).at(-1); if (/^(again|repeat|फिर|दोबारा)$/.test(lastWord || "") && said !== r.results.length && !all.slice(at, at + 4).some((w) => w.word === lastWord)) { said = r.results.length; at = Math.max(0, all.findIndex((w) => w.i === all[at].i) - 1); say.current.redo?.(); return; } if (said === r.results.length) return; const words = bare([...r.results].slice(-3).map((x) => x[0].transcript).join(" ")), next = place(all, words, at), now = performance.now(); if (next !== at) { if (!t0) { t0 = now; n0 = at; } at = next; say.current.to(all[at].i, all[at].p); if (now - t0 > 6000) { say.current.pace?.(Math.round(((at - n0) / (now - t0)) * 60000)); t0 = now; n0 = at; } } };
       ear.onerror = (e) => { if (e.error === "no-speech" || e.error === "aborted") return; if (again(e.error, tries)) { tries++; return; } over = true; say.current.bad?.(e.error === "not-allowed" ? "The microphone is not allowed." : e.error === "network" ? why("network") : "Your voice cannot be followed here."); };
       ear.onend = () => { if (!over) slow = setTimeout(go, 250 + tries * 700); }; try { ear.start(); } catch { slow = setTimeout(go, 600); }
     };

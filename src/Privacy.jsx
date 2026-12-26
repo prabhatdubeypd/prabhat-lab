@@ -11,7 +11,7 @@ const YES = [
 const NET = [
   "If you say yes to counting visits, Google Analytics and our own database are told which pages and tools you open.",
   "The site itself comes from GitHub Pages. Like any web host, it sees that your device asked for a page.",
-  "The background remover, the face finder, the handwriting reader, the automatic subtitles, the coloring of old photos, “Tap a thing” and photos in 3D download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
+  "The background remover, the face finder, the handwriting reader, the automatic subtitles, the coloring of old photos, “Tap a thing”, photos in 3D and the splitting of songs download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
   "Pip’s writing part, a small language model, is one download from Hugging Face, and only if you turn it on. It then runs on your device, so what you ask and what Pip writes are not sent. If your browser has a language model of its own, Pip uses that one, on your device too.",
   "The API tester sends your request straight from your browser to the address you typed. Tokens and passwords are not saved.",
   "If you answer “Was this useful?” under a tool, the name of the tool and your yes or no are added to a count for that day in our own database at Supabase. Nothing about you, your device or your files is saved with it.",

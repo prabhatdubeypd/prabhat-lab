@@ -3,7 +3,7 @@ import { ALL_FORMATS, AudioBufferSource, BlobSource, BufferTarget, CanvasSink, C
 import { slice, stereo, stretch } from "./sound.js";
 import { level, quiet, soften, source } from "./filmfix.js";
 import { caption, captionFonts } from "./captions.js";
-import { boxesAt, chroma, hideBoxes, hitTrack, mark } from "./filmplus.js";
+import { boxesAt, chroma, eyesAt, hideBoxes, look, hitTrack, mark } from "./filmplus.js";
 import { canvas, cover, lines } from "./use.js";
 
 export const GOALS = { reel: ["Reel, Short", 1080, 1920, 9e6], youtube: ["YouTube", 1920, 1080, 10e6], post: ["Post 4:5", 1080, 1350, 7e6], square: ["Square", 1080, 1080, 6e6], whatsapp: ["WhatsApp status", 720, 1280, 2.2e6] };
@@ -19,7 +19,7 @@ let tiny;
 export function inside(W, H, w, h, c, fit, x, y) { const grow = c.push === "near" ? 1.17 : 1, s = (fit === "blur" ? Math.min(W / w, H / h) : Math.max(W / w, H / h)) * grow, a = w * s, b = h * s, cx = fit === "blur" ? 0.5 : c.x, cy = fit === "blur" ? 0.5 : c.y; return [(x * W - (W - a) * cx) / a, (y * H - (H - b) * cy) / b]; }
 /** One picture of a clip. t: 0..1, how far the clip is. */
 export function paint(g, W, H, img, w, h, c, fit, t) {
-  if (img && w && h) { if (c.key) img = chroma(img, w, h, c.key); if (c.marks && c.hide !== "off") img = hideBoxes(img, w, h, boxesAt(c.marks, c.photo ? 0 : source(c, t)), c.hide || "blur", c.mask); }
+  if (img && w && h) { if (c.gaze) img = look(img, w, h, eyesAt(c.gaze, c.photo ? 0 : source(c, t)), c.up ?? 45, c.side ?? 0); if (c.key) img = chroma(img, w, h, c.key); if (c.marks && c.hide !== "off") img = hideBoxes(img, w, h, boxesAt(c.marks, c.photo ? 0 : source(c, t)), c.hide || "blur", c.mask); }
   g.globalAlpha = 1; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); if (!img || !w || !h) return; const grow = (c.photo && c.zoom) || c.push === "slow" ? 1 + 0.1 * t : c.push === "near" ? 1.17 : 1, tone = [c.tone, c.grade].filter(Boolean).join(" "); g.filter = tone || "none"; const put = (k) => { const a = w * k, b = h * k; g.drawImage(img, (W - a) * c.x, (H - b) * c.y, a, b); g.filter = "none"; };
   g.imageSmoothingQuality = "medium"; if (fit === "fill") return put(Math.max(W / w, H / h) * grow);
   tiny ??= canvas(1, 1); const tw = Math.max(8, Math.round(W / 40)), th = Math.max(8, Math.round(H / 40)); if (tiny.width !== tw || tiny.height !== th) { tiny.width = tw; tiny.height = th; } const q = tiny.getContext("2d", { willReadFrequently: true }), k = Math.max(tw / w, th / h) * 1.15; q.drawImage(img, (tw - w * k) / 2, (th - h * k) / 2, w * k, h * k); g.imageSmoothingQuality = "high"; g.drawImage(tiny, 0, 0, W, H); g.filter = "none"; g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, 0, W, H); g.filter = tone || "none";

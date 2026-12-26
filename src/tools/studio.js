@@ -1,0 +1,99 @@
+// What a sound studio does, on this device: a full voice, other voices, another key, and the singer apart from the music.
+import { quiet } from "./filmfix.js";
+import { stretch } from "./sound.js";
+import { clamp } from "./use.js";
+
+const R = 48000, buffer = (n, c = 2, r = R) => new AudioBuffer({ length: Math.max(1, Math.ceil(n)), numberOfChannels: c, sampleRate: r });
+/** Runs a chain of sound parts over a buffer. wire(ctx, source) gives the last part. tail: seconds after the end. */
+async function through(buf, wire, { tail = 0, rate = 1 } = {}) { const c = new OfflineAudioContext(buf.numberOfChannels, Math.ceil(((buf.duration / rate) + tail) * buf.sampleRate), buf.sampleRate), s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; (wire?.(c, s) || s).connect(c.destination); s.start(); return c.startRendering(); }
+const eq = (c, type, f, gain = 0, q = 0.8) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.gain.value = gain; n.Q.value = q; return n; }, line = (...l) => l.reduce((a, b) => { a.connect(b); return b; });
+const curve = (k) => Float32Array.from({ length: 1025 }, (_, i) => { const x = i / 512 - 1; return Math.tanh(x * k) / Math.tanh(k); });
+/** The same loudness as other videos and podcasts, and never over the top. */
+export function loudness(buf, want = 0.12) {
+  const L = Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c)), n = Math.round(buf.sampleRate / 10), l = []; for (let i = 0; i + n <= buf.length; i += n) { let s = 0; for (let j = i; j < i + n; j += 2) s += L[0][j] ** 2; l.push(Math.sqrt(s / (n / 2))); }
+  l.sort((a, b) => b - a); const top = l.slice(0, Math.max(1, Math.ceil(l.length * 0.4))), rms = top.reduce((a, b) => a + b, 0) / top.length || 0; if (rms < 1e-4) return buf; const k = clamp(want / rms, 0.1, 12); for (const d of L) for (let i = 0; i < d.length; i++) { const v = d[i] * k, a = Math.abs(v); d[i] = a <= 0.75 ? v : Math.sign(v) * (0.75 + 0.22 * Math.tanh((a - 0.75) / 0.22)); } return buf;
+}
+/** The room is what is left between the words: it gets softer there, slowly, so nothing sounds cut. */
+function dry(buf, much) {
+  const d0 = buf.getChannelData(0), H = Math.round(buf.sampleRate * 0.01), n = Math.ceil(d0.length / H), e = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0; const a = i * H, b = Math.min(d0.length, a + H); for (let j = a; j < b; j++) s += d0[j] ** 2; e[i] = Math.sqrt(s / (b - a || 1)); }
+  const loud = [...e].sort((a, b) => b - a)[Math.floor(n * 0.1)] || 1, line2 = loud * 0.14 * much, g = new Float32Array(n + 1); let now = 1; for (let i = 0; i < n; i++) { const want = e[i] >= line2 ? 1 : Math.max(0.12, (e[i] / line2) ** (1.4 * much)); now += (want - now) * (want > now ? 0.75 : 0.13); g[i] = now; } g[n] = now;
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const x = i / H, k = x | 0; d[i] *= g[k] + (g[k + 1] - g[k]) * (x - k); } } return buf;
+}
+/** A phone recording that sounds like a close microphone. */
+export async function studio(buf, { room = true, warm = 50 }, step) {
+  await step(null, "Taking the noise away…"); let b = await quiet(buf, step); await step(null, "Making the voice full…"); if (room) b = dry(b, 1); const w = warm / 50;
+  b = await through(b, (c, s) => { const p = c.createDynamicsCompressor(); p.threshold.value = -26; p.ratio.value = 3.2; p.attack.value = 0.006; p.release.value = 0.16; p.knee.value = 12; return line(s, eq(c, "highpass", 75, 0, 0.7), eq(c, "peaking", 170, 2.2 * w, 0.9), eq(c, "peaking", 420, -2.4, 1), eq(c, "peaking", 3300, 2.6, 0.8), eq(c, "highshelf", 9500, 2.4), p); }); return loudness(b);
+}
+/** semis: half tones up or down. speed: 1 is as it was. */
+export async function keyed(buf, speed = 1, semis = 0) { const k = 2 ** (semis / 12), b = Math.abs(speed / k - 1) < 0.004 ? buf : stretch(buf, speed / k); return Math.abs(k - 1) < 0.001 ? b : through(b, null, { rate: k }); }
+
+const echo = (c, s, time, back, wet) => { const o = c.createGain(), d = c.createDelay(2), f = c.createGain(), w = c.createGain(); d.delayTime.value = time; f.gain.value = back; w.gain.value = wet; s.connect(o); s.connect(d); d.connect(f).connect(d); d.connect(w).connect(o); return o; };
+function hall(c, s, secs, wet) { const n = Math.ceil(secs * c.sampleRate), b = buffer(n, 2, c.sampleRate); let seed = 3; for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) { seed = (seed * 1103515245 + 12345 + k) & 0x7fffffff; d[i] = (seed / 0x3fffffff - 1) * (1 - i / n) ** 2.6; } } const v = c.createConvolver(), w = c.createGain(), o = c.createGain(); v.buffer = b; w.gain.value = wet; s.connect(o); s.connect(v).connect(w).connect(o); return o; }
+const ring = (c, s, f, wet = 1) => { const m = c.createGain(), l = c.createOscillator(), o = c.createGain(), dry2 = c.createGain(); m.gain.value = 0; dry2.gain.value = 1 - wet; l.frequency.value = f; l.connect(m.gain); l.start(); s.connect(m).connect(o); s.connect(dry2).connect(o); return o; };
+const bent = (c, k) => { const w = c.createWaveShaper(); w.curve = curve(k); return w; };
+export const VOICES = [["deep", "Deep"], ["high", "Small"], ["monster", "Monster"], ["robot", "Robot"], ["phone", "Old phone"], ["radio", "Walkie-talkie"], ["hall", "Big hall"], ["cave", "Echo"], ["alien", "Alien"], ["crowd", "Many people"]];
+export async function voiced(buf, kind, much = 60) {
+  const m = much / 60, at = (n) => keyed(buf, 1, n); let b;
+  if (kind === "deep") b = await through(await at(-4 * m), (c, s) => line(s, eq(c, "lowshelf", 200, 3))); else if (kind === "high") b = await at(6 * m);
+  else if (kind === "monster") b = await through(await at(-8 * m), (c, s) => hall(c, line(ring(c, s, 32, 0.35), eq(c, "lowshelf", 180, 6), bent(c, 2.4)), 1.1, 0.12), { tail: 0.8 });
+  else if (kind === "robot") b = await through(buf, (c, s) => line(echo(c, ring(c, s, 52, 0.85), 0.012, 0.72, 0.7), eq(c, "peaking", 1800, 5)), { tail: 0.2 });
+  else if (kind === "phone") b = await through(buf, (c, s) => line(s, eq(c, "highpass", 420), eq(c, "highpass", 420), eq(c, "lowpass", 3000), eq(c, "lowpass", 3000), eq(c, "peaking", 1700, 6), bent(c, 2 * m)));
+  else if (kind === "radio") b = await through(buf, (c, s) => { const n = buffer(c.length, 1, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const h = c.createBufferSource(), g = c.createGain(), o = c.createGain(); h.buffer = n; g.gain.value = 0.008; h.start(); line(s, bent(c, 9 * m), eq(c, "highpass", 600), eq(c, "lowpass", 2600), o); line(h, eq(c, "bandpass", 1800), g, o); return o; });
+  else if (kind === "hall") b = await through(buf, (c, s) => hall(c, s, 2.6, 0.22 * m), { tail: 2 }); else if (kind === "cave") b = await through(buf, (c, s) => echo(c, s, 0.31, 0.42 * Math.min(1.8, m), 0.55), { tail: 1.8 });
+  else if (kind === "alien") b = await through(await at(4 * m), (c, s) => { const d = c.createDelay(0.1), l = c.createOscillator(), g = c.createGain(), o = c.createGain(); d.delayTime.value = 0.012; l.frequency.value = 6; g.gain.value = 0.006; l.connect(g).connect(d.delayTime); l.start(); s.connect(d).connect(o); ring(c, s, 180, 1).connect(o); return o; });
+  else { const l = await Promise.all([[-1.2, 1.03], [0.9, 0.98], [-3.2, 0.97], [2.4, 1.02], [0, 1]].map(([n, v]) => keyed(buf, v, n))), n = Math.max(...l.map((x) => x.length)); b = buffer(n + R * 0.1, buf.numberOfChannels, buf.sampleRate); for (const [i, x] of l.entries()) for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c), s = x.getChannelData(c), o = Math.round(i * 0.017 * R), g = (i + c) % 2 ? 0.5 : 0.3; for (let j = 0; j < s.length && j + o < d.length; j++) d[j + o] += s[j] * g; } }
+  return loudness(b, 0.13);
+}
+
+/* ---- the voice and the music of a song ---- */
+const N = 4096, HOP = 1024, BINS = 1024, FR = 512;
+const spin = (() => { const c = new Float64Array(N / 2), s = new Float64Array(N / 2), r = new Uint16Array(N); for (let i = 0; i < N / 2; i++) { c[i] = Math.cos((2 * Math.PI * i) / N); s[i] = Math.sin((2 * Math.PI * i) / N); } for (let i = 0; i < N; i++) r[i] = (r[i >> 1] >> 1) | (i & 1 ? N >> 1 : 0); return { c, s, r }; })();
+/** Fast Fourier transform in place. back: the way back, without the division. */
+export function fft(re, im, back) {
+  const { c, s, r } = spin; for (let i = 0; i < N; i++) { const j = r[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2, st = N / 2; len <= N; len <<= 1, st >>= 1) { const h = len / 2; for (let i = 0; i < N; i += len) for (let k = 0, w = 0; k < h; k++, w += st) { const a = c[w], b = back ? s[w] : -s[w], p = i + k, q = p + h, x = re[q] * a - im[q] * b, y = re[q] * b + im[q] * a; re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y; } }
+}
+/** buf: two channels at 44100. → { voice, music }, both together are exactly the song. */
+export async function split(buf, step, signal) {
+  const { think, rest } = await import("./brain.js"), L = buf.getChannelData(0), Q = buf.getChannelData(1), len = buf.length, frames = Math.ceil((len + N) / HOP), win = Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N)), vL = new Float32Array(len), vR = new Float32Array(len), blocks = Math.ceil(frames / FR);
+  try { for (let b = 0; b < blocks; b++) {
+    if (signal.aborted) throw new Error("stopped"); const mag = new Float32Array(2 * FR * BINS), spec = [], from = b * FR, share = (p) => (b + p) / blocks;
+    for (let f = 0; f < FR; f++) { const at = (from + f) * HOP - N / 2, re = new Float64Array(N), im = new Float64Array(N); if (from + f < frames) { for (let i = 0; i < N; i++) { const j = at + i; if (j >= 0 && j < len) { re[i] = L[j] * win[i]; im[i] = Q[j] * win[i]; } } fft(re, im); for (let k = 0; k < BINS; k++) { const n = (N - k) % N, a = (re[k] + re[n]) / 2, c = (im[k] - im[n]) / 2, d = (im[k] + im[n]) / 2, e = (re[n] - re[k]) / 2; mag[f * BINS + k] = Math.hypot(a, c); mag[(FR + f) * BINS + k] = Math.hypot(d, e); } } spec.push([re, im]); if (f % 64 === 0) await new Promise((r) => setTimeout(r)); }
+    const note = async (v, t) => step(v === null ? share(0.1) : v, /helper/i.test(t || "") ? t : "Listening for the voice…"), shape = [2, 1, FR, BINS]; await step(share(0.1), `Listening for the voice, part ${b + 1} of ${blocks}`);
+    const V = (await think("voice", { "*": ["float32", mag.slice(), shape] }, note, signal)).first.data, M = (await think("music", { "*": ["float32", mag, shape] }, note, signal)).first.data; await step(share(0.8), `Taking them apart, part ${b + 1} of ${blocks}`);
+    for (let f = 0; f < FR && from + f < frames; f++) { const [re, im] = spec[f], at = (from + f) * HOP - N / 2, a = new Float64Array(N), c = new Float64Array(N), edge = [0, 0]; for (let h = 0; h < 2; h++) { let s = 0; for (let k = BINS - 100; k < BINS; k++) { const i = (h * FR + f) * BINS + k; s += V[i] ** 2 / (V[i] ** 2 + M[i] ** 2 + 1e-10); } edge[h] = s / 100; }
+      for (let k = 0; k <= N / 2; k++) { const n = (N - k) % N, mask = (h) => { if (k >= BINS) return edge[h]; const i = (h * FR + f) * BINS + k; return V[i] ** 2 / (V[i] ** 2 + M[i] ** 2 + 1e-10); }, ml = mask(0), mr = mask(1), lr = ((re[k] + re[n]) / 2) * ml, li = ((im[k] - im[n]) / 2) * ml, rr = ((im[k] + im[n]) / 2) * mr, ri = ((re[n] - re[k]) / 2) * mr; a[k] = lr - ri; c[k] = li + rr; if (n !== k) { a[n] = lr + ri; c[n] = -li + rr; } }
+      fft(a, c, true); for (let i = 0; i < N; i++) { const j = at + i; if (j >= 0 && j < len) { const g = win[i] / (N * 1.5); vL[j] += a[i] * g; vR[j] += c[i] * g; } } if (f % 64 === 0) await new Promise((r) => setTimeout(r)); }
+  } } finally { rest("voice", "music"); }
+  const voice = buffer(len, 2, buf.sampleRate), music = buffer(len, 2, buf.sampleRate); [vL, vR].forEach((d, c) => { voice.copyToChannel(d, c); const s = c ? Q : L, o = music.getChannelData(c); for (let i = 0; i < len; i++) o[i] = s[i] - d[i]; }); return { voice, music };
+}
+export async function at44(buf) { const c = new OfflineAudioContext(2, Math.ceil(buf.duration * 44100), 44100), s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(); return c.startRendering(); }
+
+/* ---- a drum machine ---- */
+export const PADS = ["Kick", "Snare", "Clap", "Hat", "Open hat", "Shaker", "Rim", "Cowbell", "Low tom", "High tom", "Boom", "Tabla", "Bass low", "Bass high", "Chord", "Bell"];
+const P = "x", row = (t) => [...t].map((c) => (c === P ? 1 : 0)), beat = (tempo, swing, o) => ({ tempo, swing, grid: PADS.map((n) => row(o[n] || "................")) });
+export const BEATS = { "Hip hop": beat(88, 18, { Kick: "x......xx.x.....", Snare: "....x.......x...", Hat: "x.x.x.x.x.x.x.xx", "Bass low": "x.......x.x....." }), House: beat(124, 0, { Kick: "x...x...x...x...", Clap: "....x.......x...", "Open hat": "..x...x...x...x.", Shaker: "x.xxx.xxx.xxx.xx", "Bass low": "..x..x....x..x..", Chord: "...x..x....x...." }), Trap: beat(140, 0, { Kick: "x.....x...x.....", Snare: "........x.......", Hat: "x.x.xxxxx.x.x.xx", Boom: "x.....x...x.....", Bell: "x..x..x.....x..." }), "Lo-fi": beat(76, 30, { Kick: "x..x......x.....", Rim: "....x.......x...", Hat: "x.x.x.x.x.x.x.x.", Chord: "x.........x.....", "Bass low": "x.....x...x....." }), Reggaeton: beat(94, 0, { Kick: "x...x...x...x...", Snare: "...x..x....x..x.", Hat: "x.x.x.x.x.x.x.x.", "Bass low": "x..x..x.x..x..x." }), Bhangra: beat(100, 22, { Kick: "x.....x.x.......", Tabla: "x..x..x.x..x.xx.", Clap: "....x.......x...", Shaker: "x.x.x.x.x.x.x.x.", Bell: "x.......x...x..." }), Empty: beat(100, 0, {}) };
+const drums = new Map();
+export function pad(n) {
+  if (drums.has(n)) return drums.get(n); const secs = [0.4, 0.28, 0.32, 0.06, 0.35, 0.09, 0.07, 0.28, 0.45, 0.35, 1.1, 0.4, 0.42, 0.36, 0.7, 0.9][n], len = Math.round(secs * R), d = new Float32Array(len); let seed = 11 + n, hp = 0, last = 0, ph = 0; const W = 2 * Math.PI, z = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x3fffffff - 1; }, hi = (k) => { const x = z(); hp = k * (hp + x - last); last = x; return hp; }, sine = (f) => { ph += (W * f) / R; return Math.sin(ph); }, sq = (f, t) => Math.sign(Math.sin(W * f * t)), tone = (f, t) => Math.sin(W * f * t);
+  for (let i = 0; i < len; i++) { const t = i / R, e = (k) => Math.exp(-t * k); d[i] = [() => sine(46 + 120 * e(34)) * e(8) * 0.95 + z() * e(400) * 0.2, () => tone(185, t) * e(24) * 0.4 + hi(0.8) * e(17) * 0.55, () => hi(0.7) * 0.6 * (t < 0.03 ? Math.exp(-((t % 0.01) * 260)) : e(15) * 1.4), () => hi(0.4) * e(75) * 0.6, () => hi(0.4) * e(10) * 0.42, () => hi(0.5) * Math.min(1, t * 60) * e(45) * 0.4, () => (tone(1700, t) + tone(820, t)) * e(75) * 0.35, () => (sq(562, t) + sq(845, t)) * e(15) * 0.16, () => sine(82 + 60 * e(20)) * e(7) * 0.75, () => sine(150 + 90 * e(20)) * e(9) * 0.65, () => Math.tanh(sine(41 + 60 * e(22)) * 1.8) * e(2.6) * 0.75, () => (sine(210 + 130 * e(30)) * e(10) + tone(640, t) * e(45) * 0.5) * 0.65, () => Math.tanh((tone(55, t) + 0.35 * tone(110, t)) * 1.6) * Math.min(1, t * 200) * e(4) * 0.6, () => Math.tanh((tone(82.4, t) + 0.35 * tone(164.8, t)) * 1.6) * Math.min(1, t * 200) * e(4.5) * 0.55, () => [220, 261.6, 329.6, 392].reduce((a, f) => a + tone(f, t) + 0.3 * tone(f * 2, t), 0) * Math.min(1, t * 80) * e(4.4) * 0.1, () => (tone(880, t) + 0.5 * tone(1760, t) * e(5) + 0.3 * tone(2637, t) * e(9)) * e(5) * 0.26][n](); }
+  for (let i = 0; i < 200; i++) d[len - 1 - i] *= i / 200; drums.set(n, d); return d;
+}
+/** bars of the beat as one sound. Its end goes over into its start, so it can play round and round. */
+export function beatSound({ tempo, swing, grid }, bars = 1) { const st = 60 / tempo / 4, n = Math.round(st * 16 * R) * bars, d = new Float32Array(n); for (let b = 0; b < bars; b++) grid.forEach((r, p) => r.forEach((on, i) => { if (!on) return; const s = pad(p), a = Math.round((b * 16 + i + (i % 2 ? swing / 100 * 0.66 : 0)) * st * R), g = i % 4 ? 0.8 : 1; for (let k = 0; k < s.length; k++) d[(a + k) % n] += s[k] * g; })); for (let i = 0; i < n; i++) d[i] = Math.tanh(d[i] * 0.85); const o = buffer(n); o.copyToChannel(d, 0); o.copyToChannel(d, 1); return o; }
+
+/* ---- how somebody spoke ---- */
+/** pcm at 16000, words said → { score, list: [[good, what]] } */
+export function coach(pcm, words, talk) {
+  const S = 16000, said = talk.reduce((a, [x, y]) => a + y - x, 0), all = talk.length ? talk.at(-1)[1] - talk[0][0] : 0, gaps = talk.slice(1).map(([a], i) => a - talk[i][1]), long = gaps.filter((g) => g > 1.6).length, wpm = all ? Math.round((words / all) * 60) : 0, loud = [], tones = [];
+  for (const [a, b] of talk) for (let t = a; t + 0.2 < b; t += 0.2) { const i = Math.round(t * S), x = pcm.subarray(i, i + 1024); let e = 0; for (const v of x) e += v * v; e = Math.sqrt(e / x.length); if (e < 0.004) continue; loud.push(20 * Math.log10(e)); let best = 0, lag = 0; for (let l = 40; l < 230; l++) { let c = 0, n = 0; for (let k = 0; k + l < x.length; k += 2) { c += x[k] * x[k + l]; n += x[k] ** 2 + x[k + l] ** 2; } c = (2 * c) / (n || 1); if (c > best + 0.02) { best = c; lag = l; } } if (best > 0.55) tones.push(12 * Math.log2(S / lag / 100)); }
+  const mid = (l) => [...l].sort((a, b) => a - b), sp = (l) => { if (l.length < 6) return 0; const q = mid(l); return q[Math.floor(q.length * 0.85)] - q[Math.floor(q.length * 0.15)]; }, song = sp(tones), swing = sp(loud), list = []; let score = 100; const say = (good, t, cost) => { list.push([good, t]); if (!good) score -= cost; };
+  if (words > 3) say(wpm >= 105 && wpm <= 175, wpm < 105 ? `${wpm} words a minute. That is slow: aim for 120 to 160.` : wpm > 175 ? `${wpm} words a minute. That is fast: breathe at every full stop.` : `${wpm} words a minute. Easy to follow.`, wpm > 210 || wpm < 80 ? 30 : 18);
+  say(long < 2, long ? `${long} long ${long > 1 ? "pauses" : "pause"}, the longest ${Math.max(...gaps).toFixed(1)} seconds.` : "No long pauses.", Math.min(20, long * 6)); say(gaps.some((g) => g > 0.35) || said < 12, gaps.some((g) => g > 0.35) || said < 12 ? "You leave room to breathe." : "There is almost no pause. A short one after a strong line helps.", 10);
+  say(song > 3.4 || tones.length < 12, song > 3.4 || tones.length < 12 ? "Your voice goes up and down, that keeps people listening." : "Your voice stays on one tone. Lift the words that matter.", 16); say(swing < 15, swing < 15 ? "The same loudness all the way." : "Some parts are much softer. Stay the same distance from the microphone.", 12);
+  return { score: Math.max(20, Math.round(score)), list, wpm };
+}
+/** Words people say without wanting to. → [[word, how often]] */
+export function fillers(text) { const l = new Map(); for (const m of text.toLowerCase().matchAll(/(?<![\p{L}])(u+h+m*|u+m+|e+r+m*|a+h+|h+m+|you know|i mean|basically|actually|literally|like|sort of|kind of|matlab)(?![\p{L}])/gu)) { const w = m[1].replace(/(.)\1{2,}/g, "$1$1"); l.set(w, (l.get(w) || 0) + 1); } return [...l].filter(([w, n]) => n > 1 || /^(u|e|a|h)/.test(w)).sort((a, b) => b[1] - a[1]); }
+/** A clap: very loud, very short, and nothing like it just before. */
+export function clapped(pcm, rate) { const n = Math.round(rate * 0.005), e = []; for (let i = 0; i + n <= pcm.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) s += pcm[j] ** 2; e.push(Math.sqrt(s / n)); } let at = 0; for (let i = 1; i < e.length; i++) if (e[i] > e[at]) at = i; const top = e[at]; if (top < 0.16 || at < 4 || at > e.length - 12) return false; const before = Math.max(...e.slice(Math.max(0, at - 8), at - 2)), after = e.slice(at + 8, at + 12).reduce((a, b) => a + b, 0) / 4; let z = 0; const a = Math.max(1, (at - 1) * n), b = Math.min(pcm.length, (at + 3) * n); for (let i = a; i < b; i++) if (pcm[i] * pcm[i - 1] < 0) z++; return before < top * 0.22 && after < top * 0.3 && (z / (b - a)) * rate > 1400; }
