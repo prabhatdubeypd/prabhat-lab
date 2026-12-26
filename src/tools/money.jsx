@@ -5,6 +5,7 @@ import { CopyBtn, Fig, Num, Pick, Seg, Slide, Sure, Text } from "./kit.jsx";
 import { uid, useSaved } from "./data.js";
 import { upiLink, upiOk } from "./pay.js";
 import { QrMark } from "./qrs.jsx";
+import { Afford, Debts, Subs } from "./Purse.jsx";
 import { coin, clamp, money, num } from "./use.js";
 
 /* ---- loans, savings, bills ---- */
@@ -48,5 +49,5 @@ function Bills({ at, title }) {
 }
 export function Money() {
   const [tab, setTab] = useSaved("moneytab", "emi");
-  return <div className="stack"><Seg label="" value={tab} onChange={setTab} options={[["emi", india ? "Loan EMI" : "Loan"], ["sip", india ? "SIP savings" : "Monthly savings"], ["goal", "Savings goal"], ["split", "Split a bill"]]} />{tab === "emi" ? <Emi /> : tab === "sip" ? <Sip /> : tab === "goal" ? <Goal /> : <Split />}</div>;
+  return <div className="stack"><Seg label="" value={tab} onChange={setTab} options={[["emi", india ? "Loan EMI" : "Loan"], ["sip", india ? "SIP savings" : "Monthly savings"], ["goal", "Savings goal"], ["split", "Split a bill"], ["afford", "Can I afford it?"], ["subs", "Subscriptions"], ["debts", "Pay off loans"]]} />{tab === "emi" ? <Emi /> : tab === "sip" ? <Sip /> : tab === "goal" ? <Goal /> : tab === "afford" ? <Afford /> : tab === "subs" ? <Subs /> : tab === "debts" ? <Debts /> : <Split />}</div>;
 }

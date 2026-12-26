@@ -1,0 +1,17 @@
+import { Download, Plus, Trash2 } from "lucide-react";
+import { Busy, Field, Text } from "./kit.jsx";
+import { dayOf, plus, uid, useSaved } from "./data.js";
+import { BARS, timelinePage, timelineSvg } from "./sites.js";
+import { canvas, download, toBlob, useTask } from "./use.js";
+import PageOut from "./PageOut.jsx";
+import "./purse.css";
+
+const start = () => { const t = dayOf(); return { title: "New website", rows: [["First talk and plan", 0, 2], ["Design", 3, 11], ["Build", 10, 22], ["Test and fix", 22, 26], ["Go live", 27, 27]].map(([name, a, b], i) => ({ id: `r${i}`, name, from: plus(t, a), to: plus(t, b), done: false })) }; };
+const FIRST = start();
+/** A project as colored bars, to send to a client. */
+export default function PlanBars() {
+  const [o, setO] = useSaved("timeline", FIRST), [me] = useSaved("business", {}), task = useTask(), today = dayOf(), put = (id, k, v) => setO({ ...o, rows: o.rows.map((r) => (r.id === id ? { ...r, [k]: v, ...(k === "from" && r.to < v ? { to: v } : {}), ...(k === "to" && v < r.from ? { from: v } : {}) } : r)) }), svg = timelineSvg(o, 1100, today), thin = timelineSvg(o, 400, today), html = timelinePage({ ...o, from: me.name }, today);
+  const add = () => { const last = o.rows.at(-1), from = last ? plus(last.to, 1) : today; setO({ ...o, rows: [...o.rows, { id: uid(), name: "", from, to: plus(from, 4), done: false }] }); }, pic = () => task.run(async () => { const i = new Image(); i.src = `data:image/svg+xml,${encodeURIComponent(svg)}`; await i.decode(); const c = canvas(i.width * 2, i.height * 2); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); download(await toBlob(c), `${o.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "timeline"}.png`); });
+  return <div className="split"><div className="c pane"><Text label="Project" value={o.title} maxLength={60} onChange={(title) => setO({ ...o, title })} />{o.rows.map((r, i) => <div className="pu-row" key={r.id}><div className="row nowrap" style={{ alignItems: "end" }}><i aria-hidden="true" style={{ width: 9, alignSelf: "stretch", marginTop: 24, borderRadius: 5, background: BARS[i % BARS.length], flex: "none" }} /><div className="grow"><Text label={`Step ${i + 1}`} value={r.name} maxLength={60} onChange={(v) => put(r.id, "name", v)} /></div><button type="button" className="ib" aria-label={`Remove ${r.name || `step ${i + 1}`}`} onClick={() => setO({ ...o, rows: o.rows.filter((x) => x.id !== r.id) })}><Trash2 size={16} /></button></div><div className="cols tight"><Field label="From"><input type="date" value={r.from} onChange={(e) => e.target.value && put(r.id, "from", e.target.value)} /></Field><Field label="To"><input type="date" value={r.to} onChange={(e) => e.target.value && put(r.id, "to", e.target.value)} /></Field></div><label className="ticks"><input type="checkbox" checked={!!r.done} onChange={(e) => put(r.id, "done", e.target.checked)} /><span>Done</span></label></div>)}<button type="button" className="b" onClick={add}><Plus size={16} />Add a step</button></div>
+    <div className="c pane live">{svg ? <><div className="pu-tl only-wide" dangerouslySetInnerHTML={{ __html: svg }} /><div className="pu-tl only-thin" dangerouslySetInnerHTML={{ __html: thin }} /><div className="row"><button type="button" className="b" onClick={pic}><Download size={16} />Picture</button></div><Busy task={task} /><details><summary>Send it as a page</summary><div style={{ paddingTop: 10 }}><PageOut html={html} name={o.title || "Timeline"} look={false} /></div></details></> : <p>Add a step with two dates.</p>}</div></div>;
+}

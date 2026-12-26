@@ -12,6 +12,9 @@ const SCREENS = [
   { id: "phone", name: "Phone", w: 390, h: 844, Icon: Smartphone },
 ];
 
+/* one page over the whole window, as a visitor of a website sees it */
+const FULL = [{ id: "full", name: "Page", w: 1440, h: 900 }];
+
 function Screen({ screen, html, run, turned, bind, open }) {
   const box = useRef(null);
   const [k, setK] = useState(0.3);
@@ -35,7 +38,7 @@ function Screen({ screen, html, run, turned, bind, open }) {
   );
 }
 
-export default function Preview({ id, files, policy = "open", onAllow, bare, env = NONE, onEnv, onOpen, onNewPage }) {
+export default function Preview({ id, files, policy = "open", onAllow, bare, full, env = NONE, onEnv, onOpen, onNewPage }) {
   const [view, setView] = useState("all");
   const [turned, setTurned] = useState(false);
   const [page, setPage] = useState(null);
@@ -154,7 +157,7 @@ export default function Preview({ id, files, policy = "open", onAllow, bare, env
   const list = SCREENS.filter((s) => view === "all" || s.id === view);
   return (
     <section className="preview" aria-label="Preview">
-      <div className="bar">
+      {!full && <><div className="bar">
         <div className="seg" role="group" aria-label="Screen">
           <button aria-pressed={view === "all"} onClick={() => setView("all")} title="All three"><LayoutGrid size={15} /><span>All three</span></button>
           {SCREENS.map(({ id: s, name, Icon }) => <button key={s} aria-pressed={view === s} onClick={() => setView(s)} aria-label={name} title={name}><Icon size={15} /></button>)}
@@ -167,14 +170,14 @@ export default function Preview({ id, files, policy = "open", onAllow, bare, env
       <form className="bar where" onSubmit={(e) => { e.preventDefault(); show(`/${(typed ?? path).trim().replace(/^https?:\/\/[^/]+/, "").replace(/^\/+/, "")}`); }}>
         <button type="button" className="icon" aria-label="Back" title="Back" disabled={path === "/" && !past.current.length} onClick={() => (past.current.length ? goBack() : show("/"))}><ChevronLeft size={17} /></button>
         <input aria-label="Page address" value={typed ?? path} onChange={(e) => setTyped(e.target.value)} onBlur={() => setTyped(null)} spellCheck="false" autoComplete="off" />
-      </form>
+      </form></>}
       {policy === "locked" && onAllow && <p className="note guard">This is a copy of somebody else's project, so it cannot use the internet yet. <button className="link" onClick={onAllow}>I trust it, allow the internet</button></p>}
       {held ? (
         <div className="held"><p>The preview is paused, because this project did not finish loading last time. Fix the code first if it has an endless loop.</p><button className="btn go" onClick={() => { sessionStorage.removeItem(flag); setHeld(false); }}><Play size={16} />Run it</button></div>
       ) : out.html ? (
-        <div className={`stage v-${view} ${turned ? "is-turned" : ""}`}>{list.map((s) => <Screen key={s.id} open={policy === "open"} screen={s} html={out.html} run={run} turned={turned} bind={(k, n) => { frames.current[k] = n; }} />)}</div>
+        <div className={`stage v-${full ? "full" : view} ${turned ? "is-turned" : ""}`}>{(full ? FULL : list).map((s) => <Screen key={s.id} open={policy === "open"} screen={s} html={out.html} run={run} turned={turned} bind={(k, n) => { frames.current[k] = n; }} />)}</div>
       ) : !causes.length && <div className="held"><p>Starting…</p></div>}
-      {loading && !told && <p className="starting" role="status">Starting the project. Big ones can take 20 seconds the first time.</p>}
+      {loading && !told && !full && <p className="starting" role="status">Starting the project. Big ones can take 20 seconds the first time.</p>}
       {told && (
         <div className="why" role="alert">
           <div className="bar"><CircleAlert size={18} /><h2>{blank ? "Why the preview is empty" : "Something needs fixing"}</h2><span className="grow" /><button className="icon" aria-label="Hide this" onClick={() => setHidden(mark)}><X size={15} /></button></div>

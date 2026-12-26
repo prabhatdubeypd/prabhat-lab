@@ -115,6 +115,7 @@ button:disabled { opacity: .55; cursor: default; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .head .seg { display: none; }
 .stage { flex: 1; min-height: 0; padding: 12px; display: grid; gap: 12px; grid-template: "d d" minmax(0, 1fr) "t p" minmax(0, 1.05fr) / 1.25fr 1fr; }
+.stage.v-full { padding: 0; } .s-full figcaption { display: none; } .s-full :is(.fit, .glass) { width: 100% !important; height: 100% !important; border: 0; border-radius: 0; box-shadow: none; } .s-full iframe { width: 100% !important; height: 100% !important; transform: none !important; }
 .stage:not(.v-all) { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .v-all .s-desktop { grid-area: d; } .v-all .s-tablet { grid-area: t; } .v-all .s-phone { grid-area: p; }
 .screen { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 5px; }

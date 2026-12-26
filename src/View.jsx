@@ -42,7 +42,7 @@ export default function View({ from }) {
         <a className="btn" href={mail(`Report a shared page: ${step}`, `Why should this page be removed?\n\n\nPage code: ${step}`)} title={`Report this page to ${MAIL}`}><Flag size={14} />Report {step.slice(0, 6)}</a>
         <button className="btn go" onClick={remix}><Pencil size={14} />Edit a copy</button>
         <button className="btn" onClick={() => setRunning(false)}><X size={15} />Close</button></div>
-      <Preview id={`view-${step}`} files={got.files} policy="locked" bare />
+      <Preview id={`view-${step}`} files={got.files} policy="locked" bare full={Object.keys(got.files).length === 1 && /<meta name="generator" content="Pip Lab page">/.test(got.files["index.html"] || "")} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Download, Pause, Play, Trash2 } from "lucide-react";
 import { CopyBtn, Fig, Num, Print, Seg, Text } from "./kit.jsx";
 import { dayOf, get, nice, plus, put, uid, useSaved } from "./data.js";
@@ -8,6 +8,7 @@ import { CHECKED, GOODS } from "./gstlist.js";
 import { coin, clamp, clock, download, money, num, useNow } from "./use.js";
 
 
+const PricePage = lazy(() => import("./PricePage.jsx")), PlanBars = lazy(() => import("./PlanBars.jsx")), Later = ({ children }) => <Suspense fallback={<p className="wait">One moment…</p>}>{children}</Suspense>;
 export function Gst() {
   const [o, setO] = useSaved("gst", { n: "1000", rate: "18", way: "add", local: "yes" }), set = (k) => (v) => setO({ ...o, [k]: v }), [q, setQ] = useState(""), hits = GOODS.filter((g) => q.trim().toLowerCase().split(/\s+/).every((w) => g.join(" ").toLowerCase().includes(w))), n = num(o.n), r = num(o.rate), net = o.way === "add" ? n : n / (1 + r / 100), tax = (net * r) / 100;
   const text = `Before GST ₹${money(net)}, GST ${r}% ₹${money(tax)}, total ₹${money(net + tax)}`;
@@ -20,7 +21,8 @@ function toBill(items, to = "") {
   const now = get("bill", null), bills = get("bills", EMPTY), client = get("clients", EMPTY).find((c) => c.name === to), busy = now && now.items.some((i) => i.what || i.rate); const all = busy ? [now, ...bills.filter((y) => y.id !== now.id)] : bills; if (busy) put("bills", all);
   const b = blankBill(lastNo(all) + 1); put("bill", { ...b, tax: now ? now.tax : !!get("business", {}).gst, to, toAddress: client?.address || "", toGst: client?.gst || "", place: client?.place || "", items: items.map((i) => ({ ...b.items[0], id: uid(), ...i })) }); location.hash = "#/t/invoice";
 }
-export function Price() {
+export function Price() { const [tab, setTab] = useSaved("pricetab", "sum"); return <div className="stack"><Seg label="" value={tab} onChange={setTab} options={[["sum", "What to charge"], ["page", "Pricing page"]]} />{tab === "page" ? <Later><PricePage /></Later> : <Charge />}</div>; }
+function Charge() {
   const [o, setO] = useSaved("price", { want: india ? "60000" : "4000", costs: india ? "8000" : "600", hours: "5", days: "20", tax: "10", job: "20", extra: "15" }), set = (k) => (v) => setO({ ...o, [k]: v });
   const off = clamp(num(o.off), 0, 40), hours = (num(o.hours) * num(o.days) * (52 - off)) / 52, need = (num(o.want) + num(o.costs)) / (1 - clamp(num(o.tax), 0, 90) / 100), rate = hours ? need / hours : 0, job = rate * num(o.job) * (1 + num(o.extra) / 100), [rates, setRates] = useSaved("rates", EMPTY), [name, setName] = useState("");
   const keepRate = (e) => { e.preventDefault(); if (!name.trim()) return; setRates([{ id: uid(), name: name.trim().slice(0, 60), rate: Math.ceil(rate), job: Math.ceil(job / 100) * 100, hours: num(o.job), all: o }, ...rates]); setName(""); };
@@ -32,7 +34,8 @@ function Week({ log, names, filter, setFilter, hm }) {
   const [back, setBack] = useState(0), t = dayOf(), mon = plus(t, -((new Date().getDay() + 6) % 7) - back * 7), days = Array.from({ length: 7 }, (_, i) => plus(mon, i)), l = log.filter((x) => { const d = dayOf(x.at); return d >= mon && d <= days[6]; }), on = days.map((d) => l.filter((x) => dayOf(x.at) === d).reduce((a, x) => a + x.sec, 0)), top = Math.max(3600, ...on), by = (f) => Object.entries(l.reduce((a, x) => { const k = f(x); a[k] = (a[k] || 0) + x.sec; return a; }, {})).sort((a, b) => b[1] - a[1]), all = l.reduce((a, x) => a + x.sec, 0), money2 = l.reduce((a, x) => a + (x.sec / 3600) * num(x.rate), 0), span = `${nice(mon, { day: "numeric", month: "short" })} to ${nice(days[6], { day: "numeric", month: "short", year: "numeric" })}`, work = by((x) => x.what || "Work"), text = `Work report, ${span}\nTotal ${hm(all)}\n${work.map(([k, s]) => `${k}: ${hm(s)}`).join("\n")}`;
   return <><div className="row"><button type="button" className="b" onClick={() => setBack(back + 1)}>Week before</button><button type="button" className="b" disabled={!back} onClick={() => setBack(back - 1)}>Week after</button></div><Seg label="For" value={filter} onChange={setFilter} options={[["", "Everyone"], ...names]} />{l.length ? <><Print title={`Work report ${span}`}><b style={{ fontSize: 24, letterSpacing: "-.02em" }}>Work report{filter && `, ${filter}`}</b><div style={{ color: "#555" }}>{span}</div><div style={{ display: "flex", gap: 40, margin: "18px 0" }}><div>Time<b style={{ display: "block", fontSize: 26 }}>{hm(all)}</b></div>{money2 > 0 && <div>Worth<b style={{ display: "block", fontSize: 26 }}>{coin()}{money(money2, 0)}</b></div>}</div><div style={{ display: "flex", gap: 10, alignItems: "end", height: 150 }}>{days.map((d, i) => <div key={d} style={{ flex: 1, textAlign: "center", fontSize: 12 }}>{on[i] > 0 && <div>{hm(on[i])}</div>}<svg viewBox="0 0 10 100" preserveAspectRatio="none" width="100%" height={Math.max(2, (on[i] / top) * 100)} aria-hidden="true"><rect width="10" height="100" fill="#5b6e0b" /></svg><div>{nice(d, { weekday: "short" })}</div></div>)}</div><table style={{ width: "100%", borderCollapse: "collapse", marginTop: 22 }}><tbody>{work.map(([k, s]) => <tr key={k} style={{ borderBottom: "1px solid #ddd" }}><td style={{ padding: "8px 0", overflowWrap: "anywhere" }}>{k}</td><td style={{ textAlign: "right" }}>{hm(s)}</td></tr>)}</tbody></table></Print><div className="row"><CopyBtn text={text}>Copy as text</CopyBtn></div></> : <p>Nothing was tracked in this week.</p>}</>;
 }
-export function WorkTimer() {
+export function WorkTimer() { const [tab, setTab] = useSaved("worktab", "time"); return <div className="stack"><Seg label="" value={tab} onChange={setTab} options={[["time", "Timer"], ["plan", "Project timeline"]]} />{tab === "plan" ? <Later><PlanBars /></Later> : <Hours />}</div>; }
+function Hours() {
   const [log, setLog] = useSaved("worklog", EMPTY), [run, setRun] = useSaved("working", null), [who, setWho] = useSaved("workfor", { client: "", what: "", rate: "" }), [filter, setFilter] = useState(""), now = useNow(run ? 1000 : 0);
   const sec = run ? Math.max(0, (now - run.at) / 1000) : 0;
   const stop = () => { const end = Date.now(); if (end - run.at > 1000) setLog([{ id: uid(), client: run.client, what: run.what, rate: run.rate, at: run.at, sec: Math.round((end - run.at) / 1000) }, ...log]); setRun(null); };
