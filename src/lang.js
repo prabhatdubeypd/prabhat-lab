@@ -3,6 +3,7 @@
 import KEYS from "./lang/keys.js";
 import { also, TOOLS } from "./tools/list.js";
 
+/* hi.more.txt: the words inside the tools, as English|Hindi */
 export const LANGS = [["en", "English"], ["hi", "हिन्दी"], ["bn", "বাংলা"], ["mr", "मराठी"], ["te", "తెలుగు"], ["ta", "தமிழ்"], ["gu", "ગુજરાતી"], ["kn", "ಕನ್ನಡ"], ["ml", "മലയാളം"], ["pa", "ਪੰਜਾਬੀ"]];
 const FILES = import.meta.glob("./lang/*.txt", { query: "?raw", import: "default" });
 export const lang = (() => { try { const l = localStorage.getItem("lab_lang"); return LANGS.some((x) => x[0] === l) ? l : "en"; } catch { return "en"; } })();
@@ -20,7 +21,7 @@ function walk(root) {
 /** Reads a language and starts swapping. Without it, or when it does not arrive in time, the page is in English. */
 export async function begin() {
   if (lang === "en") return;
-  const load = (async () => { const l = (await FILES[`./lang/${lang}.txt`]()).split(/\r?\n/).map((x) => x.trim()).filter(Boolean), at = l.indexOf("---"); for (const row of l.slice(0, at)) { const [id, name, what] = row.split("|"), t = TOOLS.find((x) => x.id === id); if (!t) continue; words.set(t.name, name); if (what) words.set(t.what, what); also.set(id, `${name} ${what || ""}`.toLowerCase()); } l.slice(at + 1).forEach((x, i) => { if (KEYS[i] && !words.has(KEYS[i])) words.set(KEYS[i], x); }); words.set("All 75+ tools", words.get("All tools")); })();
+  const load = (async () => { const l = (await FILES[`./lang/${lang}.txt`]()).split(/\r?\n/).map((x) => x.trim()).filter(Boolean), at = l.indexOf("---"); for (const row of l.slice(0, at)) { const [id, name, what] = row.split("|"), t = TOOLS.find((x) => x.id === id); if (!t) continue; words.set(t.name, name); if (what) words.set(t.what, what); also.set(id, `${name} ${what || ""}`.toLowerCase()); } l.slice(at + 1).forEach((x, i) => { if (KEYS[i] && !words.has(KEYS[i])) words.set(KEYS[i], x); }); words.set("All 75+ tools", words.get("All tools")); const more = FILES[`./lang/${lang}.more.txt`]; if (more) for (const row of (await more()).split(/\r?\n/)) { const [a, b] = row.split("|"); if (a && b && !words.has(a)) words.set(a, b); } })();
   await Promise.race([load.catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]); if (!words.size) return;
   document.documentElement.lang = lang;
   new MutationObserver((l) => { for (const m of l) { if (m.type === "characterData") text(m.target); else if (m.type === "attributes") attrs(m.target); else for (const n of m.addedNodes) walk(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });

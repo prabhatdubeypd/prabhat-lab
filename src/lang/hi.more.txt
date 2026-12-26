@@ -1,0 +1,543 @@
+Shape|आकार
+Show|दिखाएँ
+Done|हो गया
+Square|चौकोर
+None|कोई नहीं
+Text|टेक्स्ट
+Background|बैकग्राउंड
+Cancel|रद्द करें
+Keep|रखें
+Change|बदलें
+Picture|तस्वीर
+Title|शीर्षक
+From|से
+Find|खोजें
+Change photo|फोटो बदलें
+Length|लंबाई
+Before|पहले
+Handwriting|हाथ की लिखावट
+Clear|साफ़ करें
+English|अंग्रेज़ी
+Hindi|हिन्दी
+Opening…|खुल रहा है…
+Letters|अक्षर
+Make the video|वीडियो बनाएँ
+Zoom|ज़ूम
+Middle|बीच में
+Undo|वापस लें
+Redo|फिर से करें
+Preview|झलक
+Wide|चौड़ा
+Tall|लंबा
+Kind|प्रकार
+One moment…|एक पल…
+Outline|किनारा
+Remove|हटाएँ
+To|तक
+Turn|घुमाएँ
+Circle|गोल
+Line|रेखा
+Lines|रेखाएँ
+Box|डिब्बा
+Insert|डालें
+Second color|दूसरा रंग
+Best|सबसे अच्छा
+After|बाद में
+Colors|रंग
+Phone|फ़ोन
+Table|तालिका
+Start|शुरू करें
+Speed|गति
+Black|काला
+White|सफ़ेद
+Connecting…|जुड़ रहा है…
+Font|फ़ॉन्ट
+Paper|काग़ज़
+Off|बंद
+Link|लिंक
+Notes|नोट्स
+Change logo|लोगो बदलें
+Soft|हल्का
+Story|कहानी
+Place|जगह
+Bottom left|नीचे बाएँ
+Bottom right|नीचे दाएँ
+Bottom middle|नीचे बीच में
+Top left|ऊपर बाएँ
+Top right|ऊपर दाएँ
+Top middle|ऊपर बीच में
+Top|ऊपर
+Center|बीच
+Where|कहाँ
+A UPI ID looks like name@bank.|UPI ID ऐसी होती है: name@bank
+New|नया
+Ready|तैयार
+Go on|जारी रखें
+Pause|रोकें
+Play|चलाएँ
+Ink|स्याही
+Password|पासवर्ड
+Change something|कुछ बदलें
+Note|नोट
+File|फ़ाइल
+Brush|ब्रश
+Pen|पेन
+Sign|हस्ताक्षर
+Signature|हस्ताक्षर
+List|सूची
+Comments|टिप्पणियाँ
+Reset|पहले जैसा करें
+Amount|रकम
+Page|पेज
+This page|यह पेज
+Every page|हर पेज
+All pages|सभी पेज
+Some pages|कुछ पेज
+First page|पहला पेज
+Last page|आख़िरी पेज
+Page numbers|पेज नंबर
+Page before|पिछला पेज
+Next page|अगला पेज
+One for each page|हर पेज के लिए एक
+Thickness|मोटाई
+Round|गोल
+Round corners|गोल कोने
+Corners|कोने
+Day|दिन
+Days|दिन
+Month|महीना
+Year|साल
+Years|साल
+Hours|घंटे
+Every day|रोज़
+Every month|हर महीने
+Month by month|महीने के हिसाब से
+Month before|पिछला महीना
+Next month|अगला महीना
+Week before|पिछला हफ़्ता
+Week after|अगला हफ़्ता
+Or choose a spreadsheet|या स्प्रेडशीट चुनें
+Choose a spreadsheet|स्प्रेडशीट चुनें
+Automatic|अपने आप
+Fill|भरें
+Shapes|आकार
+Plain|सादा
+Steps|चरण
+Use|उपयोग करें
+Use it|इसे लें
+Bold|मोटा
+Add a photo|फोटो जोड़ें
+Add photos|फोटो जोड़ें
+Add your photo|अपनी फोटो जोड़ें
+Add more photos|और फोटो जोड़ें
+Add files|फ़ाइलें जोड़ें
+Add a line|एक लाइन जोड़ें
+Add a step|एक चरण जोड़ें
+Add a color|रंग जोड़ें
+Add a logo|लोगो जोड़ें
+Add music|संगीत जोड़ें
+Add them|जोड़ दें
+Change music|संगीत बदलें
+Change picture|तस्वीर बदलें
+Change the picture|तस्वीर बदलें
+Change the photo|फोटो बदलें
+Change it|इसे बदलें
+Remove photo|फोटो हटाएँ
+Remove the photo|फोटो हटाएँ
+Remove one|एक हटाएँ
+Delete it|मिटाएँ
+Delete?|मिटाएँ?
+Really delete?|सच में मिटाएँ?
+Clear all?|सब हटाएँ?
+Take away|हटाएँ
+Take it off|हटा दें
+How|कैसे
+How much|कितना
+Blur|धुंधला
+Strength|असर
+People|लोग
+Person|व्यक्ति
+Everyone|सब लोग
+You|आप
+About you|आपके बारे में
+Make|बनाएँ
+Crop|काटें
+Leave it|रहने दें
+Not now|अभी नहीं
+Later|बाद में
+Search|खोजें
+Not found|नहीं मिला
+UPI ID|UPI ID
+Number|नंबर
+Numbers|संख्याएँ
+Your numbers|आपकी संख्याएँ
+Drawing|चित्र
+Draw|चित्र बनाएँ
+Find it for me|अपने आप पता करें
+Views|देखा गया
+Address|पता
+It is only slow the first time.|सिर्फ़ पहली बार धीमा होता है।
+Close this message|यह संदेश बंद करें
+Saved in this browser|इसी ब्राउज़र में सेव है
+Kept in this browser|इसी ब्राउज़र में रखा है
+Font Color|फ़ॉन्ट का रंग
+Font Size|फ़ॉन्ट का आकार
+Text size|अक्षरों का आकार
+Line Spacing|लाइनों के बीच जगह
+Small line|छोटी लाइन
+Big line|बड़ी लाइन
+Line below|नीचे की लाइन
+First line|पहली लाइन
+Line at the end|आख़िरी लाइन
+In one line|एक लाइन में
+Shadow|छाया
+Watermark|वॉटरमार्क
+Total|कुल
+Sum|जोड़
+Count|गिनती
+Average|औसत
+Slides|स्लाइड
+Chart|चार्ट
+Change the chart|चार्ट बदलें
+Kind of chart|चार्ट का प्रकार
+Came in|आया
+Longest side|सबसे लंबी तरफ़
+Largest|सबसे बड़ा
+Smallest|सबसे छोटा
+Small|छोटा
+Photo|फोटो
+Your photo|आपकी फोटो
+Your picture|आपकी तस्वीर
+Another picture|दूसरी तस्वीर
+Pictures|तस्वीरें
+From the picture|तस्वीर से
+Save the picture|तस्वीर सेव करें
+Choose the photo|फोटो चुनें
+What|क्या
+What for|किसलिए
+When|कब
+Good|अच्छा
+Type|प्रकार
+Voice|आवाज़
+Sound|आवाज़
+Record|रिकॉर्ड करें
+Record again|फिर से रिकॉर्ड करें
+Record my voice|मेरी आवाज़ रिकॉर्ड करें
+Stop recording|रिकॉर्डिंग रोकें
+Listen|सुनें
+Read Aloud|बोलकर सुनाएँ
+Dictate|बोलकर लिखें
+Close the search|खोज बंद करें
+More tools|और टूल
+Open Pip Lab|Pip Lab खोलें
+Dark|गहरा
+New name|नया नाम
+Your name on it|इस पर आपका नाम
+Upside down|उल्टा
+Sideways|तिरछा
+Choose…|चुनें…
+Choose|चुनें
+Layout|बनावट
+This|यह
+Reel|रील
+Space around|चारों ओर जगह
+Space|जगह
+Swap|अदला-बदली करें
+Website|वेबसाइट
+Website name|वेबसाइट का नाम
+Pattern|पैटर्न
+Tablet|टैबलेट
+Direction|दिशा
+Wrong|ग़लत
+Letter|पत्र
+Cut it|काटें
+Style|शैली
+Styles|शैलियाँ
+Arrow|तीर
+Best way|सबसे अच्छा तरीक़ा
+Form|फ़ॉर्म
+Price|क़ीमत
+It costs|क़ीमत
+Subject|विषय
+Columns|कॉलम
+Marks|अंक
+My own|मेरा अपना
+Links|लिंक
+Design|डिज़ाइन
+End|अंत
+Start at|यहाँ से शुरू
+At the end|अंत में
+Left or right|बाएँ या दाएँ
+Up or down|ऊपर या नीचे
+To the right|दाईं ओर
+Down|नीचे
+Below|नीचे
+Now|अभी
+Hide|छिपाएँ
+Brightness|चमक
+Contrast|कंट्रास्ट
+Squares|चौकोर खाने
+Dots|बिंदु
+Dashes|छोटी रेखाएँ
+Bars|पट्टियाँ
+Clean|साफ़
+Normal|सामान्य
+Compact|छोटा रूप
+Eyes|आँखें
+Heart|दिल
+Star|तारा
+Your text|आपका टेक्स्ट
+Your words|आपके शब्द
+The words|शब्द
+Only the words|सिर्फ़ शब्द
+Big words|बड़े शब्द
+Start a new one|नया शुरू करें
+OK|ठीक है
+Put this instead|इसकी जगह यह लिखें
+Change all|सब बदलें
+Find and Replace|खोजें और बदलें
+Rows and Columns|पंक्तियाँ और कॉलम
+Merge|जोड़ें
+Symbol|चिह्न
+Symbols|चिह्न
+Your files|आपकी फ़ाइलें
+Your documents|आपके दस्तावेज़
+Your notes|आपके नोट्स
+Other files|दूसरी फ़ाइलें
+Text file|टेक्स्ट फ़ाइल
+Ask|पूछें
+Finish|पूरा करें
+Finished|पूरा हुआ
+No Color|कोई रंग नहीं
+Underline|नीचे रेखा
+Meal plan|खाने की योजना
+Right.|सही।
+Strong.|मज़बूत।
+Strong|मज़बूत
+Your channel|आपका चैनल
+Download all as a zip|सब एक ज़िप में डाउनलोड करें
+Download PDF|PDF डाउनलोड करें
+Download for Excel|Excel के लिए डाउनलोड करें
+Save as MP3|MP3 में सेव करें
+Make the PDF|PDF बनाएँ
+Making the file…|फ़ाइल बन रही है…
+Loan|कर्ज़
+Interest|ब्याज
+Paid by|किसने दिया
+Received|मिला
+Client|ग्राहक
+Company|कंपनी
+Contact|संपर्क
+As it is|जैसा है वैसा
+Whole screen|पूरी स्क्रीन
+Screen|स्क्रीन
+Fill the screen|स्क्रीन भरें
+Whole picture, blurred sides|पूरी तस्वीर, धुंधले किनारे
+Projects|प्रोजेक्ट
+Project|प्रोजेक्ट
+Show the password|पासवर्ड दिखाएँ
+Easy to guess. Make it longer.|अंदाज़ा लगाना आसान है। लंबा करें।
+Good for everyday papers.|रोज़ के काग़ज़ों के लिए ठीक है।
+A name or a number|नाम या नंबर
+Sort|क्रम में लगाएँ
+Order|क्रम
+Borders|किनारे
+Border|किनारा
+Orientation|पेज की दिशा
+Margins|हाशिया
+Tables|तालिकाएँ
+Fit|फ़िट करें
+Paragraph|पैराग्राफ़
+Headings|शीर्षक
+Header|ऊपर का हिस्सा
+Footer|नीचे का हिस्सा
+Words sit|शब्द कहाँ हों
+Darken it|गहरा करें
+Not done|नहीं हुआ
+Not yet|अभी नहीं
+Moving preview|चलती झलक
+Word by word|शब्द दर शब्द
+Photo behind|पीछे की फोटो
+Dark box behind|पीछे गहरा डिब्बा
+Must be under|इससे कम हो
+Outline color|किनारे का रंग
+New color|नया रंग
+Color of the spoken word|बोले जा रहे शब्द का रंग
+Photo editor|फोटो एडिटर
+Same as photo|फोटो जैसा
+Angle|कोण
+Slant|झुकाव
+Surprise me|कुछ नया दिखाएँ
+Options|विकल्प
+Copy to send|भेजने के लिए कॉपी करें
+Copy the link|लिंक कॉपी करें
+Copy the list|सूची कॉपी करें
+Copy all|सब कॉपी करें
+Slide between before and after|पहले और बाद के बीच खिसकाएँ
+Front|आगे
+Side|तरफ़
+Move|हिलाएँ
+Speaking speed|बोलने की गति
+Once|एक बार
+Still clear|अब भी साफ़
+Phone (optional)|फ़ोन (ज़रूरी नहीं)
+Phone numbers|फ़ोन नंबर
+Email addresses|ईमेल पते
+Aadhaar numbers|आधार नंबर
+PAN numbers|PAN नंबर
+Card numbers|कार्ड नंबर
+Account numbers|खाता नंबर
+Plan|योजना
+Mix the order|क्रम मिलाएँ
+City|शहर
+Work|काम
+Your state|आपका राज्य
+Answers|जवाब
+Examples|उदाहरण
+Try again|फिर कोशिश करें
+From notes or a photo|नोट्स या फोटो से
+Pixels|पिक्सल
+CAPITALS|बड़े अक्षर
+Until|कब तक
+Subtitle|उपशीर्षक
+Earlier|पहले
+Closer|और पास
+Cards|कार्ड
+Phone wallpaper|फ़ोन का वॉलपेपर
+Download the sheet|शीट डाउनलोड करें
+Code for your phone|आपके फ़ोन के लिए कोड
+Slower|धीमा
+Faster|तेज़
+Disconnect|अलग करें
+Connected|जुड़ गया
+What you do|आप क्या करते हैं
+This link is not complete|यह लिंक पूरा नहीं है
+Made with|इससे बना
+Printing is allowed|छापने की इजाज़त है
+Copying words is allowed|शब्द कॉपी करने की इजाज़त है
+Changing it is allowed|बदलने की इजाज़त है
+Black and white|काला-सफ़ेद
+Read the pages|पेज पढ़ें
+Map|नक़्शा
+Book|किताब
+How to read it|कैसे पढ़ें
+Language, for scans|भाषा, स्कैन के लिए
+Tidy|सुथरा करें
+Paste|चिपकाएँ
+Fill Color|भरने का रंग
+Edit|बदलें
+Editing|बदलाव
+Rotate|घुमाएँ
+Highlight|हाइलाइट करें
+Slide show|स्लाइड शो
+Do it|कर दें
+Good to know|जानने की बात
+Opening the project…|प्रोजेक्ट खुल रहा है…
+Open it|खोलें
+How it works|यह कैसे काम करता है
+Questions|सवाल
+Is it free, and where do my files go?|क्या यह मुफ़्त है, और मेरी फ़ाइलें कहाँ जाती हैं?
+It is free, with no account and no watermark. The work happens in your own browser, so your files stay on your device.|यह मुफ़्त है, न खाता चाहिए, न वॉटरमार्क लगता है। काम आपके अपने ब्राउज़र में होता है, इसलिए फ़ाइलें आपके डिवाइस पर ही रहती हैं।
+Details|जानकारी
+Adjust|ठीक करें
+Files|फ़ाइलें
+More|और
+Weak|कमज़ोर
+So-so|ठीक-ठाक
+Exam|परीक्षा
+Topics, one on each line|विषय, हर लाइन में एक
+Study time a day|रोज़ पढ़ाई का समय
+Add exam|परीक्षा जोड़ें
+Battle plan|पढ़ाई की योजना
+Days left|बचे दिन
+Topics done|पूरे हुए विषय
+Go over everything|सब दोहराएँ
+Your questions|आपके सवाल
+Start the test|परीक्षा शुरू करें
+Play as a game|खेल की तरह खेलें
+With a friend|दोस्त के साथ
+Marks for a right answer|सही जवाब के अंक
+Taken off for a wrong one|ग़लत जवाब पर कटौती
+See your points|अपने अंक देखें
+Points|अंक
+New deck|नया सेट
+Paste many|कई एक साथ चिपकाएँ
+From Excel|Excel से
+Classes held|हुई कक्षाएँ
+Classes attended|कितनी कक्षाओं में गए
+Calculate|हिसाब
+Equations|समीकरण
+Statistics|आँकड़े
+Your sum or equation|आपका सवाल या समीकरण
+Degrees|डिग्री
+Digits|अंक
+Read a photo|फोटो पढ़ें
+Notes to listen to|सुनने के लिए नोट्स
+Make the talk|ऑडियो बनाएँ
+Voices|आवाज़ें
+Two people talk|दो लोग बोलें
+Medicine and water|दवा और पानी
+Water today|आज का पानी
+A glass|एक गिलास
+Medicine today|आज की दवा
+Nothing to take today.|आज कोई दवा नहीं।
+Add a medicine|दवा जोड़ें
+Name and dose|नाम और मात्रा
+Plan my week|मेरे हफ़्ते की योजना बनाएँ
+Plan again|फिर से योजना बनाएँ
+Shopping list|ख़रीदारी की सूची
+Untick what you have at home.|जो घर में है उसका निशान हटाएँ।
+With meat and fish|मांस और मछली के साथ
+Wheel|पहिया
+House jobs|घर के काम
+Spin|घुमाएँ
+Turning…|घूम रहा है…
+Share out the jobs|काम बाँटें
+Turns so far|अब तक की बारी
+People, one on each line|लोग, हर लाइन में एक
+Jobs, one on each line|काम, हर लाइन में एक
+Away this time|इस बार बाहर
+First day|पहला दिन
+Budget|बजट
+Packing|सामान
+It is a trip to|यात्रा कहाँ की है
+The weather there|वहाँ का मौसम
+Beach|समुद्र तट
+Hills|पहाड़
+Temple|मंदिर
+With kids|बच्चों के साथ
+Warm|गर्म
+Cold|ठंडा
+Rain|बारिश
+Snow|बर्फ़
+Tickets and papers|टिकट और काग़ज़
+Add a thing|एक चीज़ जोड़ें
+Loan EMI|लोन EMI
+Savings goal|बचत का लक्ष्य
+Split a bill|बिल बाँटें
+Can I afford it?|क्या मैं ख़रीद सकता हूँ?
+Subscriptions|सब्सक्रिप्शन
+Pay off loans|कर्ज़ चुकाना
+What you want|आप क्या चाहते हैं
+Timer|टाइमर
+Project timeline|प्रोजेक्ट टाइमलाइन
+What to charge|कितना लें
+Pricing page|क़ीमत का पेज
+My screen|मेरी स्क्रीन
+Whiteboard|व्हाइटबोर्ड
+Record the lesson|पाठ रिकॉर्ड करें
+See it in 5 seconds|5 सेकंड में देखें
+Tool of the day|आज का टूल
+Try this tool|यह टूल आज़माएँ
+Pages to keep|रखने वाले पेज
+Your name|आपका नाम
+This one|यह वाला
+Saved (0)|सेव (0)
+Bills|बिल
+Payment|भुगतान
+Tax|कर
+Items|चीज़ें
+Due date|आख़िरी तारीख़
+Print it|छापें
+Share it|भेजें
+All free tools|सभी मुफ़्त टूल

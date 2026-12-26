@@ -11,11 +11,12 @@ const YES = [
 const NET = [
   "If you say yes to counting visits, Google Analytics and our own database are told which pages and tools you open.",
   "The site itself comes from GitHub Pages. Like any web host, it sees that your device asked for a page.",
-  "The background remover, the face finder, the handwriting reader, the automatic subtitles, the coloring of old photos, “Tap a thing”, photos in 3D and the splitting of songs download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
+  "The background remover, the face finder, the handwriting reader, the automatic subtitles, the coloring of old photos, “Tap a thing”, photos in 3D, the splitting of songs and the voice for “Notes to listen to” download their helpers from Hugging Face the first time. Your photo, video or voice is not sent.",
   "Pip’s writing part, a small language model, is one download from Hugging Face, and only if you turn it on. It then runs on your device, so what you ask and what Pip writes are not sent. If your browser has a language model of its own, Pip uses that one, on your device too.",
   "The API tester sends your request straight from your browser to the address you typed. Tokens and passwords are not saved.",
   "If you answer “Was this useful?” under a tool, the name of the tool and your yes or no are added to a count for that day in our own database at Supabase. Nothing about you, your device or your files is saved with it.",
   "If you connect a phone as the teleprompter’s remote, the button presses go between your two devices through our own small server at Supabase. The script, the sound and the video do not. For a slide show, the notes of the open slide go the same way, so your phone can show them. Nothing of it is kept.",
+  "If you quiz with a friend on two phones, one question at a time, the answers and the name your friend types go between you through that server too, and are not kept.",
   "If you send files between your phone and your computer in My documents, that same server helps the two find each other: it passes on the technical details of the connection, such as local network addresses, and does not keep them. The files go straight from one device to the other over your Wi-Fi, encrypted, and never through a server.",
   "Citations sends only the ISBN or DOI you typed to Open Library or Crossref, when you press Find.",
   "If you press the microphone to speak instead of typing, your browser does the listening. In Chrome that means Google hears it. We do not. The same is true when you talk with Pip. Its answers use a voice on your device. If your device has none for your language, the browser may use its own online voice.",

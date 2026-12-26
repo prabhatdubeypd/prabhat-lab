@@ -1,5 +1,5 @@
 // Words out of photos: printed ones, handwriting and tables. Everything is read on this device.
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { FilePenLine, FileType, Trash2, Volume2 } from "lucide-react";
 import { Area, Busy, CopyBtn, Drop, Seg, Tick } from "./kit.jsx";
 import { uid, useSaved } from "./data.js";
@@ -22,7 +22,9 @@ function Found({ page, now, onNow }) {
   const [url, setUrl] = useState(""); useEffect(() => { const u = URL.createObjectURL(page.file); setUrl(u); return () => URL.revokeObjectURL(u); }, [page.file]); // eslint-disable-line react-hooks/set-state-in-effect
   return <div className="pt-photo">{url && <img src={url} alt={page.name} />}{page.lines && <svg viewBox={`0 0 ${page.w} ${page.h}`} preserveAspectRatio="none" aria-hidden="true">{page.lines.map((b, i) => <rect key={i} x={-b.w / 2} y={-b.h / 2} width={b.w} height={b.h} rx={b.h * 0.15} transform={`translate(${b.x} ${b.y}) rotate(${(b.a * 180) / Math.PI})`} data-now={now === i || undefined} data-low={b.sure < 0.6 || undefined} onClick={() => onNow(i)} />)}</svg>}</div>;
 }
-export function PhotoToText() {
+const Podcast = lazy(() => import("./Podcast.jsx"));
+export function PhotoToText() { const [tab, setTab] = useSaved("ocrtab", "read"); return <div className="stack"><Seg label="" value={tab} onChange={setTab} options={[["read", "Read a photo"], ["talk", "Notes to listen to"]]} />{tab === "talk" ? <Suspense fallback={<p className="wait">One moment…</p>}><Podcast /></Suspense> : <Photo />}</div>; }
+function Photo() {
   const [list, setList] = useState([]), [at, setAt] = useState(0), [lang, setLang] = useSaved("ocrlang", "eng"), [ink, setInk] = useSaved("ocrink", "print"), [kind, setKind] = useState("text"), [text, setText] = useState(""), [rows, setRows] = useState(null), [sure, setSure] = useState(null), [contrast, setContrast] = useState(true), [way, setWay] = useState("all"), [now, setNow] = useState(null), [have, setHave] = useState(true), [loud, setLoud] = useState(false), task = useTask(), box = useRef(null);
   useEffect(() => { let on = true; hasHand().then((v) => on && setHave(v)); return () => { on = false; speechSynthesis?.cancel(); }; }, []);
   const clear = () => { setText(""); setRows(null); setSure(null); setNow(null); setList((l) => l.map(({ id, file, name }) => ({ id, file, name }))); }, page = list[Math.min(at, list.length - 1)], byHand = ink === "hand" && kind === "text";

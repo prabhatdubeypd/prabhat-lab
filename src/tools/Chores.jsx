@@ -1,0 +1,16 @@
+// House jobs shared out fairly. It remembers who did what, so nobody gets the same job every week.
+import { useState } from "react";
+import { Check, Shuffle } from "lucide-react";
+import { Area, CopyBtn, Sure } from "./kit.jsx";
+import { dayOf, nice, useSaved } from "./data.js";
+import { share } from "./chores.js";
+import "./play.css";
+
+const HUES = ["#d4f25a", "#ffcf9e", "#bcd7ff", "#dccbff", "#b9ecd0", "#ffc6d2", "#f0e08c", "#c9e6ea"], cut = (t) => [...new Set(t.split("\n").map((x) => x.trim().slice(0, 40)).filter(Boolean))].slice(0, 40);
+const START = { people: "Aarav\nMia\nLeo\nZoya", jobs: "Dishes\nTrash\nBathroom\nFloor\nGroceries", away: [], past: [], done: [] };
+export default function Chores() {
+  const [o, setO] = useSaved("chores", START), [spin, setSpin] = useState(0), people = cut(o.people), jobs = cut(o.jobs), here = people.filter((p) => !o.away.includes(p)), now = o.past[0], tint = (p) => HUES[Math.max(0, people.indexOf(p)) % HUES.length], count = (p) => o.past.reduce((n, x) => n + x.jobs.filter(([, w]) => w === p).length, 0), top = Math.max(1, ...people.map(count));
+  const go = () => { const past = now?.day === dayOf() && !o.done.length ? o.past.slice(1) : o.past; setO({ ...o, done: [], past: [{ day: dayOf(), jobs: share(jobs, here, past) }, ...past].slice(0, 104) }); setSpin(spin + 1); };
+  return <div className="split"><div className="c pane"><Area label="People, one on each line" rows={5} value={o.people} onChange={(v) => setO({ ...o, people: v })} /><Area label="Jobs, one on each line" rows={6} value={o.jobs} onChange={(v) => setO({ ...o, jobs: v })} /><div className="f"><span>Away this time</span><div className="opts">{people.map((p) => <button type="button" key={p} aria-pressed={o.away.includes(p)} onClick={() => setO({ ...o, away: o.away.includes(p) ? o.away.filter((x) => x !== p) : [...o.away, p] })}>{p}</button>)}</div></div>{o.past.length > 0 && <Sure ask="Forget all turns?" onYes={() => setO({ ...o, past: [], done: [] })}>Forget the turns</Sure>}</div>
+    <div className="c pane live"><button type="button" className="b lime" disabled={!here.length || !jobs.length} onClick={go}><Shuffle size={16} />Share out the jobs</button>{now ? <><h3>{nice(now.day, { weekday: "long", day: "numeric", month: "long" })}</h3><ul className="rowsy" key={spin}>{now.jobs.map(([j, p], i) => { const y = o.done.includes(j); return <li key={j} data-done={y} style={{ animation: "rise .35s both var(--out)", animationDelay: `${i * 60}ms` }}><button type="button" className="dot" aria-label={`${y ? "Not done" : "Done"}: ${j}`} onClick={() => setO({ ...o, done: y ? o.done.filter((x) => x !== j) : [...o.done, j] })}>{y && <Check size={13} />}</button><span className="t">{j}</span><b className="ch-who" style={{ background: tint(p) }}>{p}</b></li>; })}</ul><CopyBtn text={now.jobs.map(([j, p]) => `${j}: ${p}`).join("\n")}>Copy for the group chat</CopyBtn><h3>Turns so far</h3><ul className="rowsy">{people.map((p) => <li key={p}><span className="t">{p}<i aria-hidden="true" style={{ display: "block", height: 6, borderRadius: 3, marginTop: 5, width: `${(count(p) / top) * 100}%`, background: tint(p) }} /></span><b>{count(p)}</b></li>)}</ul></> : <p>Press the button once a week. Who did a job least gets it next, and chance decides the rest.</p>}</div></div>;
+}

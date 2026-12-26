@@ -4,6 +4,7 @@ import { Delete, Trash2 } from "lucide-react";
 import { Area, CopyBtn, Fig, Num, Pick, Seg, Slide, Sure, Tick } from "../tools/kit.jsx";
 import { useSaved } from "../tools/data.js";
 import { exact, read, roots, show, solve, stats } from "./maths.js";
+import StepsTab from "./StepsTab.jsx";
 import "./more.css";
 
 const SCI = [["sin", "sin("], ["cos", "cos("], ["tan", "tan("], ["ln", "ln("], ["log", "log("], ["sin⁻¹", "asin("], ["cos⁻¹", "acos("], ["tan⁻¹", "atan("], ["eˣ", "e^("], ["10ˣ", "10^("], ["x²", "²"], ["x³", "³"], ["xʸ", "^"], ["√", "√("], ["∛", "∛("], ["n!", "!"], ["nCr", "nCr("], ["nPr", "nPr("], ["|x|", "abs("], ["1/x", "1/("], ["π", "π"], ["e", "e"], [",", ","], ["EXP", "E"], ["Ans", "Ans"]];
@@ -51,5 +52,5 @@ export function Calculator() {
   useEffect(() => { if (innerWidth <= 900) pane.current?.closest(".tool")?.setAttribute("data-small", ""); }, []);
   return <div className="split" ref={pane}><div className="c pane"><Seg label="Angles" value={set.deg ? "d" : "r"} onChange={(v) => setSet({ ...set, deg: v === "d" })} options={[["d", "Degrees"], ["r", "Radians"]]} /><Slide label="Digits" min={3} max={15} value={set.digits} onChange={(v) => setSet({ ...set, digits: v })} /><Tick label="Commas for lakh and crore" value={set.lakh} onChange={(v) => setSet({ ...set, lakh: v })} />
       <p className="hush">On a computer you can type: * for ×, / for ÷, ^ for power, sqrt(, sin(, Enter for =.</p></div>
-    <div className="c pane live ca" data-mode={mode}><Seg value={mode} onChange={setMode} options={[["sum", "Calculate"], ["eq", "Equations"], ["stat", "Statistics"], ["base", "Binary"]]} />{mode === "sum" ? <Sums {...set} /> : mode === "eq" ? <Equations {...set} /> : mode === "stat" ? <Stats {...set} /> : <Bases />}</div></div>;
+    <div className="c pane live ca" data-mode={mode}><Seg value={mode} onChange={setMode} options={[["sum", "Calculate"], ["steps", "Steps"], ["eq", "Equations"], ["stat", "Statistics"], ["base", "Binary"]]} />{mode === "sum" ? <Sums {...set} /> : mode === "steps" ? <StepsTab /> : mode === "eq" ? <Equations {...set} /> : mode === "stat" ? <Stats {...set} /> : <Bases />}</div></div>;
 }
