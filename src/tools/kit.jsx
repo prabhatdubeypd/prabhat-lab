@@ -1,3 +1,4 @@
+import { american } from "../region.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Copy, Download, FolderOpen, Share2, X } from "lucide-react";
 import { claim, fits, HANDED } from "./inbox.js";
@@ -146,7 +147,7 @@ function fitPaper(el) {
 }
 
 /** Prints only what is inside, which is also how to save a PDF with real text. */
-export function Print({ children, title, page = "A4" }) {
+export function Print({ children, title, page = american ? "letter" : "A4" }) {
   const go = () => { const was = document.title; document.title = title || was; document.documentElement.dataset.print = "1"; const back = () => { delete document.documentElement.dataset.print; document.title = was; removeEventListener("afterprint", back); finished(); }; addEventListener("afterprint", back); setTimeout(() => window.print(), 60); };
   return <div className="printer"><style>{`@page { size: ${page}; margin: 12mm; }`}</style><div className="row no-print"><button type="button" className="b lime" onClick={go}><Download size={16} />Save as PDF or print</button><span className="hush">Choose “Save as PDF” in the window that opens.</span></div><div className="sheet-wrap" ref={fitPaper}><div className="sheet">{children}</div></div></div>;
 }

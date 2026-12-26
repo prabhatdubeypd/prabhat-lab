@@ -1,8 +1,11 @@
+import { currency, india } from "../region.js";
 import { get, made } from "./data.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export const size = (n) => (n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(n < 1e5 ? 1 : 0)} KB` : `${(n / 1e6).toFixed(1)} MB`);
-export const money = (n, d = 2) => (Number.isFinite(n) ? n : 0).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+export const money = (n, d = 2) => (Number.isFinite(n) ? n : 0).toLocaleString(india ? "en-IN" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+/** The sign of the money somebody uses. */
+export const coin = () => get("business", {}).cur || currency;
 export const num = (v) => { const n = Number(String(v ?? "").replace(/,/g, "").trim()); return Number.isFinite(n) ? n : 0; };
 export const base = (name) => name.replace(/\.[^.]+$/, "").slice(0, 80) || "file";
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

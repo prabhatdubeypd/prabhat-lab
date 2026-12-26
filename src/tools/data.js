@@ -1,6 +1,7 @@
 // Everything the tools remember lives in this browser. Reads are instant, because it is all loaded once.
 import { useCallback, useSyncExternalStore } from "react";
 import { openDB } from "idb";
+import { place } from "../region.js";
 import { remember } from "../versions.js";
 
 const db = openDB("lab-tools", 1, { upgrade(d) { d.createObjectStore("kv"); } });
@@ -63,7 +64,7 @@ export const useTrouble = () => useSyncExternalStore(hear, () => trouble);
 export const dayOf = (d = new Date()) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
 export const plus = (day, n) => { const [y, m, d] = day.split("-").map(Number); return dayOf(new Date(y, m - 1, d + n)); };
 export const between = (a, b) => { const t = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5); };
-export const nice = (day, how = { day: "numeric", month: "short", year: "numeric" }) => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-IN", how); };
+export const nice = (day, how = { day: "numeric", month: "short", year: "numeric" }) => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(place, how); };
 export const uid = () => crypto.randomUUID().slice(0, 8);
 
 /** Which tools were opened on which day, for the home screen. Thirty days are kept. */
