@@ -1,10 +1,10 @@
 import { LINE } from "../count.js";
 
 /* A phone as the remote of a computer. The two find each other by a long random code that only the QR code holds.
-   Between them go button names and the state of the buttons, through a small message server. Never the script, the sound or the video. */
+   Between them go button names and the state of the buttons, through a small message server, and for slides the notes of the open slide. Never the script, the sound or the video. */
 export const newCode = () => crypto.randomUUID().replace(/-/g, "");
 export const isCode = (c) => /^[0-9a-f]{32}$/.test(c || "");
-export const DOES = ["record", "roll", "top", "back", "slower", "faster"];
+export const DOES = ["record", "roll", "top", "back", "slower", "faster", "next", "prev", "first", "dark"];
 
 /** side: "screen" or "phone". Gives what the other side says to `hear`, and "on" or "off" to `state`. Comes back by itself after a break. */
 export function join(code, side, { hear, state }) {

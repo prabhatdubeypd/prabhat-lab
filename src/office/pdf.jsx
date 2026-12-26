@@ -14,7 +14,7 @@ import { base, useTask } from "../tools/use.js";
 import { remember } from "../tools/recent.js";
 import { Busy } from "../tools/kit.jsx";
 
-const Edit = lazy(() => import("./PdfEdit.jsx")), A4 = [595.28, 841.89];
+const Edit = lazy(() => import("./PdfEdit.jsx")), FillMany = lazy(() => import("./FillMany.jsx")), A4 = [595.28, 841.89];
 const sizes = async (srcs) => { const d = {}; for (const p of srcs.values()) for (let i = 1; i <= Math.min(p.n, 40); i++) { const v = (await p.doc.getPage(i)).getViewport({ scale: 1 }); d[`${p.id}|${i}`] = [v.width, v.height]; d.first ||= [v.width, v.height]; } return d; };
 async function about(doc) { const m = await doc.getMetadata().catch(() => null), i = m?.info || {}, d = /D:(\d{4})(\d\d)(\d\d)/.exec(i.CreationDate || ""); return { title: i.Title || "", author: i.Author || "", made: i.Creator || i.Producer || "", version: i.PDFFormatVersion || "", day: d ? `${d[3]}/${d[2]}/${d[1]}` : "" }; }
 /** Highlights that were made in the older reader come along. */
@@ -26,7 +26,7 @@ async function unlocked(file, word) {
   const { unlock } = await import("../tools/locks.js"); let b; try { b = await unlock(new Uint8Array(await file.arrayBuffer()), word); } catch { return { ask: true, wrong: true }; } b = b?.blob || b; return { p: await source(new File([b], file.name, { type: "application/pdf" })), word };
 }
 function Screen({ tab, title, hint }) {
-  const [doc, setDoc] = useState(null), [lock, setLock] = useState(null), [word, setWord] = useState(""), task = useTask();
+  const [doc, setDoc] = useState(null), [lock, setLock] = useState(null), [word, setWord] = useState(""), [many, setMany] = useState(false), task = useTask();
   const show = async ({ id, name, s, srcs, from, note, reading, at0, warn }) => { const first = srcs.get(s.main); setLock(null); setDoc({ id, name, from, note, reading, at0, warn, tab, start: { s, first: s, srcs, dims: await sizes(srcs), info: await about(first.doc) } }); };
   const open = (f, kept, pass) => task.run(async ({ step }) => {
     await step(null, "Opening your PDF…"); const had = kept && (await getDoc(kept.id)), more = had?.more;
@@ -37,8 +37,9 @@ function Screen({ tab, title, hint }) {
   });
   const blank = () => task.run(async () => { const p = await source(await fromPics([{ w: A4[0], h: A4[1] }])), id = newId(); p.name = "Document"; openTab({ id, kind: "pdf", name: "New PDF" }); await show({ id, name: "New PDF", s: fresh(p), srcs: new Map([[p.id, p]]), from: "", note: "New PDF" }); }), images = (l) => task.run(async ({ step }) => { const { asPdf } = await import("./pdfwork.js"), srcs = new Map(); let s; for (const f of l) { await step(null, `Adding ${f.name}`); const p = await source(await asPdf(f)); srcs.set(p.id, p); if (!s) s = fresh(p); else s.pages.push(...fresh(p).pages); } const id = newId(), name = base(l[0].name); openTab({ id, kind: "pdf", name }); await show({ id, name, s, srcs, from: "", note: "New PDF" }); });
   useWanted("pdf", open); const off = () => setDoc((d) => { if (d) setTimeout(() => d.start.srcs.forEach((p) => p.close()), 800); return null; });
+  if (many) return <Suspense fallback={<p className="wait">One moment…</p>}><FillMany close={() => setMany(false)} /></Suspense>;
   return <>{lock ? <form className="c pane stack" onSubmit={(e) => { e.preventDefault(); if (word) open(lock.file, lock.kept, word); }}><h2>This PDF is locked</h2><p>{lock.file.name} needs its password. Banks often use your birth date or part of your name. It is only used here, on this device.</p><label className="f"><span>Password</span><input type="password" autoFocus autoComplete="off" value={word} onChange={(e) => setWord(e.target.value)} /></label>{lock.wrong && <p role="alert" className="oops">That password does not open it.</p>}<div className="row"><button className="b lime" disabled={!word || task.busy}>Open</button><button type="button" className="b" onClick={() => setLock(null)}>Another file</button></div><Busy task={task}>Opening…</Busy></form>
-    : <Start kind="pdf" accept="application/pdf,.pdf" title={title} hint={hint} open={open} news={[["Empty page", null, blank], ["Pictures to PDF", null, () => { const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.multiple = true; f.onchange = () => f.files.length && images([...f.files]); f.click(); }]]} fresh={(n, go) => go()} note={<Busy task={task}>Opening…</Busy>} />}
+    : <Start kind="pdf" accept="application/pdf,.pdf" title={title} hint={hint} open={open} news={[...(tab === "sign" ? [["Fill for many people", null, () => setMany(true)]] : []), ["Empty page", null, blank], ["Pictures to PDF", null, () => { const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.multiple = true; f.onchange = () => f.files.length && images([...f.files]); f.click(); }]]} fresh={(n, go) => go()} note={<Busy task={task}>Opening…</Busy>} />}
     {doc && <Suspense fallback={<div className="lab of" data-kind="pdf"><div className="of-body"><div className="of-wait" role="status"><i aria-hidden="true" /><b>Getting your PDF ready…</b><p className="hush">It is only slow the first time.</p></div></div></div>}><Edit key={doc.id} {...doc} close={(next) => { if (next === "stay") { off(); return; } leaveTo(doc.id, next, off); }} /></Suspense>}</>;
 }
 export const ReadPdf = () => <Screen title="Open a PDF" hint="Read, search, comment, edit, sign and convert it" />;

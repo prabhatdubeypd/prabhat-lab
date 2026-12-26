@@ -27,6 +27,15 @@ export async function searchable(pdf, nums, lang, { step, signal }) {
 
 /* ---- hide for good ---- */
 export const KINDS = { phone: /(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g, mail: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, aadhaar: /(?<!\d)[2-9]\d{3}[\s-]?\d{4}[\s-]?\d{4}(?!\d)/g, pan: /\b[A-Z]{5}\d{4}[A-Z]\b/g, card: /(?<!\d)(?:\d{4}[\s-]?){3}\d{4}(?!\d)/g, account: /(?<!\d)\d{11,18}(?!\d)/g };
+/** Everything private at once: phone numbers of all countries, emails, ID, card and account numbers. */
+export const PRIVATE = new RegExp([...Object.values(KINDS).map((r) => r.source), "(?<![\\d+])\\+\\d{1,3}[\\s.-]?(?:\\(?\\d{1,4}\\)?[\\s.-]?){2,5}\\d{2,4}(?!\\d)", "(?<!\\d)\\(?\\d{3}\\)?[\\s.-]\\d{3}[\\s.-]\\d{4}(?!\\d)", "(?<!\\d)\\d{3}-\\d{2}-\\d{4}(?!\\d)", "\\b[A-Z]{2}\\d{2}(?:\\s?[A-Z\\d]{4}){3,7}(?:\\s?[A-Z\\d]{1,3})?\\b"].map((x) => `(?:${x})`).join("|"), "g");
+/** Names that are said to be names: after Mr, Dear, "Name:" and the like. */
+export async function namesIn(doc, step) {
+  const found = new Set(), W = "(?:\\p{Lu}[\\p{L}'’-]+|\\p{Lu}\\.)", full = `${W}(?:[ \\t]+${W}){0,3}`, more = `${W}(?:[ \\t]+${W}){1,3}`, put = (t) => { const s = t.replace(/\s+/g, " ").replace(/[.,:;]+$/, "").trim(); if (s.length > 2 && s.length < 50 && !/^(Sir|Madam|Team|Customer|All|The|To|Date|Name|Address|Number|Phone|Email)\b/i.test(s)) found.add(s); };
+  const A = new RegExp(`(?:\\b(?:Mr|Mrs|Ms|Miss|Dr|Prof|Shri|Smt|Sri)\\.?|\\bDear)[ \\t]+(${full})`, "gu"), B = new RegExp(`\\b(?:[Nn]ame|NAME|[Cc]lient|[Cc]ustomer|[Tt]enant|[Ll]andlord|[Ee]mployee|[Pp]atient|[Ss]tudent|[Aa]ccount [Hh]older|[Ff]ather|[Mm]other|[Ss]igned by|[Bb]etween|[Aa]ttn|[Bb]ill to)(?:'s)?(?: [Nn]ame)?[ \\t]*[:\\n-]?[ \\t]*(${more})`, "gu");
+  for (let n = 1; n <= doc.numPages; n++) { await step((n - 1) / doc.numPages, `Looking for names on page ${n}`); const c = await (await doc.getPage(n)).getTextContent(), t = c.items.map((x) => (x.str || "") + (x.hasEOL ? "\n" : "")).join(""); for (const m of t.replace(/\s+/g, " ").matchAll(new RegExp(`\\bbetween (${more}).{0,60}? and (${more})`.replaceAll("[ \\t]", " "), "gu"))) { put(m[1]); put(m[2]); } for (const re of [A, B]) for (const m of t.matchAll(re)) put(m[1]); }
+  return [...found].slice(0, 40);
+}
 /** The boxes around everything that matches. test: a word to look for, or one of KINDS. */
 export async function spots(doc, test, step) {
   const out = [], re = test instanceof RegExp ? test : new RegExp(test.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"), "giu");
@@ -47,8 +56,8 @@ export async function blackout(pdf, boxes, white, { step, signal }) {
 export async function differ(p, q, step) {
   const get = async (pdf, s) => { const l = []; for (let n = 1; n <= pdf.n; n++) { await step((s + (n - 1) / pdf.n) / 2, `Reading ${pdf.name}, page ${n}`); const v = (await pdf.doc.getPage(n)).getViewport({ scale: 1 }); for (const w of await wordsAt(pdf.doc, n)) l.push({ ...w, box: { x: w.x / v.width, y: w.y / v.height, w: w.w / v.width, h: w.h / v.height } }); } return l; }, A = await get(p, 0), B = await get(q, 1);
   const run = (x, y) => { if (x.length * y.length <= 9e6 || (p.n < 2 && q.n < 2)) return diff(x.map((w) => w.t), y.map((w) => w.t)); const out = []; for (let n = 1; n <= Math.max(p.n, q.n); n++) out.push(...diff(x.filter((w) => w.n === n).map((w) => w.t), y.filter((w) => w.n === n).map((w) => w.t))); return out; }, d = run(A, B), a = {}, b = {}, list = []; let i = 0, j = 0, open = null;
-  for (const [k] of d) { if (k === " ") { i++; j++; open = null; continue; } if (!open) { open = { was: [], now: [], n: 0, m: 0 }; list.push(open); } if (k === "-") { const w = A[i++]; open.was.push(w.t); open.n ||= w.n; (a[w.n] ??= []).push(w.box); } else { const w = B[j++]; open.now.push(w.t); open.m ||= w.n; (b[w.n] ??= []).push(w.box); } }
-  return { a, b, list: list.map((x) => ({ n: x.n, m: x.m, was: x.was.join(" "), now: x.now.join(" ") })), words: [A.length, B.length] };
+  for (const [k] of d) { if (k === " ") { i++; j++; open = null; continue; } if (!open) { open = { was: [], now: [], n: 0, m: 0, j }; list.push(open); } if (k === "-") { const w = A[i++]; open.was.push(w.t); open.n ||= w.n; (a[w.n] ??= []).push(w.box); } else { const w = B[j++]; open.now.push(w.t); open.m ||= w.n; (b[w.n] ??= []).push(w.box); } }
+  return { a, b, list: list.map((x) => ({ n: x.n, m: x.m, before: B.slice(Math.max(0, x.j - 7), x.j).map((w) => w.t).join(" "), after: B.slice(x.j + x.now.length, x.j + x.now.length + 7).map((w) => w.t).join(" "), was: x.was.join(" "), now: x.now.join(" ") })), words: [A.length, B.length] };
 }
 /** Colors in red what only looks different, even where there are no words. → a canvas and how much changed */
 export async function lookDiff(p, q, n, signal) {

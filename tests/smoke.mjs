@@ -6,7 +6,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 
-const DIST = new URL("../dist/", import.meta.url), TYPE = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".wasm": "application/wasm", ".woff2": "font/woff2", ".png": "image/png" };
+const DIST = process.env.DIST ? new URL(`file:///${process.env.DIST.replace(/\\/g, "/")}/`) : new URL("../dist/", import.meta.url), TYPE = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".wasm": "application/wasm", ".woff2": "font/woff2", ".png": "image/png" };
 const CHROME = [process.env.CHROME, "/usr/bin/google-chrome", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find((p) => p && existsSync(p)), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const bad = [], tools = readdirSync(new URL("t/", DIST)).filter((n) => !n.includes("."));
 const server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; try { const b = readFileSync(new URL(`.${p}`, DIST)); r.setHeader("Content-Type", TYPE[extname(p)] || "application/octet-stream"); r.end(b); } catch { r.statusCode = 404; r.end(); } }); await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
