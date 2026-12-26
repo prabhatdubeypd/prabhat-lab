@@ -1,5 +1,5 @@
 import { american } from "../region.js";
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Copy, Download, FolderOpen, Share2, X } from "lucide-react";
 import { claim, fits, HANDED } from "./inbox.js";
 import { again, remember, useRecent } from "./recent.js";
@@ -7,25 +7,28 @@ import { example, kindOf } from "./sample.js";
 import Speak, { canHear } from "./Speak.jsx";
 import { problem } from "../help.js";
 import { useUi } from "../ui.js";
+import { Kept, took } from "../kept.js";
+import { inTray, useTray } from "../tray.js";
+import Checked from "../Checked.jsx";
 import { canShare, download, finished, size, toBlob, useUrl } from "./use.js";
 
 /** Takes files by button, by dropping them anywhere on it, or by pasting. aside: a second place, such as a logo, that leaves pasted and shared files to the main one. */
 /** sent: takes files that were sent to this tool from another app or tool. The page that only asks what to do leaves them for the tool. */
 export function Drop({ onFiles, accept = "image/*", many, title, hint, small, camera, aside, sent = true }) {
   const input = useRef(null), cam = useRef(null), [over, setOver] = useState(false), [bad, setBad] = useState("");
-  const latest = useRef(null);
+  const latest = useRef(null), kept = useContext(Kept), tray = useTray();
   const take = (list) => {
     const ok = [...list].filter((f) => fits(accept, f));
     setBad(!ok.length && list.length ? "That kind of file does not work here." : "");
-    if (ok.length) { onFiles(many ? ok : ok.slice(0, 1)); if (!aside) remember(many ? ok : ok.slice(0, 1)); }
+    if (ok.length) { onFiles(many ? ok : ok.slice(0, 1)); if (!aside) { remember(many ? ok : ok.slice(0, 1)); took(kept, ok, many); } }
   };
   const kind = small || aside ? "" : kindOf(accept, here()), [, , old] = useRecent(), before = small || aside ? [] : old.filter((x) => fits(accept, x)).slice(0, 4);
-  const show = async () => { try { onFiles(await example(kind, many)); } catch { setBad("The example could not be made."); } };
+  const made = aside ? [] : inTray(tray, accept, here()).slice(0, small ? 2 : 4), show = async () => { try { onFiles(await example(kind, many)); } catch { setBad("The example could not be made."); } };
   useEffect(() => { latest.current = take; });
   useEffect(() => { if (aside || !sent) return; const go = () => { const l = claim((f) => fits(accept, f)); if (l.length) latest.current(l); }; go(); addEventListener(HANDED, go); return () => removeEventListener(HANDED, go); }, [accept, aside, sent]);
   useEffect(() => {
     if (aside) return;
-    const paste = (e) => { const l = e.clipboardData?.files; if (l?.length) { e.preventDefault(); latest.current(l); } };
+    const paste = (e) => { const l = e.clipboardData?.files, half = input.current?.closest("[data-half]")?.dataset.half; if (half && half !== (document.querySelector("[data-half]:hover")?.dataset.half || "left")) return; if (l?.length) { e.preventDefault(); latest.current(l); } };
     addEventListener("paste", paste); return () => removeEventListener("paste", paste);
   }, [aside]);
   const pick = (e) => { const l = [...e.target.files]; e.target.value = ""; if (l.length) take(l); };
@@ -42,6 +45,7 @@ export function Drop({ onFiles, accept = "image/*", many, title, hint, small, ca
     </div>
     <input ref={input} hidden type="file" accept={accept} multiple={many} onChange={pick} />
     {camera && <input ref={cam} hidden type="file" accept="image/*" capture="environment" onChange={pick} />}
+    {made.length > 0 && <div className="row before"><span className="hush">Just made</span>{made.map((x) => <button type="button" key={x.id} className="b" onClick={() => take([x.file])}>{x.name.length > 26 ? `${x.name.slice(0, 22)}…` : x.name}</button>)}</div>}
     {before.length > 0 && <div className="row before"><span className="hush">From before</span>{before.map((x) => <button type="button" key={x.id} className="b" onClick={() => take([again(x)])}>{x.name.length > 26 ? `${x.name.slice(0, 22)}…` : x.name}</button>)}</div>}
     {kind && <button type="button" className="as-link" onClick={show}>Try it with an example</button>}
     {bad && <p role="alert" className="oops">{bad}</p>}
@@ -86,7 +90,7 @@ export function Save({ blob, name: given, children = "Download", note, was }) {
   const name = ((typed ?? first).replace(/[\\/:*?"<>|]/g, "-").trim() || first) + ext;
   return <div className="stack save">{was > blob.size && <p className="gained"><b>{size(was)}</b> became <b>{size(blob.size)}</b></p>}<label className="nameit"><span>File name</span><input value={typed ?? first} maxLength={80} spellCheck="false" onChange={(e) => setTyped(e.target.value)} /><i>{ext}</i></label><div className="row"><button type="button" className="b lime" onClick={() => download(blob, name)}><Download size={16} />{children}</button>
     {canShare(blob, name) && <button type="button" className="b" onClick={() => navigator.share({ files: [new File([blob], name, { type: blob.type })] }).catch(() => {})}><Share2 size={16} />Share</button>}
-    <span className="hush">{size(blob.size)}{note ? `, ${note}` : ""}</span></div></div>;
+    <span className="hush">{size(blob.size)}{note ? `, ${note}` : ""}</span></div><Checked blob={blob} name={name} /></div>;
 }
 /** was: the picture before. Then a handle slides between the two. */
 export function Shot({ blob, was, alt = "Result", className = "" }) { const url = useUrl(blob), old = useUrl(was), [at, setAt] = useState(50), [same, setSame] = useState(false); if (!url) return null; if (!old) return <img className={`shot ${className}`} src={url} alt={alt} />;
@@ -111,16 +115,16 @@ export function Board({ w, h, draw, name = "picture", jpg, className = "", child
 }
 
 /** A list whose order matters: arrows, and dragging with a mouse. */
-export function Order({ items, onChange, render, label = (x) => x.name }) {
+export function Order({ items, onChange, render, label = (x) => x.name, onRemove = true }) {
   const [from, setFrom] = useState(null), [over, setOver] = useState(null);
   const move = (a, b) => { if (b < 0 || b >= items.length || a === b) return; const l = [...items]; l.splice(b, 0, ...l.splice(a, 1)); onChange(l); };
   return <ol className="order">{items.map((x, i) => <li key={x.id} draggable className={over === i && from !== i ? "is-over" : ""} onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); setFrom(i); }} onDragOver={(e) => { if (from !== null) { e.preventDefault(); setOver(i); } }} onDrop={(e) => { if (from !== null) { e.preventDefault(); e.stopPropagation(); move(from, i); setFrom(null); setOver(null); } }} onDragEnd={() => { setFrom(null); setOver(null); }}>
     <span className="n">{i + 1}</span><span className="what">{render(x, i)}</span>
     <button type="button" className="ib" aria-label={`Move ${label(x)} up`} disabled={!i} onClick={() => move(i, i - 1)}><ArrowUp size={16} /></button><button type="button" className="ib" aria-label={`Move ${label(x)} down`} disabled={i === items.length - 1} onClick={() => move(i, i + 1)}><ArrowDown size={16} /></button>
-    <button type="button" className="ib" aria-label={`Remove ${label(x)}`} onClick={() => onChange(items.filter((_, j) => j !== i))}><X size={16} /></button></li>)}</ol>;
+    {onRemove && <button type="button" className="ib" aria-label={`Remove ${label(x)}`} onClick={() => onChange(items.filter((_, j) => j !== i))}><X size={16} /></button>}</li>)}</ol>;
 }
 
-export function Fig({ label, children, unit, tone = "" }) { return <div className={`fig ${tone}`}><span>{label}</span><b>{children}{unit && <i>{unit}</i>}</b></div>; }
+export function Fig({ label, children, unit, tone = "" }) { return <div className={`fig ${tone}`}><span>{label}</span><b key={["string", "number"].includes(typeof children) ? children : "x"}>{children}{unit && <i>{unit}</i>}</b></div>; }
 
 /** Asks once before something is lost. */
 export function Sure({ children, ask = "Really delete?", onYes, className = "b" }) {

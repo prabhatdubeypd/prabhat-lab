@@ -1,5 +1,6 @@
 // Everything the tools remember lives in this browser. Reads are instant, because it is all loaded once.
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useContext, useEffect, useSyncExternalStore } from "react";
+import { Kept } from "../kept.js";
 import { openDB } from "idb";
 import { place } from "../region.js";
 import { remember } from "../versions.js";
@@ -55,7 +56,8 @@ export function put(k, v) {
 }
 /** Like useState, but it is still there tomorrow. */
 export function useSaved(key, first) {
-  const value = useSyncExternalStore(hear, () => mem.get(key));
+  const value = useSyncExternalStore(hear, () => mem.get(key)), kept = useContext(Kept);
+  useEffect(() => { kept?.keys.add(key); }, [kept, key]); // so that this work can move to another device
   const set = useCallback((next) => put(key, typeof next === "function" ? next(get(key, first)) : next), [key, first]);
   return [value === undefined ? first : value, set];
 }
@@ -74,8 +76,10 @@ export function used(id) {
   for (const k of Object.keys(all)) if (between(k, day) > 30) delete all[k];
   put("uses", all);
 }
+/** All files that were ever made here. */
+export const madeAll = () => get("made-all") ?? Object.values(get("made", {})).reduce((n, m) => n + m.n, 0);
 /** Counts what was made, for the page Me. */
-export function made(bytes) { const all = { ...get("made", {}) }, day = dayOf(), t = all[day] || { n: 0, b: 0 }; all[day] = { n: t.n + 1, b: t.b + bytes }; for (const k of Object.keys(all)) if (between(k, day) > 60) delete all[k]; put("made", all); }
+export function made(bytes) { put("made-all", madeAll() + 1); const all = { ...get("made", {}) }, day = dayOf(), t = all[day] || { n: 0, b: 0 }; all[day] = { n: t.n + 1, b: t.b + bytes }; for (const k of Object.keys(all)) if (between(k, day) > 60) delete all[k]; put("made", all); }
 /** Adds focused minutes to today. */
 export function focused(minutes) { const all = { ...get("focus", {}) }, day = dayOf(); all[day] = (all[day] || 0) + minutes; put("focus", all); }
 
@@ -86,10 +90,14 @@ export async function backup() {
 export async function restore(file) {
   let got; try { got = JSON.parse(await file.text()); } catch { throw new Error("This is not a Pip Lab backup file."); }
   if (got?.lab !== "tools" || !plain(got.data)) throw new Error("This is not a Pip Lab backup file.");
-  // a value of another kind than the one in use would break its tool, so it is left out
-  let n = 0;
-  for (const [k, v] of Object.entries(got.data)) { if (!/^[\w-]{1,40}$/.test(k) || k === "__proto__") continue; const now = mem.get(k); if (now !== undefined && now !== null && (Array.isArray(now) !== Array.isArray(v) || typeof now !== typeof v)) continue; put(k, v); n++; }
+  const n = await bring(got.data);
   if (typeof got.name === "string" && got.name) localStorage.setItem("lab_name", got.name.slice(0, 40));
+  return n;
+}
+/** Takes in saved things from a file or another device. A value of another kind than the one in use would break its tool, so it is left out. */
+export async function bring(data) {
+  let n = 0;
+  for (const [k, v] of Object.entries(data)) { if (!/^[\w-]{1,40}$/.test(k) || k === "__proto__") continue; const now = mem.get(k); if (now !== undefined && now !== null && (Array.isArray(now) !== Array.isArray(v) || typeof now !== typeof v)) continue; put(k, v); n++; }
   await flush(); return n;
 }
-export async function wipe() { await import("./projects.js").then((m) => m.forgetAll()).catch(() => {}); await import("./recent.js").then((m) => m.forget()).catch(() => {}); for (const k of [...mem.keys()]) put(k, undefined); await flush(); }
+export async function wipe() { await import("./projects.js").then((m) => m.forgetAll()).catch(() => {}); await import("./recent.js").then((m) => m.forget()).catch(() => {}); await import("../projects.js").then((m) => m.forgetAll()).catch(() => {}); for (const k of [...mem.keys()]) put(k, undefined); await flush(); }

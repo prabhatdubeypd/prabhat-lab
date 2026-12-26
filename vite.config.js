@@ -11,6 +11,7 @@ import { GUIDES } from "./src/guides.js";
 import { NEWS } from "./src/news.js";
 import { parse } from "./src/about/parse.js";
 import { licences } from "./licences.js";
+import { VERSION } from "./name.js";
 
 // The Lab's own rules. Previews carry stricter ones of their own (src/core/bundle.js).
 // frame-src 'none' is what stops a previewed page from sending its frame to another site.
@@ -44,7 +45,7 @@ const offline = {
     const seen = new Set(), later = [], walk = (n) => { const f = bundle[n]; if (!f || seen.has(n) || /\/(Code|WordEdit|ExcelEdit|SlideEdit|xlsx)-/.test(n)) return; seen.add(n); if (f.type === "chunk") { later.push(n, ...(f.viteMetadata?.importedCss || [])); [...f.imports, ...f.dynamicImports].forEach(walk); } }; walk(entry.fileName);
     later.push(...files.map((f) => f.fileName).filter((n) => /(pdf|cut)\.worker|\/(jetbrains-mono|fraunces|kalam|caveat)-(latin|devanagari)-(?!ext).*\.woff2$/.test(n)));
     // read by src/fresh.js: which build is the newest, and one line about it
-    this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ build: entry.fileName.split("/").pop(), what: NEWS[0][1][0][0] }) });
+    this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ build: entry.fileName.split("/").pop(), what: NEWS[0][1][0][0], name: VERSION }) });
     const code = readFileSync("src/sw.js", "utf8").replace(/^\/\* global.*\r?\n/, ""), sum = (l) => createHash("sha256").update(l.join()).digest("hex").slice(0, 10);
     // the parts a person can keep on the device, with the size they have on the way (src/ready.js)
     const names = files.map((f) => f.fileName), body = (n) => bundle[n]?.code ?? bundle[n]?.source ?? "", way = (l) => [...new Set(l)].filter((n) => bundle[n]).map((n) => [n, /\.(js|mjs|css|json|txt)$/.test(n) ? gzipSync(body(n), { level: 6 }).length : Buffer.byteLength(body(n))]);
@@ -62,7 +63,7 @@ const facts = {
     const groups = JSON.parse(list.match(/GROUPS = (\[\[.*?\]\]);/)[1]), from = Object.fromEntries([...list.matchAll(/(\w+): \(\) => import\("\.(?:\.(\/\w+))?\/([\w-]+\.jsx)"\)/g)].map((m) => [m[1], `${m[2] || "/tools"}/${m[3]}`]));
     const tools = [...list.matchAll(new RegExp(`\\bt\\(${str}, ${str}, ${str}, ${str}, ${str}, \\w+, ${str}(?:, ${str})?\\)`, "g"))].map((m) => { const file = from[m[7] || m[1]], code = files.find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith(file)); return { group: m[1], id: m[2], name: m[4], what: m[5], file: file?.split("/").pop(), bytes: code ? size(code) : null }; });
     if (tools.length !== (list.match(/^ *t\("/gm) || []).length) this.error("facts: some tools were not read from list.js");
-    this.emitFile({ type: "asset", fileName: "facts.json", source: JSON.stringify({ built: new Date().toISOString(), commit: (process.env.GITHUB_SHA || "").slice(0, 7), files: files.length, bytes: files.reduce((n, f) => n + size(f), 0), groups, tools, progress: JSON.parse(readFileSync("progress.json", "utf8")) }) });
+    this.emitFile({ type: "asset", fileName: "facts.json", source: JSON.stringify({ built: new Date().toISOString(), version: VERSION, commit: (process.env.GITHUB_SHA || "").slice(0, 7), files: files.length, bytes: files.reduce((n, f) => n + size(f), 0), groups, tools, progress: JSON.parse(readFileSync("progress.json", "utf8")) }) });
   },
 };
 // A page of its own for every tool and guide: the same app, with its own title, words for search engines and a card for WhatsApp.
@@ -120,6 +121,7 @@ const wordFix = {
 };
 
 export default defineConfig({
+  define: { __VERSION__: JSON.stringify(VERSION) },
   plugins: [wordFix, react(), tailwindcss(), helpers, offline, facts, pages, paintFirst, {
     name: "csp",
     apply: "build",

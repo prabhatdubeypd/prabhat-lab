@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { bigJob } from "../saying.js";
 import { ArrowUp, ArrowUpRight, AudioLines, CornerDownLeft, Languages, Mic, RotateCcw, Sparkles, Square, Volume2, VolumeX, X } from "lucide-react";
 import { Sheet } from "../Bar.jsx";
 import { Pal } from "../Eyes.jsx";
@@ -42,6 +43,7 @@ export default function Chat({ close, id, onName }) {
     const add = (o) => { put((l) => [...l, { id: uid(), who: "pip", ...o }]); return [o.text, ...(o.steps || [])].join(" "); }, far = k !== "en", easy = far ? plainOf(text) : text, english = k === "en" || k === "hl";
     const small = chatter(text); if (small) return add({ text: small[0] === "@" ? line(k, small.slice(1)) : small });
     const ready = k === "en" && draft(text); if (ready) return add({ text: ready, writes: true, ready: true });
+    const big = bigJob(easy); if (big) { big.go(); setTimeout(() => { if (alive.current) { close(); location.hash = "#/open"; } }, 2200); return add({ text: far ? line(k, "opening", "Pip") : `I can do that in one go: ${big.say}. Choose your files on the next page.` }); }
     const w = wish(easy); if (w) { grant(w); const [n] = [toolOf(w.id).name]; setTimeout(() => { if (alive.current) { close(); location.hash = `#/t/${w.id}`; } }, 2200); return add({ text: far ? line(k, "opening", n) : `${w.say}: opening ${n}, already set. Choose your file there.`, tools: [w.id] }); }
     const writes = WRITES.test(easy), sure = !writes && answer(easy, true); if (sure) { if (sure.name) onName?.(sure.name.slice(0, 40)); return add({ text: far ? sure.say.replace(/^It is (.+?)(?: on \w+)? in (.+)\.$/, "$2: $1").replace(/ is (?=[-\d₹$€£])/, " = ") : sure.say, tools: sure.go ? [sure.go] : [] }); }
     const near = find(easy, id), named = async (x) => (!english && (await toolIn(k, x))) || [toolOf(x).name, ""];

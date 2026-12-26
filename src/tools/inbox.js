@@ -7,6 +7,8 @@ export const useInbox = () => useSyncExternalStore(hear, () => files);
 export const receive = (l) => { files = [...l]; waiting = []; subs.forEach((f) => f()); };
 /** Gives files to the tool that opens next. If it does not take them soon, they are not given to any other. here: the tool may already be open. */
 export const hand = (l, here) => { waiting = [...l]; clearTimeout(late); late = setTimeout(() => { waiting = []; }, 30000); if (here) dispatchEvent(new Event(HANDED)); };
+/** Is a file on its way to the next tool? */
+export const pending = () => waiting.length > 0;
 export const HANDED = "lab-handed";
 export const claim = (fits) => { const l = waiting.filter(fits); if (l.length) { waiting = []; done(); } return l; };
 

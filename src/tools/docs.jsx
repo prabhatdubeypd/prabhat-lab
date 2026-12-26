@@ -2,11 +2,12 @@ import "@fontsource/caveat/400.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Copy, Plus, RotateCw, Trash2 } from "lucide-react";
 import { Busy, Drop, Num, Order, Pick, Save, Seg, Shot, Slide, Text, Tick, Tint } from "./kit.jsx";
-import { PDFDocument, blanks, chapters, drawPage, load, openPdf, pdfBlob, range, spot, take, twins } from "./pdf.js";
+import { PDFDocument, blanks, chapters, drawPage, load, openPdf, pdfBlob, range, take, twins } from "./pdf.js";
+import { labels, placeOf, stamp, stamped } from "./stamp.js";
 import { Name, Page } from "./pages.jsx";
 import { PDF, said, usePdf } from "./usepdf.js";
 import { useSaved } from "./data.js";
-import { canvas, download, flat, lines, picture, shrink, size, toBlob, useTask, zipAll } from "./use.js";
+import { canvas, download, flat, picture, shrink, size, toBlob, useTask, zipAll } from "./use.js";
 
 export function MergePdf() {
   const [list, setList] = useState([]), [front, setFront] = useState(false), [out, setOut] = useState(null), task = useTask(), all = useRef(new Set());
@@ -63,23 +64,11 @@ export function PdfToImages() {
 }
 
 /* ---- numbers and watermark ---- */
-function stamp(o, W, H) {
-  // drawn as a picture, so Hindi and every other script works
-  const k = 2, c = canvas(W * k, H * k), g = c.getContext("2d"); g.scale(k, k); g.globalAlpha = o.alpha / 100; g.fillStyle = o.color; g.font = `700 ${o.big}px "Inter Variable", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; const rows = lines(g, o.mark, W * 1.1), a = (-o.angle * Math.PI) / 180;
-  const one = (x, y) => { g.save(); g.translate(x, y); g.rotate(a); rows.forEach((r, i) => g.fillText(r, 0, (i - (rows.length - 1) / 2) * o.big * 1.15)); g.restore(); };
-  if (o.tile) { const w = Math.max(...rows.map((r) => g.measureText(r).width)) + o.big * 2, h = o.big * (rows.length + 3), R = Math.hypot(W, H); g.translate(W / 2, H / 2); g.rotate(a); let n = 0; for (let y = -R / 2; y < R / 2; y += h, n++) for (let x = -R / 2 - (n % 2) * w * 0.5; x < R / 2 + w; x += w) rows.forEach((r, i) => g.fillText(r, x, y + i * o.big * 1.15)); } else one(W / 2, H / 2);
-  return c;
-}
-/** What is written on each page. cuts: pages where counting starts again at 1. */
-function labels(o, n, cuts) {
-  const first = o.skip ? 2 : 1, begin = Number(o.start || 1), at = [first, ...[...new Set(cuts)].filter((p) => p > first).sort((a, b) => a - b)];
-  return Array.from({ length: n }, (_, i) => { const p = i + 1; if (p < first) return ""; const k = at.findLastIndex((s) => s <= p), from = k ? 1 : begin, v = p - at[k] + from, end = (at[k + 1] ?? n + 1) - at[k] + from - 1; return o.form === "n" ? `${v}` : o.form === "of" ? `${v} of ${end}` : `Page ${v}`; });
-}
 export function NumberPdf() {
   const task = useTask(), [pdf, open, clear] = usePdf(task), [o, setO] = useSaved("pdfstamp", { num: true, form: "n", where: "bc", start: "1", skip: false, size: 11, wm: false, mark: "Draft", alpha: 18, angle: 40, big: 64, color: "#5b6e0b", tile: false }), [again, setAgain] = useState(""), [view, setView] = useState(null), [out, setOut] = useState(null), over = useRef(null), set = (k) => (v) => { setO({ ...o, [k]: v }); setOut(null); };
-  const at = (w, h, tw) => { const m = 26, x = o.where[1] === "l" ? m : o.where[1] === "r" ? w - m - tw : (w - tw) / 2; return [x, o.where[0] === "t" ? m : h - m - o.size]; }, n = Math.min(pdf?.n || 1, o.skip ? 2 : 1);
+  const at = (w, h, tw) => placeOf(o, w, h, tw), n = Math.min(pdf?.n || 1, o.skip ? 2 : 1);
   useEffect(() => { if (!view || !over.current) return; const c = over.current, W = view.width, H = view.height; c.width = W * 2; c.height = H * 2; const g = c.getContext("2d"); if (o.wm && o.mark) g.drawImage(stamp(o, W, H), 0, 0); if (o.num) { g.scale(2, 2); g.font = `${o.size}px Helvetica, Arial, sans-serif`; g.fillStyle = "#222"; g.textBaseline = "top"; const t = labels(o, pdf.n, [])[n - 1]; g.fillText(t, ...at(W, H, g.measureText(t).width)); } });
-  const go = () => task.run(async ({ step }) => { const { StandardFonts, rgb } = await import("pdf-lib"), d = await load(pdf.bytes), font = await d.embedFont(StandardFonts.Helvetica), made = {}, say = labels(o, pdf.n, range(again, pdf.n)); for (let i = 0; i < pdf.n; i++) { if (i % 5 === 0) await step(i / pdf.n, `Page ${i + 1} of ${pdf.n}`); const v = (await pdf.doc.getPage(i + 1)).getViewport({ scale: 1 }), p = d.getPage(i); if (o.wm && o.mark.trim()) { const k = `${Math.round(v.width)}x${Math.round(v.height)}`; made[k] ??= await d.embedPng(await (await toBlob(stamp(o, v.width, v.height))).arrayBuffer()); p.drawImage(made[k], { ...spot(v, 0, 0, v.height), width: v.width, height: v.height }); } if (o.num && say[i]) { const t = say[i], [x, y] = at(v.width, v.height, font.widthOfTextAtSize(t, o.size)); p.drawText(t, { ...spot(v, x, y, o.size * 0.82), size: o.size, font, color: rgb(0.13, 0.13, 0.13) }); } } setOut(await pdfBlob(d)); });
+  const go = () => task.run(async ({ step }) => setOut(await stamped(pdf, o, range(again, pdf.n), step)));
   if (!pdf) return <div className="c pane"><Drop accept={PDF} title="Drop a PDF here" onFiles={([f]) => { setOut(null); open(f); }} /><Busy task={task} /></div>;
   return <div className="split"><div className="c pane"><Name pdf={pdf} clear={clear} /><Tick label="Page numbers" value={o.num} onChange={set("num")} />{o.num && <><Seg label="Looks like" value={o.form} onChange={set("form")} options={[["n", "1"], ["of", "1 of 9"], ["page", "Page 1"]]} /><Pick label="Place" value={o.where} onChange={set("where")} options={[["bl", "Bottom left"], ["bc", "Bottom middle"], ["br", "Bottom right"], ["tl", "Top left"], ["tc", "Top middle"], ["tr", "Top right"]]} /><div className="cols tight"><Num label="Start at" value={o.start} onChange={set("start")} /><Num label="Text size" value={o.size} onChange={(v) => set("size")(Math.min(40, Number(v) || 0))} /></div><Tick label="Skip the first page" value={o.skip} onChange={set("skip")} /><Text label="Count from 1 again at pages" placeholder="Like 12, 30" hint="For a new chapter or part. Leave it empty if not needed." value={again} onChange={(v) => { setAgain(v); setOut(null); }} /></>}<Tick label="Watermark" value={o.wm} onChange={set("wm")} />{o.wm && <><Text label="Words" value={o.mark} onChange={set("mark")} /><Slide label="Strength" min={4} max={80} value={o.alpha} show={(v) => `${v}%`} onChange={set("alpha")} /><Slide label="Size" min={14} max={140} value={o.big} onChange={set("big")} /><Slide label="Angle" min={0} max={90} value={o.angle} show={(v) => `${v}°`} onChange={set("angle")} /><Tint label="Color" value={o.color} onChange={set("color")} /><Tick label="Repeat over the page" value={o.tile} onChange={set("tile")} /></>}<Busy task={task} />{out ? <Save blob={out} name={`${pdf.name}-${o.wm ? "marked" : "numbered"}.pdf`} /> : <button type="button" className="b lime" disabled={task.busy || (!o.num && !(o.wm && o.mark.trim()))} onClick={go}>Put it on {said(pdf.n)}</button>}</div><div className="c pane live"><div className="fit-page" style={{ position: "relative" }}><Page key={n} doc={pdf.doc} n={n} width={900} onView={setView} /><canvas ref={over} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} /></div></div></div>;
 }

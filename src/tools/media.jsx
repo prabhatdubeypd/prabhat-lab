@@ -9,11 +9,12 @@ import { CAPTION, MODES, caption, captionFonts } from "./captions.js";
 import Hear from "./Hear.jsx";
 import { listen, shortLines } from "./listen.js";
 import { quiet } from "./filmfix.js";
+import { even, lighter, plan, press } from "./press.js";
 import { talkNotes } from "./topics.js";
 import { heard, joinParts, speaking, stereo, writeSound } from "./sound.js";
 import { faces, known } from "./faces.js";
 
-const KINDS = "video/*,.mkv,.mov,.mp4,.webm", even = (n) => Math.max(2, Math.round(n / 2) * 2);
+const KINDS = "video/*,.mkv,.mov,.mp4,.webm";
 function useClip() { const [m, setM] = useState(null), task = useTask(); return { m, task, open: ([f]) => task.run(async () => setM(await look(f))), close: () => { task.cancel(); setM(null); } }; }
 const First = ({ clip, accept = KINDS, title = "Drop your video here" }) => <div className="c pane"><Drop accept={accept} title={title} hint="It stays on your device. Nothing is uploaded." onFiles={clip.open} /><Busy task={clip.task}>Opening…</Busy></div>;
 const Done = ({ out, name, m, audio }) => out && <><h2>Ready</h2><Player blob={out.blob} audio={audio} /><Save blob={out.blob} name={name} note={m && `was ${size(m.file.size)}`} />{out.silent && <p className="oops">The sound could not be kept. This browser cannot write it. Chrome or Edge can.</p>}</>;
@@ -55,12 +56,6 @@ function Vertical({ m, task, close }) {
 }
 
 const LIMITS = [["8", "8 MB"], ["16", "16 MB, WhatsApp"], ["25", "25 MB, email"], ["50", "50 MB"], ["100", "100 MB"]];
-/** How many pixels and bits fit in a size. Fewer pixels look better than many starved ones. */
-function plan(m, mb) {
-  const want = Number(mb) * 1e6, rate = (want * 0.93 * 8) / m.dur, sound = m.audio ? Math.min(128e3, Math.max(32e3, rate * 0.15)) : 0, pic = rate - sound, side = [1920, 1280, 960, 640, 480].find((s) => { const k = Math.min(1, s / Math.max(m.w, m.h)); return pic / (m.w * k * m.h * k * 30) > 0.045; }) || 360, k = Math.min(1, side / Math.max(m.w, m.h)); return { want, sound, pic, w: even(m.w * k), h: even(m.h * k), small: m.file.size <= want, bad: pic < 90e3 };
-}
-const lighter = (m, p, bits, t, note, trim) => convert(m, { video: { width: p.w, height: p.h, fit: "fill", bitrate: Math.round(bits), forceTranscode: true, codec: "avc" }, ...(m.audio && { audio: { bitrate: Math.round(p.sound), forceTranscode: true } }), ...(trim && { trim }), note }, t);
-async function press(m, mb, t, note = "Compressing.") { const p = plan(m, mb); let bits = p.pic, r; for (let i = 0; i < 2; i++) { r = await lighter(m, p, bits, t, i ? "Making it a little smaller." : note); if (r.blob.size <= p.want) break; bits *= (p.want / r.blob.size) * 0.92; } return { ...r, over: r.blob.size > p.want }; }
 export function CompressVideo() {
   const clip = useClip(), [many, setMany] = useState(null); if (many) return <CompressMany files={many} close={() => setMany(null)} />;
   return clip.m ? <Compress key={clip.m.file.name + clip.m.file.size} {...clip} /> : <div className="c pane"><Drop many accept={KINDS} title="Drop your videos here" hint="One, or several at once. They stay on your device." onFiles={(l) => (l.length > 1 ? setMany(l) : clip.open(l))} /><Busy task={clip.task}>Opening…</Busy></div>;

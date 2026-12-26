@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Activity, lazy, Suspense, useEffect, useState } from "react";
+import { grow, growing } from "./grow.js";
+import Buddy from "./Buddy.jsx";
 import { flushSync } from "react-dom";
 import Tool from "./Tool.jsx";
 import { get, ready } from "./tools/data.js";
@@ -14,6 +16,9 @@ import { put } from "./tools/data.js";
 import { weak } from "./weak.js";
 import { Dock, Me, Saved, Shelf, Start, Up } from "./Phone.jsx";
 import { preview, useUi, useWide, way } from "./ui.js";
+import { during, Kept, show, useOpen } from "./kept.js";
+import { Strip } from "./Tabs.jsx";
+import "./tray.js";
 import { BuildSkel, StudioSkel } from "./Skel.jsx";
 
 // Every page is its own small download
@@ -31,10 +36,16 @@ const embed = new URLSearchParams(location.search).has("embed"); // inside someb
 const TABS = ["", "tools", "saved", "me"];
 const calm = (p) => !["edit", "view", "gh"].includes(p);
 
+/** The tools that are on the screen for an address: one, or two side by side. */
+const onShow = ([p, id, how, by]) => (p === "t" ? [id, how === "with" && by !== id && toolOf(by) ? by : ""] : []);
+show(...onShow(read()));
+
+addEventListener("click", (e) => { const c = e.target.closest?.('a[href*="/t/"]'); if (c) grow(c); }, true);
+
 export default function App() {
   const [[page, id, ...rest], set] = useState(read);
   const [name, setName] = useState(() => localStorage.getItem("lab_name") || (preview ? "friend" : ""));
-  const ui = useUi(), wide = useWide();
+  const ui = useUi(), wide = useWide(), open = useOpen();
   const [up, setUp] = useState(false), [boot] = useState(() => document.getElementById("boot")?.innerHTML || "");
   useEffect(() => {
     let was = read()[0], turn = 0;
@@ -43,11 +54,12 @@ export default function App() {
       const next = read(), soft = calm(was) && calm(next[0]) && !weak && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
       // like an app: going into something slides in, coming back slides out, and the menu's own pages only fade
       document.documentElement.dataset.go = TABS.includes(was) && TABS.includes(next[0]) ? "tab" : way() < 0 ? "out" : "in";
-      was = next[0];
-      if (soft) { const v = document.startViewTransition(() => flushSync(() => set(next))); v.ready.catch(() => {}); v.finished.catch(() => {}); } else set(next); // a quick second tap skips the first animation
+      was = next[0]; const grew = soft && next[0] === "t" ? growing() : null;
+      const turnTo = () => during(() => flushSync(() => { show(...onShow(next)); set(next); }));
+      if (soft) { const v = document.startViewTransition(turnTo); v.ready.catch(() => {}); v.finished.then(() => grew?.(), () => grew?.()); if (grew) v.updateCallbackDone.then(() => grew(true), () => {}); } else turnTo(); // a quick second tap skips the first animation
     };
     addEventListener("hashchange", go);
-    ready.then(() => { document.documentElement.toggleAttribute("data-big", get("set-big", false)); setUp(true); }); if (read()[0] === "open") fetchShared(); else fetchAgain();
+    ready.then(() => { for (const k of ["big", "simple", "hand"]) document.documentElement.toggleAttribute(`data-${k}`, !!get(`set-${k}`, false)); setUp(true); }); if (read()[0] === "open") fetchShared(); else fetchAgain();
     return () => removeEventListener("hashchange", go);
   }, []);
   // a file dropped or pasted where no tool is waiting for one
@@ -71,9 +83,10 @@ export default function App() {
   const where = page === "saved" || page === "me" ? page : page === "build" ? "build" : page === "tools" || page === "t" || page === "open" || page === "privacy" || page === "offline" || page === "how" || page === "new" || page === "compare" || page === "app" ? "tools" : "home";
   if (where === "home" && !name && !embed) return <Suspense fallback={still}><div className="lab"><Welcome onName={save} /><Everything /><Ask /></div></Suspense>;
   if (ui) {
-    const tab = TABS.includes(page), tool = page === "t", side = tool && ui !== "phone" && wide, on = tab ? page : tool || page === "open" ? "tools" : page === "build" || !["how", "new", "privacy", "offline", "compare", "app"].includes(page) ? "" : "me";
-    const body = tool ? <Tool id={id} /> : page === "tools" ? <Shelf /> : page === "saved" ? <Saved /> : page === "me" ? <Me name={name} onName={save} /> : page === "build" ? <><Up title="Build a website" /><Suspense fallback={<BuildSkel />}><Home /></Suspense></> : ["privacy", "offline", "how", "new", "open", "compare", "app"].includes(page) ? <><Up /><Suspense fallback={null}>{page === "privacy" ? <Privacy /> : page === "offline" ? <Ready /> : page === "app" ? <AndroidApp /> : page === "how" ? <Guides id={id} /> : page === "compare" ? <Compare /> : page === "new" ? <News /> : <Inbox />}</Suspense></> : <Start name={name} />;
-    return <div className="lab is-app" data-page={tool ? "tool" : undefined} data-side={side || undefined}><Dock page={on} name={name} onName={save} hidden={tool && ui === "phone"} tool={tool ? id : ""} />{side && <Shelf at={id} />}{body}<Ask /><Done key={tool ? id : page} id={tool ? id : ""} /><Undo /><Fresh busy={tool} /></div>;
+    const tab = TABS.includes(page), tool = page === "t", by = ui === "desk" && wide ? onShow([page, id, ...rest])[1] || "" : "", side = tool && ui !== "phone" && wide && !by, strip = tool && ui === "desk" && (open.length > 1 || !!by), on = tab ? page : tool || page === "open" ? "tools" : page === "build" || !["how", "new", "privacy", "offline", "compare", "app"].includes(page) ? "" : "me";
+    const kept = open.map((k) => <Activity key={k.key} mode={tool && (k.id === id || k.id === by) ? "visible" : "hidden"}><Kept value={k}><Tool id={k.id} half={!tool || !by ? "" : k.id === id ? "left" : "right"} /></Kept></Activity>);
+    const body = tool ? !toolOf(id) && <Tool id={id} /> : page === "tools" ? <Shelf /> : page === "saved" ? <Saved /> : page === "me" ? <Me name={name} onName={save} /> : page === "build" ? <><Up title="Build a website" /><Suspense fallback={<BuildSkel />}><Home /></Suspense></> : ["privacy", "offline", "how", "new", "open", "compare", "app"].includes(page) ? <><Up /><Suspense fallback={null}>{page === "privacy" ? <Privacy /> : page === "offline" ? <Ready /> : page === "app" ? <AndroidApp /> : page === "how" ? <Guides id={id} /> : page === "compare" ? <Compare /> : page === "new" ? <News /> : <Inbox />}</Suspense></> : <Start name={name} />;
+    return <div className="lab is-app" data-page={tool ? "tool" : undefined} data-side={side || undefined} data-strip={strip || undefined} data-two={!!by || undefined}><Dock page={on} name={name} onName={save} hidden={tool && ui === "phone"} tool={tool ? id : ""} />{side && <Shelf at={id} />}{strip && <Strip id={id} by={by} />}{body}{kept}<Ask /><Buddy /><Done key={tool ? id : page} id={tool ? id : ""} /><Undo /><Fresh busy={tool} /></div>;
   }
   return <div className="lab" data-page={page === "t" ? "tool" : undefined}><a className="by-pip" href={`${location.origin}/${location.hash}`} target="_blank" rel="noopener noreferrer">Pip Lab</a>{page === "t" ? <Tool id={id} /> : <Shelf />}<Done key={id} id={page === "t" ? id : ""} /><Undo /></div>;
 }

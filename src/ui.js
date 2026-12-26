@@ -22,9 +22,12 @@ let steps = 0; const trail = [location.hash]; addEventListener("hashchange", () 
 export const way = () => steps;
 export const back = (to = "#/tools") => { if (trail.length > 1) history.back(); else location.replace(to); };
 
+export const goTo = (hash) => { location.hash = hash; };
+
 // Words that should land in the next tool that opens.
 let words = "";
 export const handText = (t) => { words = t; };
+export const wordsWait = () => !!words;
 /** Types the waiting words into the first writing field of the tool, as if the person did. */
 export function typeInto(el) {
   if (!words) return undefined; const mine = words; let n = 0; words = "";

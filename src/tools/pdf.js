@@ -1,4 +1,5 @@
 // PDF work shared by the document tools. Loaded only when one of them opens.
+import { park, putAway } from "../kept.js";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.min.mjs";
 import worker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { PDFArray, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRawStream, PDFRef, decodePDFRawStream, degrees } from "pdf-lib";
@@ -13,7 +14,7 @@ export async function openPdf(file, password, more) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const task = pdfjs.getDocument({ data: bytes.slice(), password, cMapUrl: `${root}cmaps/`, standardFontDataUrl: `${root}fonts/`, wasmUrl: `${root}wasm/`, iccUrl: `${root}iccs/`, isEvalSupported: false, ...more });
   const doc = await task.promise;
-  return { doc, bytes, n: doc.numPages, name: base(file.name), size: file.size, id: crypto.randomUUID(), close: () => task.destroy() };
+  return { doc, bytes, n: doc.numPages, name: base(file.name), size: file.size, id: crypto.randomUUID(), close: () => { if (putAway()) park(() => task.destroy()); else task.destroy(); } };
 }
 export const load = (bytes) => PDFDocument.load(bytes, { updateMetadata: false });
 export const pdfBlob = async (d) => new Blob([await d.save({ useObjectStreams: true })], { type: "application/pdf" });

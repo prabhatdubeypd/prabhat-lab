@@ -1,6 +1,7 @@
 import { currency, india } from "../region.js";
 import { get, made } from "./data.js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { job as tellJob, Kept, putAway } from "../kept.js";
 
 export const size = (n) => (n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(n < 1e5 ? 1 : 0)} KB` : `${(n / 1e6).toFixed(1)} MB`);
 export const money = (n, d = 2) => (Number.isFinite(n) ? n : 0).toLocaleString(india ? "en-IN" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -49,27 +50,30 @@ export { say };
 export function useTask() {
   const idle = { busy: false, p: null, note: "", error: "" };
   const [state, set] = useState(idle);
-  const now = useRef(null);
-  useEffect(() => () => now.current?.abort(), []);
+  const now = useRef(null), kept = useContext(Kept);
+  // going to another page does not stop the work; closing the tool does
+  useLayoutEffect(() => { const stop = () => now.current?.abort(); kept?.stops.add(stop); return () => { if (!putAway()) { stop(); kept?.stops.delete(stop); } }; }, [kept]);
   const run = useCallback(async (job) => {
     now.current?.abort();
     const c = new AbortController(), t0 = performance.now(); now.current = c;
     const left = (p) => { const s = (performance.now() - t0) / 1000; return p > 0.04 && p < 1 && s > 4 ? (s / p) * (1 - p) : 0; };
-    set({ busy: true, p: null, note: "", error: "" });
+    set({ busy: true, p: null, note: "", error: "" }); tellJob(kept, { p: null });
     try {
-      const r = await job({ signal: c.signal, step: async (p, note = "") => { if (c.signal.aborted) throw new Error("stopped"); set({ busy: true, p, note, error: "", left: left(p) }); await new Promise((ok) => setTimeout(ok)); if (c.signal.aborted) throw new Error("stopped"); } });
-      if (!c.signal.aborted) { set({ busy: false, p: null, note: "", error: "" }); if (document.hidden && performance.now() - t0 > 4000) ring(); }
+      const r = await job({ signal: c.signal, step: async (p, note = "") => { if (c.signal.aborted) throw new Error("stopped"); set({ busy: true, p, note, error: "", left: left(p) }); tellJob(kept, { p, note }); await new Promise((ok) => setTimeout(ok)); if (c.signal.aborted) throw new Error("stopped"); } });
+      if (!c.signal.aborted) { set({ busy: false, p: null, note: "", error: "" }); tellJob(kept, null, true); if (document.hidden && performance.now() - t0 > 4000) ring(); }
       return c.signal.aborted ? undefined : r;
-    } catch (e) { if (!c.signal.aborted) set({ busy: false, p: null, note: "", error: say(e) }); return undefined; }
-  }, []);
-  const cancel = useCallback(() => { now.current?.abort(); set({ busy: false, p: null, note: "", error: "" }); }, []);
+    } catch (e) { if (!c.signal.aborted || now.current === c) tellJob(kept, null); if (!c.signal.aborted) set({ busy: false, p: null, note: "", error: say(e) }); return undefined; }
+  }, [kept]);
+  const cancel = useCallback(() => { now.current?.abort(); tellJob(kept, null); set({ busy: false, p: null, note: "", error: "" }); }, [kept]);
   const complain = useCallback((error) => set({ busy: false, p: null, note: "", error }), []);
   return { ...state, run, cancel, complain };
 }
 
+const gone = new Set();
 export function useUrl(blob) {
-  const url = useMemo(() => (blob ? URL.createObjectURL(blob) : ""), [blob]);
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const [n, bump] = useState(0), url = useMemo(() => (blob && n >= 0 ? URL.createObjectURL(blob) : ""), [blob, n]);
+  // a tool that comes back from the background needs a new address: the old one was given back
+  useLayoutEffect(() => { if (gone.has(url)) { gone.delete(url); queueMicrotask(() => bump((x) => x + 1)); return undefined; } return () => { if (url) { URL.revokeObjectURL(url); if (putAway()) gone.add(url); } }; }, [url]);
   return url;
 }
 export function useNow(ms = 1000) {

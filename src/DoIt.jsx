@@ -1,0 +1,52 @@
+// “Say the whole job”: the words become steps, the steps run one after another on this device.
+import { useEffect, useRef, useState } from "react";
+import { Bookmark, Eye, FolderSync, ListPlus, Play, Sparkles, X } from "lucide-react";
+import { cannot, KITS, kindOf, readJob, runJob, runKit, sayStep, STEPS } from "./tools/doit.js";
+import { Busy, Pick, Save, Sure } from "./tools/kit.jsx";
+import { get, put, uid, useSaved } from "./tools/data.js";
+import { size, useTask, useUrl, zipAll } from "./tools/use.js";
+import { useSix } from "./six.js";
+
+const NONE = [], ASK = { img: "Like: square, brighter, under 200 KB", pdf: "Like: join, number the pages, under 1 MB, lock with 4521", vid: "Like: first 30 seconds, 9:16, under 16 MB", aud: "Like: clean the sound, first 2 minutes", doc: "Like: join into one PDF, number the pages", "": "Like: join these, number the pages, under 1 MB" };
+const ADD = { img: [["cut", {}, "Remove the background"], ["better", {}, "Better light and color"], ["shape", { r: "1" }, "Square"], ["shape", { r: "0.8" }, "4:5"], ["story", { r: "0.5625" }, "9:16, whole photo"], ["side", { px: "1600" }, "Longest side 1600"], ["grey", {}, "Black and white"], ["frame", {}, "White frame"], ["type", { type: "image/png" }, "Save as PNG"], ["type", { type: "image/jpeg" }, "Save as JPG"], ["under", { n: "200", unit: "KB" }, "Under 200 KB"], ["pdf", {}, "Make a PDF"]], pdf: [["join", {}, "Join into one"], ["numbers", {}, "Page numbers"], ["blank", {}, "Take out empty pages"], ["words", { text: "Draft" }, "Watermark: Draft"], ["grayp", {}, "Without color"], ["turn", { by: "90" }, "Turn right"], ["pics", {}, "Pages as pictures"], ["under", { n: "1", unit: "MB" }, "Under 1 MB"]], vid: [["shape", { r: "0.5625" }, "9:16"], ["shape", { r: "1" }, "Square"], ["clip", { a: 0, b: 30 }, "First 30 seconds"], ["mute", {}, "No sound"], ["mp3", {}, "Sound as MP3"], ["under", { n: "16", unit: "MB" }, "Under 16 MB"]], aud: [["clean", {}, "Less noise, even loudness"], ["clip", { a: 0, b: 60 }, "First minute"], ["mp3", {}, "Save as MP3"]], doc: [["pdf", {}, "Make a PDF"], ["join", {}, "Join into one PDF"], ["numbers", {}, "Page numbers"]] };
+
+function Pic({ f }) { const url = useUrl(f); return url ? <img src={url} alt={f.name} /> : null; }
+/** What came out: one file, or all in a zip. */
+function Out({ out, was }) {
+  const [zip, setZip] = useState(null), l = out.files; useEffect(() => { if (l.length < 2) return; let on = true; zipAll(l.map((f) => [f.name, f])).then((b) => on && setZip(b)); return () => { on = false; }; }, [l]);
+  return <div className="stack did" role="status">{l.some((f) => f.type.startsWith("image/")) && <div className="did-p">{l.filter((f) => f.type.startsWith("image/")).slice(0, 6).map((f, i) => <Pic key={i} f={f} />)}</div>}{out.notes.map((n) => <p key={n} className="oops">{n}</p>)}{l.length === 1 ? <Save blob={l[0]} name={l[0].name} was={was} /> : zip ? <Save blob={zip} name="done-by-pip.zip" note={`${l.length} files`} /> : <p className="hush">Packing {l.length} files…</p>}</div>;
+}
+
+/* ---------- six results at once ---------- */
+export function Six({ file }) {
+  const { list, more, busy } = useSix(file), [on, setOn] = useState(0); if (!list.length && !busy) return null; const x = list[on];
+  return <div className="c pane six"><h2><Sparkles size={16} aria-hidden="true" />Ready to take</h2><div className="six-g">{list.map((r, i) => <button type="button" key={r.name} aria-pressed={i === on} onClick={() => { setOn(i); if (!r.blob) more(i); }}>{r.thumb ? <img src={r.thumb} alt="" /> : <span className="six-n">{r.say || (r.doing ? "…" : "Make")}</span>}<b>{r.name}</b><small>{r.bad || (r.blob ? size(r.blob.size) : r.doing ? "Working…" : r.note)}</small></button>)}{busy && list.length < 6 && <span className="six-w" role="status">Pip is trying a few things…</span>}</div>{x?.blob && <Save key={x.name} blob={x.blob} name={x.file} was={file.size} />}{x?.text && <p className="six-t">{x.text}</p>}</div>;
+}
+
+/* ---------- a folder that Pip looks after ---------- */
+function Watch({ steps }) {
+  const [on, setOn] = useState(null), [said, setSaid] = useState(""), stop = useRef(null); useEffect(() => () => stop.current?.abort(), []);
+  if (!("showDirectoryPicker" in window)) return null;
+  const start = async () => {
+    let dir; try { dir = await window.showDirectoryPicker({ mode: "readwrite" }); } catch { return; } const seen = new Set(), c = new AbortController(); stop.current = c; let n = 0;
+    try { for await (const [name, h] of dir.entries()) if (h.kind === "file") seen.add(name); } catch { setSaid("This folder cannot be read."); return; } setOn(dir.name); setSaid("Waiting for new files…");
+    while (!c.signal.aborted) {
+      await new Promise((ok) => setTimeout(ok, 3000)); if (c.signal.aborted) break;
+      try { for await (const [name, h] of dir.entries()) { if (h.kind !== "file" || seen.has(name) || /\.(crdownload|tmp|part)$/i.test(name) || name.startsWith("~$")) continue; const f = await h.getFile(); if (!f.size || Date.now() - f.lastModified < 1500) continue; seen.add(name); if (!kindOf(f) || cannot(steps, [f])) continue; setSaid(`Working on ${name}…`); try { const r = await runJob([f], steps, { signal: c.signal, step: async () => {} }), to = await dir.getDirectoryHandle("Done by Pip", { create: true }); for (const o of r.files) { const w = await (await to.getFileHandle(o.name, { create: true })).createWritable(); await w.write(o); await w.close(); } n++; setSaid(`${n} ${n === 1 ? "file" : "files"} done. The last one was ${name}.`); } catch (e) { if (!c.signal.aborted) setSaid(`${name}: ${e.message}`); } } } catch { c.abort(); setOn(null); setSaid("The folder is not there any more."); }
+    }
+  };
+  return <div className="row watch">{on ? <><span className="hush" role="status"><b>{on}</b>. {said}</span><button type="button" className="b" onClick={() => { stop.current.abort(); setOn(null); setSaid(""); }}>Stop</button></> : <button type="button" className="b" disabled={!steps.length} onClick={start}><FolderSync size={15} />Do this for every new file in a folder</button>}{on ? <p className="hush">The results go into “Done by Pip” inside it. Your own files stay as they are. Keep this page open.</p> : said && <p className="oops">{said}</p>}</div>;
+}
+
+export default function DoIt({ files, say = "" }) {
+  const kinds = [...new Set(files.map(kindOf))], kind = kinds.length === 1 ? kinds[0] : "", [q, setQ] = useState(say), [mine, setMine] = useState(null), [out, setOut] = useState(null), [kept, setKept] = useSaved("jobs", NONE), task = useTask(), steps = mine || readJob(q, kind), bad = files.length && steps.length ? cannot(steps, files) : "";
+  const can = KITS.filter((k) => k.on === kind || (k.id === "hand" && files.length > 1 && files.every((f) => ["pdf", "img", "doc"].includes(kindOf(f))))), sum = files.reduce((n, f) => n + f.size, 0), safe = steps.map((s) => (s.id === "lock" || s.id === "unlock" ? { ...s, o: {} } : s));
+  const go = (f) => { setOut(null); task.run(async (t) => { const r = await f(t); put("doit-last", { steps: safe }); setOut(r); }); }, change = (l) => { setMine(l); setOut(null); }, last = get("doit-last"), again = !steps.length && last?.steps?.length && files.length && !cannot(last.steps, files) ? last.steps : null;
+  return <div className="c pane doit"><h2>Say the whole job</h2><form className="quick" onSubmit={(e) => { e.preventDefault(); if (files.length && steps.length && !bad) go((t) => runJob(files, steps, t)); }}><input aria-label="What should Pip do with the files?" placeholder={ASK[kind] ?? ASK[""]} value={q} maxLength={300} onChange={(e) => { setQ(e.target.value); setMine(null); setOut(null); }} /><button aria-label="Do it" disabled={!files.length || !steps.length || !!bad || task.busy}><Play size={17} /></button></form>
+    {steps.length > 0 && <ol className="job">{steps.map((s, i) => <li key={i}>{sayStep(s, files.length)}<button type="button" aria-label={`Leave out: ${sayStep(s)}`} onClick={() => change(steps.filter((_, j) => j !== i))}><X size={13} /></button></li>)}</ol>}{bad && <p className="oops" role="alert">{bad}</p>}{q.trim().length > 6 && !steps.length && !mine && <p className="hush">Pip did not find a job in that. Try words like “join”, “under 1 MB”, “square” or “remove the background”.</p>}{!files.length && steps.length > 0 && <p className="hush">Now choose the files.</p>}
+    {again && <button type="button" className="b as-last" onClick={() => change(again)}>Same as last time: {again.map((s) => sayStep(s)).join(", ").slice(0, 70)}</button>}
+    {(can.length > 0 || kept.length > 0) && <div className="row before">{files.length > 0 && can.map((k) => <button type="button" className="b" key={k.id} title={k.what} disabled={task.busy} onClick={() => go((t) => runKit(k, files, t))}><Sparkles size={14} />{k.name}<small>{k.what}</small></button>)}{kept.map((k) => <span className="chip-x" key={k.id}><a href="#/open" onClick={(e) => { e.preventDefault(); change(k.steps); }}><Bookmark size={13} />{k.name}</a><Sure ask="Delete" className="as-link" onYes={() => setKept(kept.filter((x) => x.id !== k.id))}><X size={13} aria-label={`Delete ${k.name}`} /></Sure></span>)}</div>}
+    <Busy task={task} />{out && <Out key={out.files[0]?.name + out.files.length + sum} out={out} was={files.length === 1 ? sum : undefined} />}
+    <details><summary>Build it by hand, keep it, or watch a folder</summary><div className="stack" style={{ marginTop: 10 }}>{(ADD[kind] || !files.length) && <Pick label="Add a step" value="" onChange={(v) => { if (v === "") return; const [id, o] = (ADD[kind] || ADD.pdf)[v]; change([...steps, { id, o }].sort((a, b) => (STEPS[a.id].sort || 0) - (STEPS[b.id].sort || 0))); }} options={[["", "Choose…"], ...(ADD[kind] || ADD.pdf).map(([, , n], i) => [String(i), n])]} />}
+      {steps.length > 0 && <form className="row nowrap" onSubmit={(e) => { e.preventDefault(); const name = new FormData(e.currentTarget).get("n").trim(); if (!name) return; setKept([...kept.filter((k) => k.name !== name), { id: uid(), name, steps: safe }]); e.currentTarget.reset(); }}><input className="in" name="n" aria-label="Name for this job" placeholder="Name, like For the shop" maxLength={40} /><button className="b"><ListPlus size={15} />Keep this job</button></form>}{steps.some((s) => s.id === "lock") && <p className="hush"><Eye size={13} aria-hidden="true" /> The password is never kept.</p>}<Watch steps={steps} /></div></details></div>;
+}

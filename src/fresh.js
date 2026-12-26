@@ -15,7 +15,7 @@ async function look() {
   if (!mine || preview || found || document.hidden || !navigator.onLine || Date.now() - last < TEN) return; last = Date.now();
   let v; try { const r = await fetch(new URL("version.json", document.baseURI), { cache: "no-store", credentials: "omit" }); if (!r.ok) return; v = await r.json(); } catch { return; }
   const quiet = (id) => { const [was, at] = get("lab_later").split("|"); return was === id && Date.now() - Number(at) < LATER; };
-  if (typeof v?.build === "string" && /^[\w.-]{5,80}$/.test(v.build) && v.build !== mine) { if (!quiet(v.build)) { found = { kind: "site", id: v.build, what: String(v.what || "").slice(0, 80) }; tell(); } return; }
+  if (typeof v?.build === "string" && /^[\w.-]{5,80}$/.test(v.build) && v.build !== mine) { if (!quiet(v.build)) { found = { kind: "site", id: v.build, name: String(v.name || "").slice(0, 30), what: String(v.what || "").slice(0, 80) }; tell(); } return; }
   if (get("lab_apk") === "1" && get("lab_apk_v") !== APP && /Android/.test(navigator.userAgent)) { found = { kind: "app", id: APP, what: "" }; tell(); }
 }
 export const later = () => { if (found?.kind === "site") put("lab_later", `${found.id}|${Date.now()}`); else put("lab_apk_v", APP); found = null; tell(); };
